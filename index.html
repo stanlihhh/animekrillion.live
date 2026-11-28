@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One in a Piece</title>
+<meta name="description" content="A daily One Piece game: name the rarest answer to win the biggest bounty.">
+<meta name="theme-color" content="#2a7fae">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/scenes.css">
+</head>
+<body data-scene="sea">
+
+<!-- SCENE 1: open sea (home) -->
+<div class="bg bg-sea" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <svg class="gull g1" viewBox="0 0 30 12"><path d="M1 9 Q8 0 15 8 Q22 0 29 9" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <svg class="gull g2" viewBox="0 0 30 12"><path d="M1 9 Q8 0 15 8 Q22 0 29 9" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <svg class="gull g3" viewBox="0 0 30 12"><path d="M1 9 Q8 0 15 8 Q22 0 29 9" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+</div>
+
+<!-- SCENE 2: the treasure hold (play + result) -->
+<div class="bg bg-hold" aria-hidden="true"></div>
+<canvas id="scene" hidden aria-hidden="true"></canvas>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+
+<button class="sound" id="btn-sound" type="button" aria-pressed="false" aria-label="Mute sound">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
+</button>
+
+<main id="app">
+
+  <!-- TITLE -->
+  <section id="screen-title" class="screen" hidden>
+    <img class="logo" src="logo.svg" alt="" width="64" height="64">
+    <p class="eyebrow" id="title-day">Voyage #1</p>
+    <h1 class="brand" id="brand">One in a Piece</h1>
+    <p class="tagline">Seven questions. One answer each.<br>The rarer your answer, the bigger your bounty.</p>
+
+    <div class="title-actions">
+      <button class="btn primary" id="btn-play" type="button">Set sail</button>
+      <button class="btn ghost" id="btn-how" type="button">How it works</button>
+    </div>
+    <label class="relax"><input type="checkbox" id="chk-relaxed"> <span>Take your time (no timer)</span></label>
+    <p class="streak" id="title-streak" hidden></p>
+
+    <ol class="legend" id="legend" aria-label="Rarity tiers"></ol>
+    <div class="ship-stage" aria-hidden="true">
+    <div class="sunny-wrap" aria-hidden="true">
+      <svg class="sunny" viewBox="0 0 360 270">
+        <!-- rigging -->
+        <path d="M172 40 L318 152 M172 40 L58 142" stroke="#3a1d08" stroke-width="1.6" fill="none" opacity=".55"/>
+        <!-- stern cabin -->
+        <path d="M52 120 L78 102 L104 120Z" fill="#8a3d12" stroke="#3a1d08" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="58" y="118" width="40" height="32" rx="3" fill="#d8832b" stroke="#3a1d08" stroke-width="3"/>
+        <circle cx="78" cy="133" r="6" fill="#bfe8f7" stroke="#3a1d08" stroke-width="2"/>
+        <!-- masts -->
+        <rect x="168" y="38" width="8" height="114" fill="#7a4a1f" stroke="#3a1d08" stroke-width="2"/>
+        <rect x="244" y="72" width="7" height="82" fill="#7a4a1f" stroke="#3a1d08" stroke-width="2"/>
+        <!-- main sail with the jolly roger -->
+        <g class="sailg">
+        <path d="M126 54 Q172 42 224 56 L220 126 Q172 140 128 126 Z" fill="#fffaf0" stroke="#b9a678" stroke-width="3"/>
+        <rect x="120" y="49" width="112" height="6" rx="3" fill="#7a4a1f" stroke="#3a1d08" stroke-width="1.5"/>
+        <g class="emblem" transform="translate(175 94)">
+          <path d="M-22 22 L22 6 M22 22 L-22 6" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+          <circle r="17" fill="#fff" stroke="#222" stroke-width="3"/>
+          <ellipse cx="-6" cy="-1" rx="4" ry="5" fill="#222"/><ellipse cx="6" cy="-1" rx="4" ry="5" fill="#222"/>
+          <path d="M-2 8 L0 5 L2 8Z" fill="#222"/>
+          <path d="M-7 12 L7 12" stroke="#222" stroke-width="2.5"/>
+          <path d="M-4 10 V14 M0 10 V14 M4 10 V14" stroke="#222" stroke-width="1.5"/>
+          <ellipse cx="0" cy="-15" rx="27" ry="7" fill="#f4cf4a" stroke="#8a6a12" stroke-width="2.5"/>
+          <path d="M-15 -16 Q0 -38 15 -16 Z" fill="#f4cf4a" stroke="#8a6a12" stroke-width="2.5"/>
+          <path d="M-15 -18 Q0 -25 15 -18 L15 -15 L-15 -15 Z" fill="#d63a2b"/>
+        </g>
+        </g>
+        <!-- fore sail -->
+        <g class="sailg">
+        <path d="M256 82 Q284 76 312 86 L308 134 Q284 142 258 132 Z" fill="#fffaf0" stroke="#b9a678" stroke-width="3"/>
+        <rect x="250" y="78" width="66" height="5" rx="2.5" fill="#7a4a1f" stroke="#3a1d08" stroke-width="1.5"/>
+        <circle cx="284" cy="108" r="11" fill="#f4cf4a" stroke="#8a6a12" stroke-width="2.5"/>
+        </g>
+        <!-- flag -->
+        <path class="flag" d="M176 40 L176 22 Q206 15 236 24 Q220 31 236 41 Q206 34 176 40 Z" fill="#1d1d1d"/>
+        <circle cx="200" cy="29" r="4" fill="#fff"/>
+        <!-- hull -->
+        <path d="M40 150 C48 198 112 228 192 228 C252 228 302 208 324 168 L300 160 L58 150 Z" fill="#c26a1d" stroke="#3a1d08" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M62 178 C120 204 212 208 306 176" stroke="#fff8e3" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M46 142 L304 152 L300 163 L52 153 Z" fill="#f0c25a" stroke="#3a1d08" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="116" cy="190" r="5.5" fill="#2b4c63" stroke="#3a1d08" stroke-width="2"/>
+        <circle cx="160" cy="198" r="5.5" fill="#2b4c63" stroke="#3a1d08" stroke-width="2"/>
+        <circle cx="204" cy="199" r="5.5" fill="#2b4c63" stroke="#3a1d08" stroke-width="2"/>
+        <!-- lawn deck and tangerine trees -->
+        <path d="M60 146 L298 154" stroke="#6bbd4f" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="218" cy="144" r="11" fill="#4a9a3f" stroke="#2c6a25" stroke-width="2"/>
+        <circle cx="214" cy="141" r="2.6" fill="#ff9d1c"/><circle cx="222" cy="147" r="2.6" fill="#ff9d1c"/>
+        <circle cx="132" cy="140" r="13" fill="#4a9a3f" stroke="#2c6a25" stroke-width="2"/>
+        <circle cx="127" cy="136" r="3" fill="#ff9d1c"/><circle cx="137" cy="143" r="3" fill="#ff9d1c"/>
+        <!-- lion figurehead with a sun mane -->
+        <path d="M300 160 L338 154" stroke="#7a4a1f" stroke-width="5" stroke-linecap="round"/>
+        <g transform="translate(326 158)">
+          <polygon id="mane" fill="#f6c21c" stroke="#7a4d05" stroke-width="2.5" stroke-linejoin="round" points=""/>
+          <circle r="14" fill="#fadf8f" stroke="#7a4d05" stroke-width="2.5"/>
+          <circle cx="-5" cy="-3" r="2.2" fill="#3a1d08"/><circle cx="5" cy="-3" r="2.2" fill="#3a1d08"/>
+          <path d="M-3 3 L0 6 L3 3Z" fill="#c0541a"/>
+          <path d="M-6 8 Q0 13 6 8" stroke="#3a1d08" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- foam along the waterline and spray at the bow -->
+        <path class="foam" d="M38 213 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0"/>
+        <g class="spray"><circle cx="326" cy="205" r="4"/><circle cx="336" cy="199" r="3"/><circle cx="318" cy="198" r="3"/><circle cx="342" cy="208" r="2.4"/></g>
+      </svg>
+    </div>
+      <div class="ship-waves">
+        <svg class="sw sw-back" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 28 Q 25 8 50 28 T 100 28 T 150 28 T 200 28 T 250 28 T 300 28 T 350 28 T 400 28 V60 H0Z"/></svg>
+        <svg class="sw sw-front" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 Q 33 14 66 34 T 132 34 T 198 34 T 264 34 T 330 34 T 396 34 V60 H0Z"/></svg>
+        <div class="water"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="screen-play" class="screen panel" hidden>
+    <header class="hud">
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <div class="hud-bounty" id="hud-bounty">฿ 0</div>
+    </header>
+    <div class="timer" id="timer" aria-hidden="true"><i></i></div>
+    <p class="eyebrow" id="play-count">Prompt 1 of 7</p>
+
+    <div id="play-ask">
+      <h2 class="prompt" id="prompt-text"></h2>
+      <form id="answer-form" autocomplete="off">
+        <label class="sr" for="answer">Your answer</label>
+        <div class="field">
+          <input id="answer" name="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="none"
+                 autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="send"
+                 placeholder="Type your answer…">
+          <button class="btn primary" type="submit" id="btn-submit">Lock in</button>
+        </div>
+        <p class="hint" id="hint" role="status" aria-live="polite"></p>
+        <p class="skip-row tight"><button class="linkish" id="btn-flag-try" type="button" hidden>Should that have counted? Flag it</button></p>
+      </form>
+      <p class="secs" id="secs" aria-live="off"></p>
+      <p class="skip-row"><button class="linkish" id="btn-skip" type="button">I'm stumped, skip this one</button></p>
+    </div>
+
+    <div id="play-reveal" class="reveal" hidden>
+      <div class="seal" id="seal"><span class="seal-pts" id="seal-pts">0</span></div>
+      <p class="tier-name" id="tier-name"></p>
+      <p class="reveal-name" id="reveal-name"></p>
+      <p class="reveal-sub" id="reveal-sub"></p>
+      <p class="reveal-gain" id="reveal-gain"></p>
+      <button class="btn primary" id="btn-next" type="button">Next</button>
+      <p class="skip-row"><button class="linkish" id="btn-flag" type="button" hidden>Should that have counted? Flag it</button></p>
+    </div>
+  </section>
+
+  <!-- NAME -->
+  <section id="screen-name" class="screen panel" hidden>
+    <p class="eyebrow">Your bounty is <b id="name-total">฿ 0</b></p>
+    <h2 class="prompt">What do they call you?</h2>
+    <div class="name-wrap">
+      <form id="name-form" autocomplete="off">
+        <label class="sr" for="name-input">Your pirate name</label>
+        <input id="name-input" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your pirate name">
+        <button class="btn primary" type="submit">Post my bounty</button>
+      </form>
+    </div>
+    <p class="hint-soft">Your name goes on the wanted poster.</p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="screen" hidden>
+    <article class="poster" aria-label="Your wanted poster">
+      <p class="poster-top">WANTED</p>
+      <p class="poster-tag">for catching the rarest things on the Grand Line</p>
+      <div class="poster-rule" aria-hidden="true"><i></i><b>&#9733;</b><i></i></div>
+      <p class="poster-name" id="poster-name">Nameless Pirate</p>
+      <div class="poster-bounty" id="poster-bounty">฿ 0</div>
+      <p class="poster-rank" id="poster-rank"></p>
+      <div class="poster-squares" id="poster-squares" aria-hidden="true"></div>
+      <p class="poster-rarest" id="poster-rarest"></p>
+      <p class="poster-foot" id="poster-sub">One in a Piece #1</p>
+    </article>
+    <div class="result-actions">
+      <button class="btn primary" id="btn-save" type="button">Save poster</button>
+      <button class="btn ghost" id="btn-copy" type="button">Copy result</button>
+      <button class="btn ghost" id="btn-share" type="button" hidden>Share</button>
+    </div>
+    <p class="streak" id="result-streak" hidden></p>
+    <p class="linkrow"><button class="linkish light" id="btn-rename" type="button">Not you? Change the name</button></p>
+
+    <section class="panel card" aria-label="Your voyage">
+      <h3>Your voyage</h3>
+      <ul class="stats" id="stats"></ul>
+      <div class="tally" id="tally"></div>
+      <p class="best" id="best-line"></p>
+    </section>
+    <section class="panel card" aria-label="Your catches">
+      <h3>Every catch</h3>
+      <ol class="rows" id="rows"></ol>
+    </section>
+    <section class="panel card" id="hall-box" aria-label="Your rarest catches ever" hidden>
+      <h3>Your rarest catches ever</h3>
+      <ol class="hall" id="hall"></ol>
+      <p class="best">Kept in this browser only.</p>
+    </section>
+
+    <div class="result-actions"><button class="btn ghost" id="btn-flags" type="button" hidden>Copy flagged answers</button></div>
+    <p class="next-in">Next voyage in <b id="countdown">--:--:--</b></p>
+  </section>
+
+  <!-- ERROR -->
+  <section id="screen-error" class="screen" hidden>
+    <h2 class="prompt">The charts are missing</h2>
+    <p class="tagline">The game data didn't load. Check that <code>data.js</code> sits next to this page, then refresh.</p>
+  </section>
+
+</main>
+
+<dialog id="dlg-how">
+  <h2>How it works</h2>
+  <ol class="how">
+    <li>Each day has <b>7 prompts</b>, the same for everyone.</li>
+    <li>Type <b>one answer</b> per prompt. Names and common nicknames both work.</li>
+    <li>The <b>rarer</b> your answer is, the more it's worth, and the more treasure fills the vault. Rarity is how often that character or thing appears across the manga's chapters.</li>
+    <li>An answer that doesn't land just bounces back: <b>try again</b> until the clock runs out. Only running out of time (or skipping) scores nothing.</li>
+    <li>You get <b>25 seconds</b> a prompt unless you switch on Take your time.</li>
+  </ol>
+  <p class="credits">Unofficial fan project. Not affiliated with or endorsed by Shueisha, Toei Animation or Eiichiro Oda. One Piece is © Eiichiro Oda / Shueisha.
+  Data from the <a href="https://onepiece.fandom.com" target="_blank" rel="noopener">One Piece Wiki</a> (CC-BY-SA), through chapter <span id="dlg-chapter">1200</span>. The ship, vault and sounds are original and made in the browser.</p>
+  <form method="dialog"><button class="btn primary">Aye aye</button></form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="foot">
+  <p>Unofficial fan project &middot; <button class="linkish" id="btn-credits" type="button">Credits</button></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/store.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
