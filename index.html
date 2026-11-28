@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One in a Piece</title>
-<meta name="description" content="A daily One Piece game: name the rarest answer to win the biggest bounty.">
+<meta name="description" content="Daily anime trivia where the rarest answer wins: One Piece and Hunter x Hunter.">
 <meta name="theme-color" content="#2a7fae">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo.svg">
@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Pirata+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/scenes.css">
+<link rel="stylesheet" href="css/worlds.css">
 </head>
 <body data-scene="sea">
 
@@ -31,29 +32,79 @@
 <canvas id="scene" hidden aria-hidden="true"></canvas>
 <canvas id="fx" hidden aria-hidden="true"></canvas>
 
-<button class="sound" id="btn-sound" type="button" aria-pressed="false" aria-label="Mute sound">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
-</button>
+<div class="depth" id="depth" hidden aria-hidden="true"><span class="dv" id="depth-m">0 m</span><span class="dz" id="depth-zone">Sunlit shallows</span></div>
+
+<div class="soundbar" id="soundbar">
+  <input class="vol" id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+  <button class="sound" id="btn-sound" type="button" aria-pressed="false" aria-label="Mute sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
+  </button>
+</div>
 
 <main id="app">
 
+  <!-- MENU -->
+  <section id="screen-menu" class="screen" hidden>
+    <img class="logo" src="logo.svg" alt="" width="64" height="64">
+    <p class="eyebrow">animekrillion.live</p>
+    <h1 class="brand menu-brand">Pick your world</h1>
+    <p class="tagline">A new set of questions every day. The rarer your answer, the bigger your reward.</p>
+    <div class="modes" id="modes"></div>
+    <p class="menu-note">More worlds are on the way.</p>
+  </section>
+
   <!-- TITLE -->
   <section id="screen-title" class="screen" hidden>
-    <img class="logo" src="logo.svg" alt="" width="64" height="64">
+    <p class="menu-link"><button class="linkish light" id="btn-menu" type="button">&larr; All worlds</button></p>
+    <img class="logo" id="title-logo" src="logo.svg" alt="" width="64" height="64">
     <p class="eyebrow" id="title-day">Voyage #1</p>
     <h1 class="brand" id="brand">One in a Piece</h1>
-    <p class="tagline">Seven questions. One answer each.<br>The rarer your answer, the bigger your bounty.</p>
+    <p class="tagline" id="tagline"></p>
 
     <div class="title-actions">
       <button class="btn primary" id="btn-play" type="button">Set sail</button>
       <button class="btn ghost" id="btn-how" type="button">How it works</button>
+      <button class="btn ghost" id="btn-board" type="button" hidden>Leaderboard</button>
     </div>
     <label class="relax"><input type="checkbox" id="chk-relaxed"> <span>Take your time (no timer)</span></label>
     <p class="streak" id="title-streak" hidden></p>
 
     <ol class="legend" id="legend" aria-label="Rarity tiers"></ol>
     <div class="ship-stage" aria-hidden="true">
-    <div class="sunny-wrap" aria-hidden="true">
+    <div class="sunny-wrap stage-whale">
+      <svg class="sunny whale" viewBox="0 0 360 270">
+        <defs><radialGradient id="wglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a6cff" stop-opacity=".55"/><stop offset="1" stop-color="#8a6cff" stop-opacity="0"/></radialGradient></defs>
+        <ellipse cx="190" cy="150" rx="170" ry="90" fill="url(#wglow)"/>
+        <!-- the Black Whale as in the manga: a huge black dome sitting half-sunk in the sea, a city on its back -->
+        <ellipse cx="190" cy="212" rx="160" ry="9" fill="#05060d" opacity=".35"/>
+        <path d="M22 206 C30 150 84 98 196 94 C292 92 338 150 346 206 Z" fill="#0e1020" stroke="#05060d" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="118" cy="128" rx="13" ry="9" fill="#2b3150" opacity=".9" transform="rotate(-24 118 128)"/>
+        <ellipse cx="288" cy="134" rx="12" ry="9" fill="#2b3150" opacity=".9" transform="rotate(20 288 134)"/>
+        <path d="M60 132 C100 108 150 98 196 96" fill="none" stroke="#2b3150" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <!-- the grin: a white mouth along the front with a row of teeth -->
+        <path d="M24 196 C30 186 52 180 74 186 L98 206 L26 206 Z" fill="#f4f1fb" stroke="#05060d" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M40 186 L42 206 M50 184 L53 206 M60 184 L64 206 M70 186 L75 206 M80 191 L86 206" stroke="#05060d" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="62" cy="158" r="8" fill="#fff" stroke="#05060d" stroke-width="2"/><circle cx="62" cy="158" r="3.6" fill="#05060d"/>
+        <!-- the terraced city and lighthouse on its back -->
+        <ellipse cx="206" cy="100" rx="46" ry="9" fill="#d9dcec" stroke="#05060d" stroke-width="2.5"/>
+        <ellipse cx="206" cy="99" rx="35" ry="6.4" fill="#7c84a8"/><ellipse cx="206" cy="98.5" rx="25" ry="4.6" fill="#d9dcec"/>
+        <ellipse cx="206" cy="98" rx="14" ry="2.8" fill="#7c84a8"/>
+        <rect x="236" y="82" width="6" height="19" fill="#ece8f7" stroke="#05060d" stroke-width="2"/>
+        <rect x="234" y="78" width="10" height="5" fill="#8d94b8" stroke="#05060d" stroke-width="2"/>
+        <circle cx="239" cy="80.5" r="1.8" fill="#ffd36b"/>
+        <!-- the landing ramp down to the water, a dock and a few small boats -->
+        <path d="M262 176 L282 176 L292 210 L270 210 Z" fill="#555c7e" stroke="#05060d" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="266" y="206" width="30" height="6" rx="1.5" fill="#8d94b8" stroke="#05060d" stroke-width="2"/>
+        <path d="M312 212 q8 6 20 0 l-3 -5 h-14z" fill="#d9dcec" stroke="#05060d" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M112 213 q7 5 17 0 l-2 -4 h-13z" fill="#d9dcec" stroke="#05060d" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+      <div class="ship-waves">
+        <svg class="sw sw-back" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 28 Q 25 8 50 28 T 100 28 T 150 28 T 200 28 T 250 28 T 300 28 T 350 28 T 400 28 V60 H0Z"/></svg>
+        <svg class="sw sw-front" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 Q 33 14 66 34 T 132 34 T 198 34 T 264 34 T 330 34 T 396 34 V60 H0Z"/></svg>
+        <div class="water"></div>
+      </div>
+    </div>
+    <div class="sunny-wrap stage-sunny" aria-hidden="true">
       <svg class="sunny" viewBox="0 0 360 270">
         <!-- rigging -->
         <path d="M172 40 L318 152 M172 40 L58 142" stroke="#3a1d08" stroke-width="1.6" fill="none" opacity=".55"/>
@@ -163,23 +214,23 @@
 
   <!-- NAME -->
   <section id="screen-name" class="screen panel" hidden>
-    <p class="eyebrow">Your bounty is <b id="name-total">฿ 0</b></p>
+    <p class="eyebrow"><span id="name-eyebrow"></span> <b id="name-total">฿ 0</b></p>
     <h2 class="prompt">What do they call you?</h2>
     <div class="name-wrap">
       <form id="name-form" autocomplete="off">
         <label class="sr" for="name-input">Your pirate name</label>
         <input id="name-input" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your pirate name">
-        <button class="btn primary" type="submit">Post my bounty</button>
+        <button class="btn primary" type="submit" id="btn-name-post">Post my bounty</button>
       </form>
     </div>
-    <p class="hint-soft">Your name goes on the wanted poster.</p>
+    <p class="hint-soft" id="name-hint"></p>
   </section>
 
   <!-- RESULT -->
   <section id="screen-result" class="screen" hidden>
     <article class="poster" aria-label="Your wanted poster">
-      <p class="poster-top">WANTED</p>
-      <p class="poster-tag">for catching the rarest things on the Grand Line</p>
+      <p class="poster-top" id="poster-top">WANTED</p>
+      <p class="poster-tag" id="poster-tag"></p>
       <div class="poster-rule" aria-hidden="true"><i></i><b>&#9733;</b><i></i></div>
       <p class="poster-name" id="poster-name">Nameless Pirate</p>
       <div class="poster-bounty" id="poster-bounty">฿ 0</div>
@@ -192,12 +243,14 @@
       <button class="btn primary" id="btn-save" type="button">Save poster</button>
       <button class="btn ghost" id="btn-copy" type="button">Copy result</button>
       <button class="btn ghost" id="btn-share" type="button" hidden>Share</button>
+      <button class="btn ghost" id="btn-board2" type="button" hidden>Leaderboard</button>
     </div>
     <p class="streak" id="result-streak" hidden></p>
     <p class="linkrow"><button class="linkish light" id="btn-rename" type="button">Not you? Change the name</button></p>
+    <p class="linkrow"><button class="linkish light" id="btn-menu2" type="button">&larr; All worlds</button></p>
 
     <section class="panel card" aria-label="Your voyage">
-      <h3>Your voyage</h3>
+      <h3 id="log-title">Your voyage</h3>
       <ul class="stats" id="stats"></ul>
       <div class="tally" id="tally"></div>
       <p class="best" id="best-line"></p>
@@ -213,7 +266,7 @@
     </section>
 
     <div class="result-actions"><button class="btn ghost" id="btn-flags" type="button" hidden>Copy flagged answers</button></div>
-    <p class="next-in">Next voyage in <b id="countdown">--:--:--</b></p>
+    <p class="next-in"><span id="next-label">Next voyage in</span> <b id="countdown">--:--:--</b></p>
   </section>
 
   <!-- ERROR -->
@@ -229,13 +282,28 @@
   <ol class="how">
     <li>Each day has <b>7 prompts</b>, the same for everyone.</li>
     <li>Type <b>one answer</b> per prompt. Names and common nicknames both work.</li>
-    <li>The <b>rarer</b> your answer is, the more it's worth, and the more treasure fills the vault. Rarity is how often that character or thing appears across the manga's chapters.</li>
+    <li id="how-reward">The <b>rarer</b> your answer is, the more it's worth, and the more treasure fills the vault. Rarity is how often that character or thing appears across the manga's chapters.</li>
     <li>An answer that doesn't land just bounces back: <b>try again</b> until the clock runs out. Only running out of time (or skipping) scores nothing.</li>
     <li>You get <b>25 seconds</b> a prompt unless you switch on Take your time.</li>
   </ol>
-  <p class="credits">Unofficial fan project. Not affiliated with or endorsed by Shueisha, Toei Animation or Eiichiro Oda. One Piece is © Eiichiro Oda / Shueisha.
-  Data from the <a href="https://onepiece.fandom.com" target="_blank" rel="noopener">One Piece Wiki</a> (CC-BY-SA), through chapter <span id="dlg-chapter">1200</span>. The ship, vault and sounds are original and made in the browser.</p>
+  <p class="credits" id="dlg-credits"></p>
   <form method="dialog"><button class="btn primary">Aye aye</button></form>
+</dialog>
+
+<dialog id="dlg-board" aria-labelledby="board-title">
+  <h2 id="board-title">Leaderboard</h2>
+  <p class="board-world" id="board-world"></p>
+  <div class="board-tabs" role="group" aria-label="Which board">
+    <button class="tab" id="tab-today" type="button" aria-pressed="true">Today</button>
+    <button class="tab" id="tab-alltime" type="button" aria-pressed="false">All time</button>
+  </div>
+  <ol class="board" id="board-list"></ol>
+  <p class="board-msg" id="board-msg" role="status" aria-live="polite"></p>
+  <p class="board-foot" id="board-foot"></p>
+  <div class="board-actions">
+    <button class="linkish" id="board-retry" type="button" hidden>Try again</button>
+    <form method="dialog"><button class="btn primary">Close</button></form>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -244,12 +312,14 @@
   <p>Unofficial fan project &middot; <button class="linkish" id="btn-credits" type="button">Credits</button></p>
 </footer>
 
-<script src="data.js"></script>
 <script src="js/config.js"></script>
+<script src="js/modes.js"></script>
 <script src="js/matcher.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/scoring.js"></script>
 <script src="js/store.js"></script>
+<script src="js/board-config.js"></script>
+<script src="js/board.js"></script>
 <script src="js/game.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/scene.js"></script>

@@ -59,7 +59,7 @@
     [600, "Pirate King material"], [480, "Yonko-class threat"], [360, "Warlord-class menace"],
     [240, "Supernova on the rise"], [120, "Rookie with a reputation"], [0, "Still a cabin boy"],
   ];
-  const rankFor = (total) => RANKS.find((r) => total >= r[0])[1];
+  const rankFor = (total) => (DOR.CONFIG.RANKS || RANKS).find((r) => total >= r[0])[1];
 
   // Strip control/format characters, collapse spaces, cap the length. The result is plain text:
   // it is only ever shown with textContent / canvas fillText, never as markup.
@@ -68,7 +68,7 @@
       .replace(/[\n\r\t]+/g, " ") // line breaks become spaces
       .replace(/\p{C}/gu, "") // other control / invisible / bidi characters are dropped
       .replace(/\s+/g, " ").trim().slice(0, 18).trim();
-    return t || "Nameless Pirate";
+    return t || DOR.CONFIG.DEFAULT_NAME || "Nameless Pirate";
   }
 
   const hits = (run) => run.answers.map((a, i) => ({ index: i, entry: a })).filter((x) => x.entry.tier != null);
@@ -100,6 +100,7 @@
   function pileSpec(run) {
     return run.answers.map((a, i) => ({
       coins: a.tier == null ? 0 : DOR.COINS[a.tier] || 0,
+      pts: a.points || 0,
       fruit: a.tier != null && a.tier >= 3 ? 1 + ((i * 7 + a.tier) % 4) : 0,
     }));
   }

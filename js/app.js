@@ -5,7 +5,7 @@
   const CFG = DOR.CONFIG;
   const $ = (s) => document.querySelector(s);
   const store = DOR.store;
-  const data = window.DOR_DATA;
+  let data = null, mode = null; // the active world's data and registry entry (null while on the menu)
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let day, prompts, run;
@@ -14,7 +14,8 @@
   let endReason = ""; // why a prompt ended with a miss: "timeout" or "skip"
   let tickId = null, deadline = 0, countdownId = null, toastId = null;
 
-  const runKey = (d) => "dor:run:" + d;
+  const K = (name) => DOR.modeKey(mode, name); // saved-data keys are per world
+  const runKey = (d) => K("run:" + d);
   const tierName = (t) => data.tiers[t].name;
   const money = (points) => DOR.formatBerries(DOR.bounty(points));
   const voyageNo = (d) => Math.max(1, d - CFG.LAUNCH_DAY + 1);
@@ -26,7 +27,7 @@
   }
 
   function show(name) {
-    ["title", "play", "name", "result", "error"].forEach((n) => { $("#screen-" + n).hidden = n !== name; });
+    ["menu", "title", "play", "name", "result", "error"].forEach((n) => { $("#screen-" + n).hidden = n !== name; });
     document.body.dataset.screen = name;
     const el = $("#screen-" + name);
     el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
@@ -43,7 +44,7 @@
   // ---------- state ----------
   function pickDay() {
     const today = DOR.dayIndex();
-    const active = store.get("dor:active", null);
+    const active = store.get(K("active"), null);
     if (typeof active === "number" && active !== today) {
       const r = store.get(runKey(active), null);
       if (r && Array.isArray(r.answers) && !G.isDone(r)) return active; // finish the voyage you started
@@ -66,8 +67,25 @@
 
   // ---------- title ----------
   function buildStatic() {
+    const T = mode.text;
     document.title = CFG.GAME_NAME;
     $("#brand").textContent = CFG.GAME_NAME;
+    $("#title-logo").src = mode.icon;
+    const tg = $("#tagline");
+    tg.textContent = "";
+    tg.append(T.tagline[0], document.createElement("br"), T.tagline[1]);
+    $("#poster-top").textContent = T.posterTop;
+    $("#poster-tag").textContent = T.posterTag;
+    $("#name-eyebrow").textContent = T.nameEyebrow;
+    $("#name-input").placeholder = T.namePlaceholder;
+    $("#btn-name-post").textContent = T.namePost;
+    $("#name-hint").textContent = T.nameHint;
+    $("#log-title").textContent = T.logTitle;
+    $("#next-label").textContent = T.nextVoyage;
+    $("#dlg-credits").innerHTML = mode.creditsHtml; // our own constant text, never player input
+    $("#how-reward").innerHTML = T.how3; // likewise our own constant text
+    DOR.audio.setStyle(mode.audioStyle);
+    $("#dlg-credits .chap").textContent = data.chapter;
     $(".poster-foot").textContent = CFG.GAME_NAME.toUpperCase();
     // the lion figurehead's sun-shaped mane: a 12-spike star
     const pts = [];
@@ -76,7 +94,6 @@
       pts.push((Math.cos(ang) * rad).toFixed(1) + "," + (Math.sin(ang) * rad).toFixed(1));
     }
     $("#mane").setAttribute("points", pts.join(" "));
-    $("#dlg-chapter").textContent = data.chapter;
     const legend = $("#legend");
     legend.innerHTML = "";
     for (let t = data.tiers.length - 1; t >= 0; t--) {
@@ -91,16 +108,18 @@
   }
 
   function renderTitle() {
-    $("#title-day").textContent = "Voyage #" + voyageNo(day);
+    const T = mode.text;
+    $("#title-day").textContent = T.voyage + " #" + voyageNo(day);
     $("#chk-relaxed").checked = relaxed();
-    const s = G.activeStreak(store.get("dor:streak", null), DOR.dayIndex());
+    const s = G.activeStreak(store.get(K("streak"), null), DOR.dayIndex());
     const el = $("#title-streak");
     el.hidden = s < 1;
-    el.textContent = "⚓ " + s + "-day streak";
+    el.textContent = T.streakIcon + " " + s + "-day streak";
     const play = $("#btn-play");
-    if (G.isDone(run)) play.textContent = "See today's bounty";
+    if (G.isDone(run)) play.textContent = T.seeToday;
     else if (run.answers.length) play.textContent = "Continue — prompt " + (run.answers.length + 1);
-    else play.textContent = "Set sail";
+    else play.textContent = T.play;
+    $("#btn-board").hidden = !DOR.board.enabled();
     DOR.scene.setMode("sea");
     DOR.audio.ambience(0.26);
     show("title");
@@ -129,7 +148,7 @@
     busy = false;
     const i = G.nextIndex(run);
     const p = prompts[i];
-    store.set("dor:active", day);
+    store.set(K("active"), day);
     $("#play-count").textContent = "Prompt " + (i + 1) + " of " + prompts.length;
     $("#prompt-text").textContent = p.text;
     $("#play-ask").hidden = false;
@@ -268,7 +287,7 @@
     if (hit) {
       // this answer's berries pour onto its own spot on the floor of the hold; strong ones add a devil fruit
       const sr = seal.getBoundingClientRect();
-      DOR.scene.pour(idx, entry.tier, spec[idx].fruit, { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 });
+      DOR.scene.pour(idx, entry.tier, spec[idx].fruit, { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 }, spec[idx].pts);
       const times = DOR.audio.coinTimes(entry.tier);
       pourSecs = DOR.scene.FLIGHT + times[times.length - 1];
     }
@@ -277,7 +296,7 @@
     countTo($("#hud-bounty"), total - entry.points, total, pourSecs * 1000, money);
     const last = run.answers.length >= prompts.length;
     const next = $("#btn-next");
-    next.textContent = last ? "See my bounty" : "Next prompt";
+    next.textContent = last ? mode.text.seeMy : "Next prompt";
     next.focus({ preventScroll: true });
   }
 
@@ -303,10 +322,10 @@
   function finishRun(name) {
     run.name = G.cleanName(name);
     store.set("dor:name", run.name);
-    store.set("dor:streak", G.nextStreak(store.get("dor:streak", null), day));
-    store.set("dor:hall", G.hallAdd(store.get("dor:hall", []), run, prompts, day, 10));
-    store.set("dor:best", Math.max(store.get("dor:best", 0) || 0, G.totalPoints(run)));
-    store.set("dor:active", null);
+    store.set(K("streak"), G.nextStreak(store.get(K("streak"), null), day));
+    store.set(K("hall"), G.hallAdd(store.get(K("hall"), []), run, prompts, day, 10));
+    store.set(K("best"), Math.max(store.get(K("best"), 0) || 0, G.totalPoints(run)));
+    store.set(K("active"), null);
     save();
   }
 
@@ -353,6 +372,7 @@
     const stats = $("#stats");
     stats.innerHTML = "";
     stats.append(stat("Catches", sum.hits + " of " + prompts.length, sum.misses ? sum.misses + " lost at sea" : "a clean sweep"));
+    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)), deep = ds.length ? ds[ds.length - 1] : 0; stats.append(stat("Depth reached", DOR.dive.fmt(deep), DOR.dive.zoneAt(deep))); }
     if (sum.rarest) stats.append(stat("Rarest catch", sum.rarest.entry.name, prompts[sum.rarest.index].text + " · " + chaptersText(sum.rarest.entry.c)));
     if (sum.commonest && sum.hits > 1) stats.append(stat("Most obvious", sum.commonest.entry.name, chaptersText(sum.commonest.entry.c)));
     if (sum.avgChapters != null) stats.append(stat("Average answer", "in " + Math.round(sum.avgChapters) + " chapters", "lower is rarer"));
@@ -364,8 +384,8 @@
       chip.dataset.tier = t; chip.textContent = n + " × " + tierName(t);
       tally.append(chip);
     });
-    const best = store.get("dor:best", 0) || 0;
-    $("#best-line").textContent = best ? "Best bounty so far: " + money(best) : "";
+    const best = store.get(K("best"), 0) || 0;
+    $("#best-line").textContent = best ? mode.text.best + " " + money(best) : "";
 
     // every catch, one by one
     const rows = $("#rows");
@@ -386,25 +406,27 @@
     });
 
     // the hall of rarest catches (this browser only)
-    const hall = store.get("dor:hall", []);
+    const hall = store.get(K("hall"), []);
     const hl = $("#hall");
     hl.innerHTML = "";
     hall.slice(0, 5).forEach((h) => {
       const li = document.createElement("li");
       li.dataset.tier = h.tier;
       const a = document.createElement("span"); a.className = "a"; a.textContent = h.name;
-      const q = document.createElement("span"); q.className = "q"; q.textContent = h.prompt + " · " + chaptersText(h.c) + " · voyage #" + Math.max(1, h.day - CFG.LAUNCH_DAY + 1);
+      const q = document.createElement("span"); q.className = "q"; q.textContent = h.prompt + " · " + chaptersText(h.c) + " · " + mode.text.voyage.toLowerCase() + " #" + Math.max(1, h.day - CFG.LAUNCH_DAY + 1);
       li.append(a, q);
       hl.append(li);
     });
     $("#hall-box").hidden = hall.length === 0;
 
-    const s = G.activeStreak(store.get("dor:streak", null), DOR.dayIndex());
+    const s = G.activeStreak(store.get(K("streak"), null), DOR.dayIndex());
     const se = $("#result-streak");
     se.hidden = s < 1;
-    se.textContent = "⚓ " + s + "-day streak";
+    se.textContent = mode.text.streakIcon + " " + s + "-day streak";
     $("#btn-share").hidden = !navigator.share;
-    $("#btn-flags").hidden = store.get("dor:flags", []).length === 0;
+    $("#btn-flags").hidden = store.get(K("flags"), []).length === 0;
+    $("#btn-board2").hidden = !DOR.board.enabled();
+    postScore();
     startCountdown();
     DOR.scene.sync(G.pileSpec(run));
     DOR.scene.setMode("hold");
@@ -440,8 +462,8 @@
     x.strokeStyle = "#3a1d08"; x.lineWidth = 10; x.strokeRect(22, 22, W - 44, H - 44);
     x.strokeStyle = "#8a6a3a"; x.lineWidth = 3; x.setLineDash([10, 8]); x.strokeRect(44, 44, W - 88, H - 88); x.setLineDash([]);
     x.textAlign = "center"; x.fillStyle = "#2a1c10";
-    x.font = "150px " + display; x.fillText("WANTED", W / 2, 190);
-    x.font = "italic 30px " + body; x.fillStyle = "#5b4631"; x.fillText("for catching the rarest things on the Grand Line", W / 2, 236);
+    x.font = "150px " + display; x.fillText(mode.text.posterTop, W / 2, 190);
+    x.font = "italic 30px " + body; x.fillStyle = "#5b4631"; x.fillText(mode.text.posterTag, W / 2, 236, 700);
     // an ornamental rule where a picture would have gone
     x.strokeStyle = "#3a1d08"; x.lineWidth = 4;
     x.beginPath(); x.moveTo(120, 300); x.lineTo(350, 300); x.moveTo(450, 300); x.lineTo(680, 300); x.stroke();
@@ -468,7 +490,7 @@
     try {
       const canvas = await drawPoster();
       const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-      const file = new File([blob], "bounty-" + G.cleanName(run.name).replace(/[^\w]+/g, "-").toLowerCase() + ".png", { type: "image/png" });
+      const file = new File([blob], mode.text.file + "-" + G.cleanName(run.name).replace(/[^\w]+/g, "-").toLowerCase() + ".png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
         await navigator.share({ files: [file], text: shareString() });
       } else {
@@ -487,12 +509,13 @@
   function startCountdown() {
     clearInterval(countdownId);
     const el = $("#countdown");
-    const nextEl = $(".next-in");
     const today = DOR.dayIndex();
     if (day < today) {
-      nextEl.textContent = "A new voyage is ready. Refresh to play it.";
+      $("#next-label").textContent = mode.text.newVoyage;
+      el.textContent = "";
       return;
     }
+    $("#next-label").textContent = mode.text.nextVoyage;
     const upd = () => {
       const ms = (today + 1) * 86400000 - Date.now();
       if (ms <= 0) { location.reload(); return; }
@@ -507,10 +530,10 @@
   // Players can flag a rejected answer they think is valid; the owner adds confirmed ones to overrides.json.
   function pushFlag(p, typed) {
     if (!p || !typed) return;
-    const flags = store.get("dor:flags", []);
+    const flags = store.get(K("flags"), []);
     if (!flags.some((f) => f.prompt === p.id && f.typed === typed)) {
       flags.push({ prompt: p.id, typed: typed });
-      store.set("dor:flags", flags);
+      store.set(K("flags"), flags);
     }
   }
 
@@ -536,7 +559,9 @@
   }
 
   function shareString() {
-    return DOR.shareText(day, run.answers.map((a) => a.tier), G.totalPoints(run));
+    let text = DOR.shareText(day, run.answers.map((a) => a.tier), G.totalPoints(run));
+    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); text += "\n🌊 " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " deep"; }
+    return text;
   }
 
   async function copyResult() {
@@ -545,7 +570,7 @@
   }
 
   async function copyFlags() {
-    const flags = store.get("dor:flags", []);
+    const flags = store.get(K("flags"), []);
     await copyText(flags.map((f) => f.prompt + ": " + f.typed).join("\n"));
     toast("Copied " + flags.length + " flagged answer" + (flags.length === 1 ? "" : "s"));
   }
@@ -553,10 +578,21 @@
   // ---------- sound ----------
   function setupSound() {
     const btn = $("#btn-sound");
-    const paint = (muted) => btn.setAttribute("aria-pressed", String(muted));
-    paint(DOR.audio.isMuted());
+    const vol = $("#vol");
+    const paint = (silent, v) => {
+      btn.setAttribute("aria-pressed", String(silent));
+      btn.setAttribute("aria-label", silent ? "Unmute sound" : "Mute sound");
+      const pct = silent ? 0 : Math.round(v * 100);
+      vol.value = String(pct);
+      vol.style.setProperty("--fill", pct + "%");
+      vol.setAttribute("aria-valuetext", pct + " percent");
+    };
+    paint(DOR.audio.isMuted(), DOR.audio.getVolume());
     DOR.audio.onMute(paint);
     btn.addEventListener("click", () => { DOR.audio.unlock(); DOR.audio.setMuted(!DOR.audio.isMuted()); });
+    vol.addEventListener("input", () => { DOR.audio.unlock(); DOR.audio.setVolume(Number(vol.value) / 100); });
+    // Let go of the slider and you hear what you just set (a soft knock).
+    vol.addEventListener("change", () => DOR.audio.knock());
     // Browsers only allow audio after a gesture, so the first tap or key press wakes the ocean up.
     const first = () => DOR.audio.unlock();
     document.addEventListener("pointerdown", first, { once: true });
@@ -567,16 +603,144 @@
     });
   }
 
-  // ---------- init ----------
-  function init() {
-    if (!validData(data)) { show("error"); return; }
+  // ---------- leaderboard ----------
+  // Sends a finished day to the shared board. Safe to repeat: it remembers what the server already has.
+  function postScore() {
+    if (!mode || !run || !G.isDone(run) || !run.name) return;
+    DOR.board.post(mode.id, day, run.name, G.totalPoints(run));
+  }
+
+  let boardKind = "today", boardTicket = 0;
+  async function showBoard(kind) {
+    boardKind = kind;
+    const ticket = ++boardTicket; // a slow answer to an old tab must not overwrite the new one
+    const list = $("#board-list"), msg = $("#board-msg"), retry = $("#board-retry");
+    $("#tab-today").setAttribute("aria-pressed", String(kind === "today"));
+    $("#tab-alltime").setAttribute("aria-pressed", String(kind === "alltime"));
+    $("#board-foot").textContent = kind === "today"
+      ? "Everyone plays the same prompts. Resets at midnight UTC."
+      : "Total " + mode.currency.unit + " over every day played.";
+    list.innerHTML = ""; retry.hidden = true; msg.textContent = "Checking the board…";
+    let rows;
+    try { rows = await DOR.board.load(kind, mode.id); } catch (e) {
+      if (ticket !== boardTicket) return;
+      msg.textContent = "Couldn't reach the board. Check your connection and try again.";
+      retry.hidden = false;
+      return;
+    }
+    if (ticket !== boardTicket) return;
+    if (!rows.length) {
+      msg.textContent = kind === "today" ? "No one has posted today yet. Finish the day to be first!" : "Nothing posted yet.";
+      return;
+    }
+    msg.textContent = "";
+    const mine = run && G.isDone(run) && run.name ? { name: run.name, points: G.totalPoints(run) } : null;
+    rows.forEach((r) => {
+      const li = document.createElement("li");
+      if (r.rank <= 3) li.dataset.medal = r.rank;
+      if (mine && r.name === mine.name && (kind === "alltime" || r.points === mine.points)) li.classList.add("me");
+      const n = document.createElement("span"); n.className = "rk"; n.textContent = r.rank;
+      const mid = document.createElement("span"); mid.className = "who";
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+      mid.append(nm);
+      if (kind === "alltime" && r.days) {
+        const d = document.createElement("span"); d.className = "dy"; d.textContent = r.days + (r.days === 1 ? " day" : " days");
+        mid.append(d);
+      }
+      const v = document.createElement("span"); v.className = "pt"; v.textContent = money(r.points);
+      li.append(n, mid, v);
+      list.append(li);
+    });
+  }
+
+  function openBoard() {
+    if (!mode) return;
+    $("#board-world").textContent = CFG.GAME_NAME;
+    const d = $("#dlg-board");
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+    postScore(); // in case the last attempt failed, so you appear on the board you are looking at
+    showBoard("today");
+  }
+
+  // ---------- worlds and the menu ----------
+  const moneyFor = (m, points) => m.currency.symbol + " " + Math.round(DOR.bounty(points)).toLocaleString("en-US");
+
+  function afterDone() { if (run.name) renderResult(); else showName(); }
+
+  // What a world's menu card says about today, read straight from saved data (no need to load the world).
+  function modeStatus(m) {
+    const today = DOR.dayIndex();
+    const r = store.get(DOR.modeKey(m, "run:" + today), null);
+    const n = r && Array.isArray(r.answers) ? r.answers.length : 0;
+    const streak = G.activeStreak(store.get(DOR.modeKey(m, "streak"), null), today);
+    let line = "New questions today";
+    if (n >= CFG.PROMPTS_PER_DAY) line = "Done today \u00b7 " + moneyFor(m, r.answers.reduce((t, a) => t + (a.points || 0), 0));
+    else if (n > 0) line = "In progress \u00b7 " + n + " of " + CFG.PROMPTS_PER_DAY;
+    return { line: line, streak: streak, done: n >= CFG.PROMPTS_PER_DAY };
+  }
+
+  function showMenu() {
+    clearTimers(); clearInterval(countdownId); busy = false;
+    mode = null;
+    document.body.dataset.mode = "menu";
+    document.title = "animekrillion";
+    const box = $("#modes");
+    box.innerHTML = "";
+    DOR.MODES.forEach((m) => {
+      const st = modeStatus(m);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "mode-card"; b.dataset.mode = m.id;
+      if (st.done) b.classList.add("done");
+      const img = document.createElement("img"); img.src = m.icon; img.alt = ""; img.width = 64; img.height = 64;
+      const body = document.createElement("span"); body.className = "mc-body";
+      const h = document.createElement("strong"); h.textContent = m.name;
+      const ser = document.createElement("span"); ser.className = "mc-series"; ser.textContent = m.series;
+      const bl = document.createElement("span"); bl.className = "mc-blurb"; bl.textContent = m.blurb;
+      const status = document.createElement("span"); status.className = "mc-status";
+      status.textContent = st.line + (st.streak > 0 ? " \u00b7 " + m.text.streakIcon + " " + st.streak + "-day streak" : "");
+      body.append(h, ser, bl, status);
+      b.append(img, body);
+      b.addEventListener("click", () => navigate(m.id));
+      box.append(b);
+    });
+    DOR.scene.setMode("sea");
+    DOR.audio.ambience(0.26);
+    show("menu");
+  }
+
+  async function enterMode(id) {
+    const m = DOR.modeById(id);
+    if (!m) { showMenu(); return; }
+    let d;
+    try { d = await DOR.loadMode(m); } catch (e) { console.error(e); show("error"); return; }
+    if (!validData(d)) { show("error"); return; }
+    clearTimers(); clearInterval(countdownId); busy = false;
+    mode = m; data = d;
+    DOR.applyMode(m);
+    document.body.dataset.mode = m.id;
+    DOR.scene.setTheme(m.theme);
+    buildStatic();
+    load();
+    // Resume: a finished day goes straight to the poster; a half-played one waits on the title screen.
+    if (G.isDone(run)) afterDone(); else renderTitle();
+  }
+
+  // The address decides where we are: "#hxh" is a link straight into that world, no hash is the menu.
+  function route() {
+    const id = location.hash.slice(1);
+    if (DOR.modeById(id)) enterMode(id); else showMenu();
+  }
+  function navigate(id) {
+    history.pushState(null, "", id ? "#" + id : location.pathname + location.search);
+    route();
+  }
+
+  // ---------- startup ----------
+  function boot() {
     DOR.audio.init();
     DOR.scene.init($("#scene"), $("#fx"));
     setupSound();
-    buildStatic();
-    load();
 
-    const afterDone = () => (run.name ? renderResult() : showName());
     $("#btn-play").addEventListener("click", () => {
       // A tab left open past midnight (UTC) still holds yesterday's prompts: refresh into the new day,
       // unless a voyage is half-played, which always finishes on the day it started.
@@ -584,6 +748,9 @@
       if (DOR.dayIndex() > day && !halfPlayed) { location.reload(); return; }
       if (G.isDone(run)) afterDone(); else showPrompt();
     });
+    $("#btn-menu").addEventListener("click", () => navigate(""));
+    $("#btn-menu2").addEventListener("click", () => navigate(""));
+    window.addEventListener("popstate", route);
     $("#name-form").addEventListener("submit", (e) => { e.preventDefault(); submitName($("#name-input").value); });
     $("#btn-save").addEventListener("click", savePoster);
     $("#btn-rename").addEventListener("click", showName);
@@ -592,6 +759,11 @@
       if (d.showModal) d.showModal(); else d.setAttribute("open", "");
     };
     $("#btn-how").addEventListener("click", openHow);
+    $("#btn-board").addEventListener("click", openBoard);
+    $("#btn-board2").addEventListener("click", openBoard);
+    $("#tab-today").addEventListener("click", () => showBoard("today"));
+    $("#tab-alltime").addEventListener("click", () => showBoard("alltime"));
+    $("#board-retry").addEventListener("click", () => showBoard(boardKind));
     $("#btn-credits").addEventListener("click", openHow);
     $("#chk-relaxed").addEventListener("change", (e) => store.set("dor:relaxed", e.target.checked));
     $("#answer-form").addEventListener("submit", (e) => { e.preventDefault(); submitText($("#answer").value, false); });
@@ -611,12 +783,10 @@
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && tickId) tick(); });
 
-    // Resume: a finished day goes straight to the poster; a half-played one to its next prompt.
-    if (G.isDone(run)) afterDone();
-    else renderTitle();
+    route();
   }
 
-  try { init(); } catch (e) {
+  try { boot(); } catch (e) {
     console.error(e);
     show("error");
   }

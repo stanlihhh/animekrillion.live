@@ -89,9 +89,26 @@
     return o;
   }
 
+  // Which "loot" the rewards sound like: "gold" clinks (the default), or "water" bloops for the All Blue.
+  let STYLE = "gold";
+
+  // a fish splashing into the crate: a quick rising bloop with a tiny splash on top
+  function bloop(ctx, out, t, e) {
+    const f = 300 + (e.f - 1500) * 0.35;
+    const o = ctx.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.1, t + 0.07);
+    const g = ctx.createGain(); env(ctx, g, t, 0.12, 0.004, 0.11);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.18);
+    const s = ctx.createBufferSource(); s.buffer = noise(ctx, 0.08, false);
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2600;
+    const sg = ctx.createGain(); env(ctx, sg, t, 0.03, 0.002, 0.04);
+    s.connect(hp); hp.connect(sg); sg.connect(out); s.start(t); s.stop(t + 0.07);
+  }
+
   const VOICES = {
     // a coin: a few inharmonic partials with a very fast decay, plus a tiny click
     clink(ctx, out, t, e) {
+      if (STYLE === "water") { bloop(ctx, out, t, e); return; }
       const g = ctx.createGain(); g.connect(out);
       env(ctx, g, t, 0.09, 0.002, 0.2);
       [1, 2.76, 5.4].forEach((r, i) => osc(ctx, "sine", e.f * r, t, 0.26, g, [1, 0.5, 0.22][i]));
@@ -237,14 +254,32 @@
   }
 
   // ---------------- live engine ----------------
-  const E = { ctx: null, master: null, amb: null, muted: false };
+  const E = { ctx: null, master: null, amb: null, muted: false, volume: 1 };
   const listeners = [];
+
+  // Silent when muted or when the slider is all the way down.
+  const silent = () => E.muted || E.volume <= 0;
+  // The slider is linear but ears are not: squaring it makes the middle of the slider sound like the middle.
+  const level = () => (silent() ? 0 : E.volume * E.volume);
+  function apply() {
+    if (E.master) E.master.gain.gain.setTargetAtTime(level(), E.ctx.currentTime, 0.04);
+    listeners.forEach((f) => f(silent(), E.volume));
+  }
 
   function setMuted(m) {
     E.muted = !!m;
-    if (DOR.store) DOR.store.set("dor:muted", E.muted);
-    if (E.master) E.master.gain.gain.setTargetAtTime(E.muted ? 0 : 1, E.ctx.currentTime, 0.04);
-    listeners.forEach((f) => f(E.muted));
+    // Un-muting from a slider that sits at zero would still be silent, so lift it to a sensible level.
+    if (!E.muted && E.volume <= 0) E.volume = 0.6;
+    if (DOR.store) { DOR.store.set("dor:muted", E.muted); DOR.store.set("dor:volume", E.volume); }
+    apply();
+  }
+  // v is 0..1. Dragging the slider up from silence also un-mutes.
+  function setVolume(v) {
+    v = Number(v);
+    E.volume = Math.min(1, Math.max(0, isFinite(v) ? v : 1));
+    if (E.volume > 0) E.muted = false;
+    if (DOR.store) { DOR.store.set("dor:muted", E.muted); DOR.store.set("dor:volume", E.volume); }
+    apply();
   }
 
   // Must be called from a user gesture the first time (browsers block audio otherwise).
@@ -254,7 +289,7 @@
       if (!AC) return false;
       try { E.ctx = new AC(); } catch (e) { return false; }
       E.master = makeMaster(E.ctx);
-      E.master.gain.gain.value = E.muted ? 0 : 1;
+      E.master.gain.gain.value = level();
       E.amb = startAmbience(E.ctx, E.master.input, 0.2);
     }
     if (E.ctx.state === "suspended") E.ctx.resume();
@@ -263,19 +298,19 @@
 
   // flight: how long the coins take to land (the clinks wait that long; everything else plays at once)
   function play(tier, flight) {
-    if (!E.ctx || E.muted) return;
+    if (!E.ctx || silent()) return;
     renderTimeline(E.ctx, timeline(tier, flight), E.master.input, E.ctx.currentTime + 0.01);
   }
   function lock() {
-    if (!E.ctx || E.muted) return;
+    if (!E.ctx || silent()) return;
     renderPlan(E.ctx, lockPlan(), E.master.input, E.ctx.currentTime + 0.005);
   }
   function nope() {
-    if (!E.ctx || E.muted) return;
+    if (!E.ctx || silent()) return;
     renderPlan(E.ctx, nopePlan(), E.master.input, E.ctx.currentTime + 0.005);
   }
   function knock() {
-    if (!E.ctx || E.muted) return;
+    if (!E.ctx || silent()) return;
     renderPlan(E.ctx, [{ t: 0, kind: "knock" }], E.master.input, E.ctx.currentTime + 0.01);
   }
   // The ocean sits a bit lower while you're playing than on the home screen.
@@ -285,15 +320,20 @@
 
   document.addEventListener("visibilitychange", () => {
     if (!E.ctx) return;
-    if (document.hidden) E.ctx.suspend(); else if (!E.muted) E.ctx.resume();
+    if (document.hidden) E.ctx.suspend(); else if (!silent()) E.ctx.resume();
   });
 
   DOR.audio = {
     sfxPlan: sfxPlan, planDuration: planDuration, coinTimes: coinTimes, timeline: timeline, lockPlan: lockPlan, nopePlan: nopePlan,
     renderPlan: renderPlan, makeMaster: makeMaster, startAmbience: startAmbience,
     unlock: unlock, play: play, lock: lock, nope: nope, knock: knock, ambience: ambience,
-    setMuted: setMuted, isMuted: () => E.muted,
+    setMuted: setMuted, isMuted: silent, setVolume: setVolume, getVolume: () => E.volume,
+    setStyle(s) { STYLE = s === "water" ? "water" : "gold"; }, getStyle: () => STYLE,
     onMute: (f) => listeners.push(f),
-    init() { E.muted = !!(DOR.store && DOR.store.get("dor:muted", false)); },
+    init() {
+      E.muted = !!(DOR.store && DOR.store.get("dor:muted", false));
+      const v = DOR.store ? Number(DOR.store.get("dor:volume", 1)) : 1;
+      E.volume = isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
+    },
   };
 })();
