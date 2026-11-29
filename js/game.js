@@ -22,15 +22,18 @@
   }
 
   // Records a finished prompt. An unresolved ("ambiguous") evaluation counts as a miss.
-  function record(run, typed, ev, tiers) {
+  // `crowd` = {same, total} from the leaderboard (how many other players gave this answer, and how many answered), or null.
+  function record(run, typed, ev, tiers, crowd) {
     const hit = ev.kind === "match";
+    const base = hit ? tiers[ev.answer.t].points : 0;
     const entry = {
       typed: String(typed == null ? "" : typed).slice(0, 80),
       name: hit ? ev.answer.n : null,
       tier: hit ? ev.answer.t : null,
-      points: hit ? tiers[ev.answer.t].points : 0,
+      points: hit && crowd ? DOR.crowd.points(base, crowd.same, crowd.total) : base,
       c: hit ? ev.answer.c : null,
     };
+    if (hit && crowd) { entry.base = base; entry.crowd = { same: crowd.same, total: crowd.total }; }
     run.answers.push(entry);
     run.t0 = null;
     return entry;

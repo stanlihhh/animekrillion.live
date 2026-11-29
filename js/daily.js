@@ -30,9 +30,29 @@
       for (const back of [1, 2]) {
         if (i - back >= 0) sel[i - back].forEach((p) => banned.add(p.id));
       }
-      let cand = pool.filter((p) => !banned.has(p.id));
-      if (cand.length < per) cand = pool.slice();
+      // a prompt with a start day (p.d) only joins the pool from that day, so older days keep the selection they always had
+      const open = pool.filter((p) => p.d == null || p.d <= start + i);
+      let cand = open.filter((p) => !banned.has(p.id));
+      if (cand.length < per) cand = open.slice();
       const rnd = mulberry32(Math.imul(start + i, 2654435761));
+      if (pool.some((p) => p.g)) {
+        // A world whose prompts are tagged with a group (all the blood types, all the divisions...) never draws two
+        // from one group on the same day. Worlds without tags keep the exact selection they always had.
+        for (let k = 0; k < cand.length - 1; k++) {
+          const j = k + Math.floor(rnd() * (cand.length - k));
+          [cand[k], cand[j]] = [cand[j], cand[k]];
+        }
+        const used = new Set(), picked = [];
+        for (const p of cand) {
+          const g = p.g || p.id;
+          if (used.has(g)) continue;
+          used.add(g); picked.push(p);
+          if (picked.length === per) break;
+        }
+        for (const p of cand) { if (picked.length >= per) break; if (picked.indexOf(p) < 0) picked.push(p); }
+        sel.push(picked);
+        continue;
+      }
       for (let k = 0; k < per && k < cand.length; k++) {
         const j = k + Math.floor(rnd() * (cand.length - k));
         [cand[k], cand[j]] = [cand[j], cand[k]];

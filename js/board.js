@@ -28,10 +28,10 @@
   // Tests swap this for a fake network.
   const net = { fetch: (...a) => window.fetch(...a) };
 
-  async function call(fn, body) {
+  async function call(fn, body, timeoutMs) {
     if (!enabled()) throw new Error("leaderboard not configured");
     const ctl = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : 0;
+    const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs || TIMEOUT_MS) : 0;
     try {
       const res = await net.fetch(base() + "/rest/v1/rpc/" + fn, {
         method: "POST",
@@ -86,5 +86,33 @@
     } finally { inFlight.delete(lock); }
   }
 
-  DOR.board = { enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
+  // Stores your answer to a prompt and returns {same, total}: how many OTHER players had given this exact answer, and how
+  // many had answered the prompt, before you. Returns null on any trouble (the game then pays the full reward).
+  async function crowdPick(modeId, day, promptId, answerName, store) {
+    store = store || DOR.store;
+    if (!enabled()) return null;
+    try {
+      const rows = await call("crowd_pick", { p_mode: modeId, p_day: day, p_prompt: promptId, p_player: playerId(store), p_answer: answerName }, 3000);
+      const r = Array.isArray(rows) ? rows[0] : rows;
+      if (!r) return null;
+      const same = Number(r.n_same), total = Number(r.n_total);
+      return isFinite(same) && isFinite(total) && total >= 0 && same >= 0 && same <= total ? { same: same, total: total } : null;
+    } catch (e) { return null; }
+  }
+
+  // Sends a problem report. kind: should-count | wrong-answer | bug | other. Returns true if it was sent.
+  async function report(f, store) {
+    store = store || DOR.store;
+    if (!enabled()) return false;
+    const cut = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, n);
+    try {
+      await call("submit_report", {
+        p_mode: cut(f.mode, 20), p_day: Number.isInteger(f.day) ? f.day : null, p_kind: f.kind, p_prompt: cut(f.prompt, 120),
+        p_typed: cut(f.typed, 80), p_message: cut(f.message, 600), p_player: playerId(store), p_agent: cut(navigator.userAgent, 160),
+      }, 6000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  DOR.board = { report: report, crowdPick: crowdPick, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
 })();

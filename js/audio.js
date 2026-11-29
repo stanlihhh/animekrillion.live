@@ -89,7 +89,8 @@
     return o;
   }
 
-  // Which "loot" the rewards sound like: "gold" clinks (the default), or "water" bloops for the All Blue.
+  // Which "loot" the rewards sound like: "gold" clinks (the default), "water" bloops (All Blue), "scroll" plucks (Naruto)
+  // or "spirit" shings (Bleach).
   let STYLE = "gold";
 
   // a fish splashing into the crate: a quick rising bloop with a tiny splash on top
@@ -105,10 +106,40 @@
     s.connect(hp); hp.connect(sg); sg.connect(out); s.start(t); s.stop(t + 0.07);
   }
 
+  // a scroll pinned to the rope: a woody bamboo pluck with a rustle of paper
+  function pluck(ctx, out, t, e) {
+    const f = 330 + (e.f - 1500) * 0.3;
+    const o = ctx.createOscillator(); o.type = "triangle";
+    o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+    const g = ctx.createGain(); env(ctx, g, t, 0.13, 0.002, 0.08);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.14);
+    const s = ctx.createBufferSource(); s.buffer = noise(ctx, 0.08, false);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3000; bp.Q.value = 0.8;
+    const sg = ctx.createGain(); env(ctx, sg, t, 0.05, 0.002, 0.05);
+    s.connect(bp); bp.connect(sg); sg.connect(out); s.start(t); s.stop(t + 0.08);
+  }
+  // reiatsu flaring: a bright rising "shing" with a shimmer of air on top
+  function shing(ctx, out, t, e) {
+    const f = 700 + (e.f - 1500) * 0.4;
+    [1, 1.5].forEach((r, i) => {
+      const o = ctx.createOscillator(); o.type = i ? "sine" : "sawtooth";
+      o.frequency.setValueAtTime(f * r, t); o.frequency.exponentialRampToValueAtTime(f * r * 2.4, t + 0.09);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3600;
+      const g = ctx.createGain(); env(ctx, g, t, i ? 0.05 : 0.025, 0.004, 0.12);
+      o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + 0.18);
+    });
+    const s = ctx.createBufferSource(); s.buffer = noise(ctx, 0.1, false);
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5200;
+    const sg = ctx.createGain(); env(ctx, sg, t, 0.035, 0.003, 0.07);
+    s.connect(hp); hp.connect(sg); sg.connect(out); s.start(t); s.stop(t + 0.1);
+  }
+
   const VOICES = {
     // a coin: a few inharmonic partials with a very fast decay, plus a tiny click
     clink(ctx, out, t, e) {
       if (STYLE === "water") { bloop(ctx, out, t, e); return; }
+      if (STYLE === "scroll") { pluck(ctx, out, t, e); return; }
+      if (STYLE === "spirit") { shing(ctx, out, t, e); return; }
       const g = ctx.createGain(); g.connect(out);
       env(ctx, g, t, 0.09, 0.002, 0.2);
       [1, 2.76, 5.4].forEach((r, i) => osc(ctx, "sine", e.f * r, t, 0.26, g, [1, 0.5, 0.22][i]));
@@ -328,7 +359,7 @@
     renderPlan: renderPlan, makeMaster: makeMaster, startAmbience: startAmbience,
     unlock: unlock, play: play, lock: lock, nope: nope, knock: knock, ambience: ambience,
     setMuted: setMuted, isMuted: silent, setVolume: setVolume, getVolume: () => E.volume,
-    setStyle(s) { STYLE = s === "water" ? "water" : "gold"; }, getStyle: () => STYLE,
+    setStyle(s) { STYLE = ["water", "scroll", "spirit"].indexOf(s) >= 0 ? s : "gold"; }, getStyle: () => STYLE,
     onMute: (f) => listeners.push(f),
     init() {
       E.muted = !!(DOR.store && DOR.store.get("dor:muted", false));

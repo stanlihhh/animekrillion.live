@@ -113,7 +113,11 @@
       vignette: 0.55,
     },
     // The All Blue is not a room but a dive (see "the dive" below): no walls or stations, so only the flags live here.
-    allblue: { dive: true, loot: "fish" },
+    allblue: { dive: true, journey: "dive", loot: "fish" },
+    // Naruto climbs the cliffs above the Hidden Leaf towards sunrise; Bleach runs across the worlds to Las Noches.
+    // Their scenery lives in journeys.js and registers itself in DOR.sceneKit.journeys.
+    naruto: { dive: true, journey: "climb", loot: "scroll" },
+    bleach: { dive: true, journey: "run", loot: "mask" },
   };
   const P = () => THEMES[S.theme] || THEMES.sea;
   const CARDS = ["#e63946", "#3a86ff", "#2a9d8f", "#f4a261", "#9b5de5"];
@@ -374,9 +378,15 @@
   const FLOOR_M = 5100;       // the sea floor of the All Blue
   const VIEW_M = 800;         // how many metres of water fit on screen
   const HOOK_AT = 0.38;       // the hook sits this far down the screen
-  const ZONES = [[0, "Sunlit shallows"], [200, "Twilight zone"], [1000, "Midnight zone"], [2500, "The abyss"], [3500, "The All Blue"]];
+  const ZONES_BY = {
+    allblue: [[0, "Sunlit shallows"], [200, "Twilight zone"], [1000, "Midnight zone"], [2500, "The abyss"], [3500, "The All Blue"]],
+    naruto: [[0, "Hidden Leaf rooftops"], [200, "Forest canopy"], [1000, "Hokage Monument"], [2500, "Above the clouds"], [3500, "Sunrise summit"]],
+    bleach: [[0, "Karakura Town"], [600, "Dangai Precipice World"], [1100, "Rukongai"], [2000, "Seireitei"], [2800, "Hueco Mundo"], [4200, "Las Noches"]],
+  };
+  const ZONES = ZONES_BY.allblue;
   const depthOf = (points) => Math.max(0, Math.round((points || 0) * M_PER_POINT));
-  const zoneAt = (m) => { let z = ZONES[0][1]; ZONES.forEach((e) => { if (m >= e[0]) z = e[1]; }); return z; };
+  // The zone at a depth (or height, or distance); the theme defaults to the one on screen.
+  const zoneAt = (m, theme) => { const zs = ZONES_BY[theme || S.theme] || ZONES; let z = zs[0][1]; zs.forEach((e) => { if (m >= e[0]) z = e[1]; }); return z; };
   // How deep the hook is after each answer: a running total (a miss adds nothing).
   function diveDepths(spec) { let d = 0; return (spec || []).map((s) => (d += depthOf(s && s.pts))); }
   // Water colour by depth: bright turquoise at the top, darker and darker, then the All Blue glows beneath the abyss.
@@ -393,10 +403,12 @@
     return WATER[WATER.length - 1][1].slice();
   }
   // The depth at the top of the screen while the hook is at depth h (the sky shows a little at the start).
-  const camFor = (h) => Math.max(-0.2 * VIEW_M, Math.min(FLOOR_M - 0.9 * VIEW_M, h - HOOK_AT * VIEW_M));
+  const CLIMB_AT = 0.6, RUN_AT = 0.3; // where the climber (down the screen) and the runner (across it) stay
+  const camFor = (h, journey) => (journey === "climb" ? h + CLIMB_AT * VIEW_M : journey === "run" ? h - RUN_AT * VIEW_M
+    : Math.max(-0.2 * VIEW_M, Math.min(FLOOR_M - 0.9 * VIEW_M, h - HOOK_AT * VIEW_M)));
   DOR.dive = {
     depthOf: depthOf, zoneAt: zoneAt, diveDepths: diveDepths, waterColor: waterColor, camFor: camFor,
-    M_PER_POINT: M_PER_POINT, FLOOR_M: FLOOR_M, ZONES: ZONES,
+    M_PER_POINT: M_PER_POINT, FLOOR_M: FLOOR_M, ZONES: ZONES, ZONES_BY: ZONES_BY, VIEW_M: VIEW_M,
     fmt: (m) => Math.round(m).toLocaleString("en-US") + " m",
   };
 
@@ -502,10 +514,17 @@
       const u = Math.max(0, (now - D.t0) / D.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       D.hook = D.from + (D.to - D.from) * e;
     } else D.hook = D.to;
-    const camT = camFor(D.hook);
+    const camT = camFor(D.hook, P().journey);
     D.cam = dt ? D.cam + (camT - D.cam) * (1 - Math.exp(-dt * 3)) : camT;
     const cam = D.cam, Y = (m) => (m - cam) / mpp;
     const lineX = Math.round(Math.max(26, w * 0.12));
+
+    const jn = P().journey;
+    if (jn !== "dive" && KIT.journeys[jn]) { // Naruto and Bleach paint their own world
+      KIT.journeys[jn](c, now, t, { w: w, h: h, mpp: VIEW_M / (jn === "run" ? w : h), cam: cam, hook: D.hook, catches: D.catches });
+      readout();
+      return;
+    }
 
     // water (and sky above it) in banded rows, like old pixel art
     for (let y = 0; y < h; y += 2) {
@@ -607,9 +626,9 @@
     const on = !!P().dive && S.mode === "hold";
     el.hidden = !on;
     if (!on) return;
-    const txt = DOR.dive.fmt(D.hook);
-    if (txt !== D.txt) {
-      D.txt = txt;
+    const txt = DOR.dive.fmt(D.hook), key = txt + "|" + S.theme; // the world is part of the key: every world starts at 0 m
+    if (key !== D.txt) {
+      D.txt = key;
       document.getElementById("depth-m").textContent = txt;
       document.getElementById("depth-zone").textContent = zoneAt(D.hook);
     }
@@ -621,7 +640,7 @@
     const ds = diveDepths(spec);
     D.catches = spec.map((s, i) => ({ d: ds[i], tier: s && s.coins ? DOR.COINS.indexOf(s.coins) : -1, born: 0 }));
     D.to = D.from = D.hook = ds.length ? ds[ds.length - 1] : 0;
-    D.dur = 0; D.cam = camFor(D.hook); D.last = 0;
+    D.dur = 0; D.cam = camFor(D.hook, P().journey); D.last = 0;
   }
 
   // Sink the hook for answer `index`, which was worth `pts` points: deeper for rarer answers.
@@ -689,6 +708,16 @@
     if (P().loot === "fish") { // a bubble
       c.fillStyle = "rgba(210,245,255," + a + ")";
       c.fillRect(X - 1, Y - 2, 3, 1); c.fillRect(X - 1, Y + 2, 3, 1); c.fillRect(X - 2, Y - 1, 1, 3); c.fillRect(X + 2, Y - 1, 1, 3);
+      return;
+    }
+    if (P().loot === "scroll") { // a leaf on the wind
+      c.fillStyle = (X + Y) % 2 ? "rgba(255,150,60," + a + ")" : "rgba(130,210,90," + a + ")";
+      c.fillRect(X - 1, Y, 3, 1); c.fillRect(X, Y - 1, 1, 3);
+      return;
+    }
+    if (P().loot === "mask") { // a spark of reiatsu
+      c.fillStyle = (X + Y) % 2 ? "rgba(255,170,70," + a + ")" : "rgba(150,220,255," + a + ")";
+      c.fillRect(X, Y - 2, 1, 5); c.fillRect(X - 2, Y, 5, 1);
       return;
     }
     c.fillStyle = "rgba(255,240,160," + a + ")";
@@ -804,6 +833,12 @@
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   }
+
+  // What the other scenery files (journeys.js) may use.
+  const KIT = (DOR.sceneKit = {
+    R: R, glow: glow, S: S, D: D, P: P, journeys: {}, burst: (x, y, n, big) => burst(x, y, n, big),
+    VIEW_M: VIEW_M, camFor: camFor, zoneAt: zoneAt,
+  });
 
   DOR.scene = { init: init, setTheme: setTheme, setMode: setMode, sync: sync, note: note, pour: pour, FLIGHT: FLIGHT, state: S };
 })();

@@ -84,8 +84,9 @@
     $("#next-label").textContent = T.nextVoyage;
     $("#dlg-credits").innerHTML = mode.creditsHtml; // our own constant text, never player input
     $("#how-reward").innerHTML = T.how3; // likewise our own constant text
+    $("#how-crowd").hidden = !DOR.board.enabled();
     DOR.audio.setStyle(mode.audioStyle);
-    $("#dlg-credits .chap").textContent = data.chapter;
+    $("#dlg-credits .chap").textContent = data.chapter.toLocaleString("en-US");
     $(".poster-foot").textContent = CFG.GAME_NAME.toUpperCase();
     // the lion figurehead's sun-shaped mane: a 12-spike star
     const pts = [];
@@ -231,9 +232,16 @@
     busy = true;
     DOR.audio.lock(); // the snap of locking in, the instant you commit
     clearTimers();
-    const entry = G.record(run, typed, ev, data.tiers);
-    save();
-    showReveal(entry);
+    const settle = (crowd) => { // (a reload during the short wait is safe: nothing was recorded yet)
+      const entry = G.record(run, typed, ev, data.tiers, crowd);
+      save();
+      showReveal(entry);
+    };
+    if (ev.kind === "match" && DOR.board.enabled()) {
+      // ask the crowd first: the more players gave this answer before you, the less it pays
+      $("#hint").textContent = "Checking with the crowd\u2026";
+      DOR.board.crowdPick(mode.id, day, p.id, ev.answer.n).then(settle);
+    } else settle(null);
   }
 
   function countUp(el, to, ms, fmt) {
@@ -258,6 +266,17 @@
     })(t0);
   }
 
+  // What the crowd did to this reward, in words (empty when the leaderboard was not involved).
+  function crowdLine(entry) {
+    if (!entry.crowd) return "";
+    const { same, total } = entry.crowd, cut = DOR.crowd.cutPercent(entry.base, entry.points);
+    if (total === 0) return "You're the first to answer this today. Full reward!";
+    const pct = Math.round((100 * same) / total);
+    const who = total === 1 ? "1 other player" : total.toLocaleString("en-US") + " other players";
+    if (same === 0) return "Nobody else said this (of " + who + "). Full reward!";
+    return pct + "% of " + who + " said this too" + (cut > 0 ? " · \u2212" + cut + "% for the crowd" : "");
+  }
+
   function showReveal(entry) {
     const hit = entry.tier != null;
     const box = $("#play-reveal"), seal = $("#seal");
@@ -272,9 +291,10 @@
     $("#reveal-name").textContent = hit ? entry.name : entry.typed ? "“" + entry.typed + "”" : "No answer";
     let sub;
     if (!hit) sub = endReason === "skip" ? "You skipped this one." : "The clock ran out.";
-    else if (entry.c === 0) sub = "Never in a chapter's cast list. Deep cut!";
-    else sub = "In " + entry.c + " of " + data.chapter + " chapters";
+    else if (entry.c === 0) sub = mode.counts.deepCut;
+    else sub = "In " + entry.c + " of " + data.chapter.toLocaleString("en-US") + " " + mode.counts.unit;
     $("#reveal-sub").textContent = sub;
+    $("#reveal-crowd").textContent = hit ? crowdLine(entry) : "";
     const flag = $("#btn-flag");
     flag.hidden = hit || !entry.typed.trim();
     flag.dataset.idx = run.answers.length - 1;
@@ -345,7 +365,7 @@
     return li;
   }
 
-  const chaptersText = (c) => (c === 0 ? "never in a chapter's cast list" : c === 1 ? "in 1 chapter" : "in " + c + " chapters");
+  const chaptersText = (c) => (c === 0 ? mode.counts.zero : c === 1 ? "in 1 " + mode.counts.unit1 : "in " + c + " " + mode.counts.unit);
 
   // ---------- result ----------
   function renderResult() {
@@ -372,10 +392,10 @@
     const stats = $("#stats");
     stats.innerHTML = "";
     stats.append(stat("Catches", sum.hits + " of " + prompts.length, sum.misses ? sum.misses + " lost at sea" : "a clean sweep"));
-    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)), deep = ds.length ? ds[ds.length - 1] : 0; stats.append(stat("Depth reached", DOR.dive.fmt(deep), DOR.dive.zoneAt(deep))); }
+    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)), deep = ds.length ? ds[ds.length - 1] : 0; stats.append(stat(mode.dive.stat, DOR.dive.fmt(deep), DOR.dive.zoneAt(deep))); }
     if (sum.rarest) stats.append(stat("Rarest catch", sum.rarest.entry.name, prompts[sum.rarest.index].text + " · " + chaptersText(sum.rarest.entry.c)));
     if (sum.commonest && sum.hits > 1) stats.append(stat("Most obvious", sum.commonest.entry.name, chaptersText(sum.commonest.entry.c)));
-    if (sum.avgChapters != null) stats.append(stat("Average answer", "in " + Math.round(sum.avgChapters) + " chapters", "lower is rarer"));
+    if (sum.avgChapters != null) stats.append(stat("Average answer", "in " + Math.round(sum.avgChapters) + " " + mode.counts.unit, "lower is rarer"));
     const tally = $("#tally");
     tally.innerHTML = "";
     sum.tierCounts.forEach((n, t) => {
@@ -398,7 +418,7 @@
       const mid = document.createElement("span");
       const q = document.createElement("span"); q.className = "q"; q.textContent = prompts[i] ? prompts[i].text : "";
       const ans = document.createElement("span"); ans.className = "a";
-      ans.textContent = a.name ? a.name + " · " + tierName(a.tier) : "Lost at sea";
+      ans.textContent = a.name ? a.name + " · " + tierName(a.tier) + (a.crowd && a.base && a.points < a.base ? " · crowd \u2212" + DOR.crowd.cutPercent(a.base, a.points) + "%" : "") : "Lost at sea";
       mid.append(q, ans);
       const p = document.createElement("span"); p.className = "p"; p.textContent = a.points ? "+" + a.points : "0";
       li.append(n, mid, p);
@@ -530,6 +550,8 @@
   // Players can flag a rejected answer they think is valid; the owner adds confirmed ones to overrides.json.
   function pushFlag(p, typed) {
     if (!p || !typed) return;
+    // tell the people who run the game too (anonymous), when the board is connected
+    DOR.board.report({ mode: mode && mode.id, day: day, kind: "should-count", prompt: p.id + ": " + p.text, typed: typed, message: "" });
     const flags = store.get(K("flags"), []);
     if (!flags.some((f) => f.prompt === p.id && f.typed === typed)) {
       flags.push({ prompt: p.id, typed: typed });
@@ -560,7 +582,7 @@
 
   function shareString() {
     let text = DOR.shareText(day, run.answers.map((a) => a.tier), G.totalPoints(run));
-    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); text += "\n🌊 " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " deep"; }
+    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); text += "\n" + mode.dive.icon + " " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " " + mode.dive.suffix; }
     return text;
   }
 
@@ -601,6 +623,39 @@
       const b = e.target.closest && e.target.closest(".btn");
       if (b && b.id !== "btn-submit") DOR.audio.knock(); // locking in an answer has its own, snappier sound
     });
+  }
+
+  // ---------- problem reports ----------
+  let reportCtx = null;
+  // The prompt you are on is attached to the report, so we know which question it was about.
+  function currentPrompt() {
+    if (!mode || !prompts || !run || !prompts.length) return null;
+    const scr = document.body.dataset.screen;
+    if (scr !== "play" && scr !== "name" && scr !== "result") return null;
+    return prompts[Math.min(G.nextIndex(run), prompts.length - 1)] || null;
+  }
+  function syncReportForm() {
+    const k = $("#report-kind").value;
+    $("#report-ctx").textContent = reportCtx ? "About: " + reportCtx.text + " (" + mode.name + ")" : "";
+    $("#report-typed-label").textContent = k === "should-count" ? "What did you type?" : k === "wrong-answer" ? "Which answer shouldn't be there?" : "Which answer (if any)?";
+  }
+  function openReport() {
+    reportCtx = currentPrompt();
+    $("#report-status").textContent = "";
+    $("#report-send").disabled = false;
+    $("#report-msg").value = ""; $("#report-typed").value = "";
+    syncReportForm();
+    const d = $("#dlg-report");
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+  }
+  async function sendReport(e) {
+    e.preventDefault();
+    const kind = $("#report-kind").value, typed = $("#report-typed").value, msg = $("#report-msg").value;
+    if (!typed.trim() && !msg.trim()) { $("#report-status").textContent = "Write a little something first."; return; }
+    $("#report-send").disabled = true; $("#report-status").textContent = "Sending\u2026";
+    const ok = await DOR.board.report({ mode: mode ? mode.id : "menu", day: day, kind: kind, prompt: reportCtx ? reportCtx.id + ": " + reportCtx.text : "", typed: typed, message: msg });
+    if (ok) { $("#report-status").textContent = "Sent. Thank you!"; setTimeout(() => { const d = $("#dlg-report"); if (d.open) d.close(); }, 900); }
+    else { $("#report-status").textContent = "Couldn't send that. Check your connection and try again."; $("#report-send").disabled = false; }
   }
 
   // ---------- leaderboard ----------
@@ -662,6 +717,16 @@
     showBoard("today");
   }
 
+  // Something did not load. Right after an update a browser can hold a mix of old and new files for a few minutes,
+  // so reload once on its own before showing the error screen.
+  function failed(e) {
+    console.error(e);
+    let again = true;
+    try { again = sessionStorage.getItem("dor:retried") !== "1"; sessionStorage.setItem("dor:retried", "1"); } catch (err) { again = false; }
+    if (again) { location.reload(); return; }
+    show("error");
+  }
+
   // ---------- worlds and the menu ----------
   const moneyFor = (m, points) => m.currency.symbol + " " + Math.round(DOR.bounty(points)).toLocaleString("en-US");
 
@@ -683,7 +748,7 @@
     clearTimers(); clearInterval(countdownId); busy = false;
     mode = null;
     document.body.dataset.mode = "menu";
-    document.title = "animekrillion";
+    document.title = "animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter";
     const box = $("#modes");
     box.innerHTML = "";
     DOR.MODES.forEach((m) => {
@@ -712,8 +777,8 @@
     const m = DOR.modeById(id);
     if (!m) { showMenu(); return; }
     let d;
-    try { d = await DOR.loadMode(m); } catch (e) { console.error(e); show("error"); return; }
-    if (!validData(d)) { show("error"); return; }
+    try { d = await DOR.loadMode(m); } catch (e) { failed(e); return; }
+    if (!validData(d)) { failed(new Error("bad data for " + id)); return; }
     clearTimers(); clearInterval(countdownId); busy = false;
     mode = m; data = d;
     DOR.applyMode(m);
@@ -765,6 +830,11 @@
     $("#tab-alltime").addEventListener("click", () => showBoard("alltime"));
     $("#board-retry").addEventListener("click", () => showBoard(boardKind));
     $("#btn-credits").addEventListener("click", openHow);
+    $("#report-wrap").hidden = !DOR.board.enabled(); // reports travel over the same connection as the leaderboard
+    $("#btn-report").addEventListener("click", openReport);
+    $("#report-cancel").addEventListener("click", () => $("#dlg-report").close());
+    $("#report-kind").addEventListener("change", syncReportForm);
+    $("#report-form").addEventListener("submit", sendReport);
     $("#chk-relaxed").addEventListener("change", (e) => store.set("dor:relaxed", e.target.checked));
     $("#answer-form").addEventListener("submit", (e) => { e.preventDefault(); submitText($("#answer").value, false); });
     $("#answer").addEventListener("input", () => { $("#hint").textContent = ""; $("#btn-flag-try").hidden = true; });
@@ -787,7 +857,6 @@
   }
 
   try { boot(); } catch (e) {
-    console.error(e);
-    show("error");
+    failed(e);
   }
 })();
