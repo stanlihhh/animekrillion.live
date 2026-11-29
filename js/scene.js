@@ -116,8 +116,10 @@
     allblue: { dive: true, journey: "dive", loot: "fish" },
     // Naruto climbs the cliffs above the Hidden Leaf towards sunrise; Bleach runs across the worlds to Las Noches.
     // Their scenery lives in journeys.js and registers itself in DOR.sceneKit.journeys.
-    naruto: { dive: true, journey: "climb", loot: "scroll" },
-    bleach: { dive: true, journey: "run", loot: "mask" },
+    naruto: { dive: true, smooth: true, pixel: true, journey: "climb", loot: "scroll" },
+    bleach: { dive: true, smooth: true, pixel: true, journey: "rise", loot: "mask" },
+    hxh: { dive: true, smooth: true, pixel: true, journey: "sail", loot: "cards" },
+    // "pixel: true" draws the illustrated painter at full size and then squeezes it into a chunky, dithered, limited-colour pixel picture.
   };
   const P = () => THEMES[S.theme] || THEMES.sea;
   const CARDS = ["#e63946", "#3a86ff", "#2a9d8f", "#f4a261", "#9b5de5"];
@@ -343,11 +345,22 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     // A hidden or still-sizing window can report 0x0: wait for a real size (the resize handler tries again).
     if (!(vw >= 150 && vh >= 150)) { S.ready = false; return; }
-    S.px = Math.max(3, Math.min(6, Math.round(vw / 300)));
-    S.lw = Math.ceil(vw / S.px); S.lh = Math.ceil(vh / S.px);
-    [S.scene, S.fx].forEach((cv) => { cv.width = S.lw; cv.height = S.lh; cv.style.width = S.lw * S.px + "px"; cv.style.height = S.lh * S.px + "px"; });
+    // Pixel-art themes draw on a tiny canvas that the browser scales up with hard edges. Smooth themes (illustrated
+    // worlds) draw at full resolution (sharp on high-DPI screens) in CSS pixels, with antialiasing and soft glows.
+    const smooth = !!P().smooth;
+    S.smooth = smooth;
+    S.pixel = smooth && !!P().pixel;
+    S.cell = Math.max(3, Math.min(7, Math.round(vw / 230))); // the size of one pixel of pixel art, in screen pixels
+    S.dpr = smooth && !S.pixel ? Math.min(2, window.devicePixelRatio || 1) : 1;
+    S.px = smooth ? 1 : Math.max(3, Math.min(6, Math.round(vw / 300)));
+    S.lw = smooth ? vw : Math.ceil(vw / S.px); S.lh = smooth ? vh : Math.ceil(vh / S.px);
+    [S.scene, S.fx].forEach((cv) => {
+      cv.width = Math.round(S.lw * S.dpr); cv.height = Math.round(S.lh * S.dpr);
+      cv.style.width = S.lw * S.px + "px"; cv.style.height = S.lh * S.px + "px";
+    });
     S.ctx = S.scene.getContext("2d"); S.fxctx = S.fx.getContext("2d");
-    S.ctx.imageSmoothingEnabled = false; S.fxctx.imageSmoothingEnabled = false;
+    [S.ctx, S.fxctx].forEach((x) => { x.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); x.imageSmoothingEnabled = smooth && !S.pixel; });
+    document.body.dataset.smooth = smooth && !S.pixel ? "1" : "";
     if (P().dive) { S.layers = {}; S.ready = true; setPiles(S.spec); return; }
     const v = vault(S.lw, S.lh);
     const back = mk(S.lw, S.lh), front = mk(S.lw, S.lh);
@@ -380,8 +393,9 @@
   const HOOK_AT = 0.38;       // the hook sits this far down the screen
   const ZONES_BY = {
     allblue: [[0, "Sunlit shallows"], [200, "Twilight zone"], [1000, "Midnight zone"], [2500, "The abyss"], [3500, "The All Blue"]],
-    naruto: [[0, "Hidden Leaf rooftops"], [200, "Forest canopy"], [1000, "Hokage Monument"], [2500, "Above the clouds"], [3500, "Sunrise summit"]],
-    bleach: [[0, "Karakura Town"], [600, "Dangai Precipice World"], [1100, "Rukongai"], [2000, "Seireitei"], [2800, "Hueco Mundo"], [4200, "Las Noches"]],
+    naruto: [[0, "Hidden Leaf Village"], [400, "Over the Land of Fire"], [1000, "Through the clouds"], [1900, "Above the clouds"], [2900, "The open sky"], [3800, "The edge of the sky"], [4500, "The Infinite Tsukuyomi"]],
+    bleach: [[0, "Karakura Town"], [600, "Dangai Precipice World"], [1200, "Rukongai"], [2000, "Seireitei"], [2800, "Hueco Mundo"], [3600, "The Wandenreich"], [4300, "The Royal Palace"]],
+    hxh: [[0, "Lake Mobius"], [600, "The open sea"], [1400, "Kakin waters"], [2200, "The storm"], [3000, "Starlit waters"], [3800, "The Dark Continent"]],
   };
   const ZONES = ZONES_BY.allblue;
   const depthOf = (points) => Math.max(0, Math.round((points || 0) * M_PER_POINT));
@@ -404,13 +418,38 @@
   }
   // The depth at the top of the screen while the hook is at depth h (the sky shows a little at the start).
   const CLIMB_AT = 0.6, RUN_AT = 0.3; // where the climber (down the screen) and the runner (across it) stay
-  const camFor = (h, journey) => (journey === "climb" ? h + CLIMB_AT * VIEW_M : journey === "run" ? h - RUN_AT * VIEW_M
+  const camFor = (h, journey) => ((journey === "climb" || journey === "rise") ? h + CLIMB_AT * VIEW_M : (journey === "run" || journey === "sail") ? h - RUN_AT * VIEW_M
     : Math.max(-0.2 * VIEW_M, Math.min(FLOOR_M - 0.9 * VIEW_M, h - HOOK_AT * VIEW_M)));
   DOR.dive = {
     depthOf: depthOf, zoneAt: zoneAt, diveDepths: diveDepths, waterColor: waterColor, camFor: camFor,
     M_PER_POINT: M_PER_POINT, FLOOR_M: FLOOR_M, ZONES: ZONES, ZONES_BY: ZONES_BY, VIEW_M: VIEW_M,
     fmt: (m) => Math.round(m).toLocaleString("en-US") + " m",
   };
+
+  // ---------------- the title screen: the world itself, full screen, with the camera drifting slowly through it ----------------
+  const SHOWCASE = { allblue: [0, 420], naruto: [0, 2000], bleach: [0, 2300], hxh: [0, 2100] }; // metres the menu camera drifts through
+  function titleFrame(c, now, t) {
+    const r = SHOWCASE[S.theme] || [0, 400], s = S.reduce ? 0.15 : 0.5 - 0.5 * Math.cos((t + (S.tOff || 0)) * 0.05), hv = r[0] + (r[1] - r[0]) * s;
+    const keep = { hook: D.hook, from: D.from, to: D.to, t0: D.t0, dur: D.dur, cam: D.cam, last: D.last, catches: D.catches }; // the game's own state is put back afterwards
+    D.catches = []; D.hook = D.from = D.to = hv; D.dur = 0; D.cam = camFor(hv, P().journey); D.last = 0;
+    drawDive(c, now, t);
+    Object.assign(D, keep);
+  }
+
+  // ---------------- pixel art from a painter: squeeze, limit the colours, dither, enlarge with hard edges ----------------
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function pixelate(c, w, h) {
+    const cell = S.cell, pw = Math.ceil(w / cell), ph = Math.ceil(h / cell);
+    if (!S.pxc || S.pxc.width !== pw || S.pxc.height !== ph) { S.pxc = document.createElement("canvas"); S.pxc.width = pw; S.pxc.height = ph; S.pxx = S.pxc.getContext("2d", { willReadFrequently: true }); }
+    const x = S.pxx; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(S.scene, 0, 0, w, h, 0, 0, pw, ph);
+    const im = x.getImageData(0, 0, pw, ph), d = im.data, step = 32;
+    for (let y = 0; y < ph; y++) for (let xx = 0; xx < pw; xx++) {
+      const i = (y * pw + xx) * 4, b = (BAYER[(y & 3) * 4 + (xx & 3)] / 16 - 0.47) * step * 0.9;
+      d[i] = Math.max(0, Math.min(255, Math.round((d[i] + b) / step) * step)); d[i + 1] = Math.max(0, Math.min(255, Math.round((d[i + 1] + b) / step) * step)); d[i + 2] = Math.max(0, Math.min(255, Math.round((d[i + 2] + b) / step) * step));
+    }
+    x.putImageData(im, 0, 0);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(S.pxc, 0, 0, pw, ph, 0, 0, pw * cell, ph * cell); c.restore();
+  }
 
   // ---------------- the dive (painting) ----------------
   const D = { hook: 0, from: 0, to: 0, t0: 0, dur: 0, cam: camFor(0), last: 0, catches: [], snow: null, beasts: null, txt: "" };
@@ -521,7 +560,8 @@
 
     const jn = P().journey;
     if (jn !== "dive" && KIT.journeys[jn]) { // Naruto and Bleach paint their own world
-      KIT.journeys[jn](c, now, t, { w: w, h: h, mpp: VIEW_M / (jn === "run" ? w : h), cam: cam, hook: D.hook, catches: D.catches });
+      KIT.journeys[jn](c, now, t, { w: w, h: h, mpp: VIEW_M / h, cam: cam, hook: D.hook, catches: D.catches, ay: S.mode === "title" ? 0.8 : 0, hx: S.mode === "title" ? 0.5 : 0 }); // on the title screen the marker sits low and central, out of the way of the page
+      if (S.pixel) pixelate(c, w, h);
       readout();
       return;
     }
@@ -655,9 +695,10 @@
   }
 
   function redraw(time) {
-    if (!S.ctx || S.mode !== "hold" || !S.ready) return;
+    if (!S.ctx || (S.mode !== "hold" && S.mode !== "title") || !S.ready) return;
     const c = S.ctx, now = performance.now(), t = (time == null ? now : time) / 1000;
     c.clearRect(0, 0, S.lw, S.lh);
+    if (S.mode === "title") { if (P().dive) titleFrame(c, now, t); return; }
     if (P().dive) { drawDive(c, now, t); return; }
     c.drawImage(S.layers.back.c, 0, 0);
     const lt = lights();
@@ -705,6 +746,18 @@
   }
   function sparkle(c, x, y, a) {
     const X = Math.round(x), Y = Math.round(y);
+    if (S.pixel) { // a square pixel of light
+      const col = P().loot === "scroll" ? ((X + Y) % 2 ? "255,160,70" : "150,220,100") : P().loot === "mask" ? ((X + Y) % 2 ? "255,170,70" : "170,225,255") : "235,246,255", cs = S.cell;
+      c.fillStyle = "rgba(" + col + "," + Math.min(1, a * 1.2) + ")"; c.fillRect(Math.round(x / cs) * cs, Math.round(y / cs) * cs, cs, cs);
+      return;
+    }
+    if (S.smooth) { // a soft glowing mote: a leaf-green or orange spark for Naruto, reiatsu orange and blue for Bleach
+      const col = P().loot === "scroll" ? ((X + Y) % 2 ? "255,160,70" : "150,220,100") : P().loot === "mask" ? ((X + Y) % 2 ? "255,170,70" : "170,225,255") : "235,246,255";
+      const r = 7, g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(" + col + "," + Math.min(1, a * 1.1) + ")"); g.addColorStop(0.4, "rgba(" + col + "," + a * 0.5 + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      return;
+    }
     if (P().loot === "fish") { // a bubble
       c.fillStyle = "rgba(210,245,255," + a + ")";
       c.fillRect(X - 1, Y - 2, 3, 1); c.fillRect(X - 1, Y + 2, 3, 1); c.fillRect(X - 2, Y - 1, 1, 3); c.fillRect(X + 2, Y - 1, 1, 3);
@@ -736,7 +789,8 @@
   }
 
   function burst(x, y, n, big) {
-    for (let i = 0; i < n; i++) S.sparks.push({ x: x + (Math.random() - 0.5) * 14, y: y - Math.random() * 8, vx: (Math.random() - 0.5) * (big ? 40 : 20), vy: -8 - Math.random() * (big ? 26 : 14), life: 0.8, max: 0.8 });
+    const k = S.smooth ? 3.6 : 1; // a pixel-art unit is about 3-6 screen pixels
+    for (let i = 0; i < n; i++) S.sparks.push({ x: x + (Math.random() - 0.5) * 14 * k, y: y - Math.random() * 8 * k, vx: (Math.random() - 0.5) * (big ? 40 : 20) * k, vy: (-8 - Math.random() * (big ? 26 : 14)) * k, g: 30 * k, life: 0.8, max: 0.8 });
   }
 
   function landCoin(k) {
@@ -754,16 +808,16 @@
     S.coins = S.coins.filter((k) => k.state === "fly");
     S.fruits.forEach((f) => { if (!f.popped && now >= f.appearAt) { f.popped = true; burst(f.st.s.x, f.st.s.y - f.st.s.h, 12, true); } });
     const dt = 1 / 60;
-    S.sparks.forEach((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; });
+    S.sparks.forEach((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 30) * dt; });
     S.sparks = S.sparks.filter((p) => p.life > 0);
     for (let i = 0; i < S.glow.length; i++) { S.glow[i] *= Math.pow(0.55, dt * 2); if (S.glow[i] < 0.02) S.glow[i] = 0; }
     redraw(ts);
     drawFx();
-    if (S.mode === "hold" && !document.hidden) S.raf = requestAnimationFrame(frame); else S.raf = 0;
+    if ((S.mode === "hold" || S.mode === "title") && !document.hidden) S.raf = requestAnimationFrame(frame); else S.raf = 0;
   }
   function kick() {
     if (S.reduce) { redraw(); drawFx(); return; }
-    if (!S.raf && S.mode === "hold") S.raf = requestAnimationFrame(frame);
+    if (!S.raf && (S.mode === "hold" || S.mode === "title")) S.raf = requestAnimationFrame(frame);
   }
 
   // Pour a tier's coins from `origin` (screen px) into the station of prompt `index`. Coin i is released at the same
@@ -798,10 +852,12 @@
   }
 
   function setMode(mode) {
+    const title = mode === "title"; // the title screen shows the world full screen, behind the page
     S.mode = mode;
-    document.body.dataset.scene = mode;
-    [S.scene, S.fx].forEach((cv) => { if (cv) cv.hidden = mode !== "hold"; });
-    if (mode === "hold") { if (!S.ready) layout(); redraw(); kick(); }
+    document.body.dataset.scene = title ? "sea" : mode;
+    document.body.classList.toggle("titlescene", title);
+    [S.scene, S.fx].forEach((cv) => { if (cv) cv.hidden = !(mode === "hold" || title); });
+    if (mode === "hold" || title) { if (!S.ready) layout(); redraw(); kick(); }
     readout();
   }
 
@@ -820,6 +876,7 @@
     if (!THEMES[name] || name === S.theme) return;
     S.theme = name;
     S.ready = false;
+    document.body.dataset.smooth = P().smooth ? "1" : "";
     readout();
   }
 
@@ -829,7 +886,7 @@
     let t = 0;
     window.addEventListener("resize", () => {
       clearTimeout(t);
-      t = setTimeout(() => { if (S.mode === "hold") layout(); else S.ready = false; }, 150);
+      t = setTimeout(() => { if (S.mode === "hold" || S.mode === "title") layout(); else S.ready = false; }, 150);
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   }
@@ -837,7 +894,7 @@
   // What the other scenery files (journeys.js) may use.
   const KIT = (DOR.sceneKit = {
     R: R, glow: glow, S: S, D: D, P: P, journeys: {}, burst: (x, y, n, big) => burst(x, y, n, big),
-    VIEW_M: VIEW_M, camFor: camFor, zoneAt: zoneAt,
+    VIEW_M: VIEW_M, camFor: camFor, zoneAt: zoneAt, smooth: () => !!S.smooth,
   });
 
   DOR.scene = { init: init, setTheme: setTheme, setMode: setMode, sync: sync, note: note, pour: pour, FLIGHT: FLIGHT, state: S };

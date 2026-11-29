@@ -41,12 +41,12 @@
     },
     {
       id: "naruto",
-      name: "Hokage Climb", // a placeholder name
+      name: "Leaf Ascent", // a placeholder name
       series: "Naruto",
-      blurb: "Climb the cliffs above the Hidden Leaf: the rarer your answer, the higher you leap.",
+      blurb: "Rise from the Hidden Leaf into the night sky: the rarer your answer, the higher you go, all the way to the Infinite Tsukuyomi.",
       dataFile: "data/naruto.js",
       theme: "naruto",
-      dive: { stat: "Height reached", icon: "\u26f0\ufe0f", suffix: "high" },
+      dive: { stat: "Height reached", icon: "\ud83c\udf19", suffix: "high" },
       audioStyle: "scroll",
       counts: { unit: "chapter and episode synopses", unit1: "synopsis", zero: "never named in a synopsis", deepCut: "Never named in a synopsis. Deep cut!" },
       icon: "logo-naruto.svg",
@@ -58,15 +58,15 @@
         [240, "Chūnin material"], [120, "Fresh Genin"], [0, "Academy dropout"],
       ],
       text: {
-        tagline: ["Seven questions. One answer each.", "The rarer your answer, the higher you climb."],
-        voyage: "Climb", nextVoyage: "Next climb in", newVoyage: "A new climb is ready. Refresh to play it.",
-        play: "Start climbing", seeToday: "See today's climb", seeMy: "See my climb",
+        tagline: ["Seven questions. One answer each.", "The rarer your answer, the higher you rise."],
+        voyage: "Rise", nextVoyage: "Next rise in", newVoyage: "A new rise is ready. Refresh to play it.",
+        play: "Begin the rise", seeToday: "See today's rise", seeMy: "See my rise",
         nameEyebrow: "Your bounty is", namePlaceholder: "Your ninja name", namePost: "Enter the Bingo Book",
         nameHint: "Your name goes in the Bingo Book.",
         posterTop: "NINJA", posterTag: "listed in the Bingo Book for knowing the rarest secrets of the Hidden Leaf",
-        logTitle: "Your climb", best: "Best bounty so far:", file: "bingo", streakIcon: "🍥",
+        logTitle: "Your rise", best: "Best bounty so far:", file: "bingo", streakIcon: "🍥",
         rewardWord: "bounty",
-        how3: "The <b>rarer</b> your answer is, the higher you climb above the Hidden Leaf, and the more scrolls you carry. A perfect day reaches 4,900 m, and past 3,500 m you reach the sunrise summit. Rarity is how many of the manga's 701 chapter synopses and the anime's 720 episode synopses name that character, jutsu, tool or place.",
+        how3: "The <b>rarer</b> your answer is, the higher you rise out of the Hidden Leaf, through the clouds and into the night sky, and the more scrolls you carry. A perfect day reaches 4,900 m, where the moon turns red with the Infinite Tsukuyomi. Rarity is how many of the manga's 701 chapter synopses and the anime's 720 episode synopses name that character, jutsu, tool or place.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, TV Tokyo, Pierrot or Masashi Kishimoto. Naruto is © Masashi Kishimoto / Shueisha. ' +
@@ -75,12 +75,12 @@
     },
     {
       id: "bleach",
-      name: "Shunpo Run", // a placeholder name
+      name: "Soul Ascent", // a placeholder name
       series: "Bleach",
-      blurb: "Flash-step from Karakura Town to Las Noches: the rarer your answer, the farther you run.",
+      blurb: "Float a Soul Reaper badge up from Karakura Town through the realms to the Royal Palace: the rarer your answer, the higher you rise.",
       dataFile: "data/bleach.js",
       theme: "bleach",
-      dive: { stat: "Distance run", icon: "\ud83d\udca8", suffix: "run" },
+      dive: { stat: "Height reached", icon: "\ud83d\udc80", suffix: "high" },
       audioStyle: "spirit",
       counts: { unit: "episodes", unit1: "episode", zero: "never in an episode's cast list", deepCut: "Never in an episode's cast list. Deep cut!" },
       icon: "logo-bleach.svg",
@@ -92,15 +92,15 @@
         [240, "Seated officer"], [120, "Academy graduate"], [0, "Lost soul"],
       ],
       text: {
-        tagline: ["Seven questions. One answer each.", "The rarer your answer, the farther you run."],
-        voyage: "Run", nextVoyage: "Next run in", newVoyage: "A new run is ready. Refresh to play it.",
-        play: "Begin the run", seeToday: "See today's run", seeMy: "See my run",
+        tagline: ["Seven questions. One answer each.", "The rarer your answer, the higher you rise."],
+        voyage: "Ascent", nextVoyage: "Next ascent in", newVoyage: "A new ascent is ready. Refresh to play it.",
+        play: "Begin the ascent", seeToday: "See today's ascent", seeMy: "See my ascent",
         nameEyebrow: "Your reiatsu is worth", namePlaceholder: "Your Soul Reaper name", namePost: "Register with the Gotei 13",
         nameHint: "Your name goes on your Shinigami ID.",
         posterTop: "REAPER", posterTag: "registered by the Gotei 13 for knowing the rarest secrets of the Soul Society",
-        logTitle: "Your run", best: "Best score so far:", file: "shinigami", streakIcon: "⚔",
+        logTitle: "Your ascent", best: "Best score so far:", file: "shinigami", streakIcon: "⚔",
         rewardWord: "reiatsu",
-        how3: "The <b>rarer</b> your answer is, the farther you flash-step, from Karakura Town through the Dangai and the Soul Society to Hueco Mundo, and the more fearsome the hollow mask you leave behind. A perfect day reaches 4,900 m, and past 4,200 m you stand before Las Noches. Rarity is how many of the anime's 416 episodes list that character, or mention that technique, item or place.",
+        how3: "The <b>rarer</b> your answer is, the higher your badge rises, from Karakura Town through the Dangai, Rukongai, the Seireitei, Hueco Mundo and the Wandenreich, and the brighter the reiatsu that gathers around it. A perfect day reaches 4,900 m, and past 4,300 m you float in the Soul King's Royal Palace. Rarity is how many of the anime's 416 episodes list that character, or mention that technique, item or place.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, TV Tokyo, Pierrot or Tite Kubo. Bleach is © Tite Kubo / Shueisha. ' +
@@ -111,9 +111,11 @@
       id: "hxh",
       name: "Black Whale Hunt",
       series: "Hunter x Hunter",
-      blurb: "Hunt the rarest answers on the way to the Dark Continent.",
+      blurb: "Ride the Black Whale out of Lake Mobius: the rarer your answer, the closer you sail to the Dark Continent.",
       dataFile: "data/hxh.js",
-      theme: "dark",
+      theme: "hxh",
+      dive: { stat: "Distance sailed", icon: "\ud83d\udc0b", suffix: "sailed" },
+      audioStyle: "water",
       counts: { unit: "chapters", unit1: "chapter", zero: "never in a chapter's cast list", deepCut: "Never in a chapter's cast list. Deep cut!" },
       icon: "logo-hxh.svg",
       emoji: "🐋",
@@ -124,20 +126,20 @@
         [240, "Rookie Hunter"], [120, "Exam survivor"], [0, "Failed the Exam"],
       ],
       text: {
-        tagline: ["Seven questions. One answer each.", "The rarer your answer, the greater your reward."],
+        tagline: ["Seven questions. One answer each.", "The rarer your answer, the farther the whale sails."],
         voyage: "Hunt", nextVoyage: "Next hunt in", newVoyage: "A new hunt is ready. Refresh to play it.",
-        play: "Board the Black Whale", seeToday: "See today's reward", seeMy: "See my reward",
+        play: "Board the Black Whale", seeToday: "See today's voyage", seeMy: "See my voyage",
         nameEyebrow: "Your reward is", namePlaceholder: "Your hunter name", namePost: "Claim my license",
         nameHint: "Your name goes on your Hunter License.",
         posterTop: "HUNTER", posterTag: "licensed to hunt the rarest things beyond the Dark Continent",
-        logTitle: "Your hunt", best: "Best reward so far:", file: "license", streakIcon: "★",
+        logTitle: "Your voyage", best: "Best reward so far:", file: "license", streakIcon: "★",
         rewardWord: "reward",
-        how3: "The <b>rarer</b> your answer is, the more it's worth, and the more treasure fills the vault. Rarity is how often that character or thing appears across the manga's chapters.",
+        how3: "The <b>rarer</b> your answer is, the farther the Black Whale sails from Lake Mobius, across the open sea, through a storm and under the stars, and the rarer the Greed Island card you win. A perfect day reaches 4,900 m, and past 3,800 m you make landfall on the Dark Continent. Rarity is how often that character or thing appears across the manga's chapters.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, Madhouse, Nippon Animation or Yoshihiro Togashi. Hunter × Hunter is © Yoshihiro Togashi / Shueisha. ' +
         'Data from <a href="https://hunterxhunter.fandom.com" target="_blank" rel="noopener">Hunterpedia</a> (CC-BY-SA), through chapter <span class="chap"></span>. ' +
-        'The art, vault and sounds are original and made in the browser.',
+        'The art and sounds are original and made in the browser.',
     },
   ];
 

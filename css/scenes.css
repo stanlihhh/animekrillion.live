@@ -292,3 +292,17 @@ body[data-scene="hold"] #app { padding-bottom: 60px; }
 /* the little logo above the title */
 .logo { display: block; width: 64px; height: 64px; margin: 0 auto 2px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3)); }
 @media (max-height: 760px) { .logo { width: 46px; height: 46px; } }
+
+/* pixel-art title screens (js/titlepix.js draws the scene and the sea into small canvases) */
+.pxscene, .pxwaves { position: absolute; top: 0; left: 0; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
+.pxscene { z-index: 1; filter: drop-shadow(0 8px 10px rgba(10, 50, 80, .3)); }
+.pxready > svg.sunny { visibility: hidden; }
+.ship-waves.pxon > .sw, .ship-waves.pxon > .water { display: none; }
+
+/* the title screen is the world itself, full screen (drawn by scene.js in "title" mode) */
+body.titlescene .bg-sea, body.titlescene .ship-stage { opacity: 0; display: none; }
+body.titlescene::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 46% at 50% 26%, rgba(4, 6, 22, .62), rgba(4, 6, 22, 0) 72%), linear-gradient(rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .35)); }
+body.titlescene #screen-title { justify-content: flex-start; padding-top: 4vh; }
+body.titlescene .brand { text-shadow: 0 3px 0 rgba(0, 0, 0, .65), 0 0 28px rgba(0, 0, 0, .6); }
+body.titlescene .tagline, body.titlescene .eyebrow, body.titlescene .relax { text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }

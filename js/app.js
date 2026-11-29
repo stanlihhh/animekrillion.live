@@ -121,7 +121,7 @@
     else if (run.answers.length) play.textContent = "Continue — prompt " + (run.answers.length + 1);
     else play.textContent = T.play;
     $("#btn-board").hidden = !DOR.board.enabled();
-    DOR.scene.setMode("sea");
+    DOR.scene.setMode("title");
     DOR.audio.ambience(0.26);
     show("title");
   }
