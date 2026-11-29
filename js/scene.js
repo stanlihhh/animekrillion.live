@@ -119,6 +119,7 @@
     naruto: { dive: true, smooth: true, pixel: true, journey: "climb", loot: "scroll" },
     bleach: { dive: true, smooth: true, pixel: true, journey: "rise", loot: "mask" },
     hxh: { dive: true, smooth: true, pixel: true, journey: "sail", loot: "cards" },
+    deathnote: { dive: true, smooth: true, pixel: true, journey: "fall", loot: "apple" },
     // "pixel: true" draws the illustrated painter at full size and then squeezes it into a chunky, dithered, limited-colour pixel picture.
   };
   const P = () => THEMES[S.theme] || THEMES.sea;
@@ -396,6 +397,7 @@
     naruto: [[0, "Hidden Leaf Village"], [400, "Over the Land of Fire"], [1000, "Through the clouds"], [1900, "Above the clouds"], [2900, "The open sky"], [3800, "The edge of the sky"], [4500, "The Infinite Tsukuyomi"]],
     bleach: [[0, "Karakura Town"], [600, "Dangai Precipice World"], [1200, "Rukongai"], [2000, "Seireitei"], [2800, "Hueco Mundo"], [3600, "The Wandenreich"], [4300, "The Royal Palace"]],
     hxh: [[0, "Lake Mobius"], [600, "The open sea"], [1400, "Kakin waters"], [2200, "The storm"], [3000, "Starlit waters"], [3800, "The Dark Continent"]],
+    deathnote: [[0, "Tokyo at night"], [600, "The Task Force tower"], [1200, "Beneath the city"], [1900, "The portal"], [2700, "The Shinigami Realm"], [3700, "The King of Death"]],
   };
   const ZONES = ZONES_BY.allblue;
   const depthOf = (points) => Math.max(0, Math.round((points || 0) * M_PER_POINT));
@@ -418,7 +420,7 @@
   }
   // The depth at the top of the screen while the hook is at depth h (the sky shows a little at the start).
   const CLIMB_AT = 0.6, RUN_AT = 0.3; // where the climber (down the screen) and the runner (across it) stay
-  const camFor = (h, journey) => ((journey === "climb" || journey === "rise") ? h + CLIMB_AT * VIEW_M : (journey === "run" || journey === "sail") ? h - RUN_AT * VIEW_M
+  const camFor = (h, journey) => ((journey === "climb" || journey === "rise" || journey === "fall") ? h + CLIMB_AT * VIEW_M : (journey === "run" || journey === "sail") ? h - RUN_AT * VIEW_M
     : Math.max(-0.2 * VIEW_M, Math.min(FLOOR_M - 0.9 * VIEW_M, h - HOOK_AT * VIEW_M)));
   DOR.dive = {
     depthOf: depthOf, zoneAt: zoneAt, diveDepths: diveDepths, waterColor: waterColor, camFor: camFor,
@@ -427,7 +429,7 @@
   };
 
   // ---------------- the title screen: the world itself, full screen, with the camera drifting slowly through it ----------------
-  const SHOWCASE = { allblue: [0, 420], naruto: [0, 2000], bleach: [0, 2300], hxh: [0, 2100] }; // metres the menu camera drifts through
+  const SHOWCASE = { allblue: [0, 420], naruto: [0, 2000], bleach: [0, 2300], hxh: [0, 2100], deathnote: [0, 3300] }; // metres the menu camera drifts through
   function titleFrame(c, now, t) {
     const r = SHOWCASE[S.theme] || [0, 400], s = S.reduce ? 0.15 : 0.5 - 0.5 * Math.cos((t + (S.tOff || 0)) * 0.05), hv = r[0] + (r[1] - r[0]) * s;
     const keep = { hook: D.hook, from: D.from, to: D.to, t0: D.t0, dur: D.dur, cam: D.cam, last: D.last, catches: D.catches }; // the game's own state is put back afterwards

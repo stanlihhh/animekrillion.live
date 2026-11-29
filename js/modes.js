@@ -32,7 +32,7 @@
         posterTop: "WANTED", posterTag: "for diving deepest into the All Blue",
         logTitle: "Your dive", best: "Best haul so far:", file: "bounty", streakIcon: "🎣",
         rewardWord: "bounty",
-        how3: "The <b>rarer</b> your answer is, the deeper your line sinks into the sea, and the bigger the fish on your hook. A perfect day reaches 4,900 m, and past 3,500 m you find the All Blue itself. Rarity is how often that character or thing appears across the manga's chapters.",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, Toei Animation or Eiichiro Oda. One Piece is © Eiichiro Oda / Shueisha. ' +
@@ -66,7 +66,7 @@
         posterTop: "NINJA", posterTag: "listed in the Bingo Book for knowing the rarest secrets of the Hidden Leaf",
         logTitle: "Your rise", best: "Best bounty so far:", file: "bingo", streakIcon: "🍥",
         rewardWord: "bounty",
-        how3: "The <b>rarer</b> your answer is, the higher you rise out of the Hidden Leaf, through the clouds and into the night sky, and the more scrolls you carry. A perfect day reaches 4,900 m, where the moon turns red with the Infinite Tsukuyomi. Rarity is how many of the manga's 701 chapter synopses and the anime's 720 episode synopses name that character, jutsu, tool or place.",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, TV Tokyo, Pierrot or Masashi Kishimoto. Naruto is © Masashi Kishimoto / Shueisha. ' +
@@ -100,7 +100,7 @@
         posterTop: "REAPER", posterTag: "registered by the Gotei 13 for knowing the rarest secrets of the Soul Society",
         logTitle: "Your ascent", best: "Best score so far:", file: "shinigami", streakIcon: "⚔",
         rewardWord: "reiatsu",
-        how3: "The <b>rarer</b> your answer is, the higher your badge rises, from Karakura Town through the Dangai, Rukongai, the Seireitei, Hueco Mundo and the Wandenreich, and the brighter the reiatsu that gathers around it. A perfect day reaches 4,900 m, and past 4,300 m you float in the Soul King's Royal Palace. Rarity is how many of the anime's 416 episodes list that character, or mention that technique, item or place.",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, TV Tokyo, Pierrot or Tite Kubo. Bleach is © Tite Kubo / Shueisha. ' +
@@ -134,11 +134,45 @@
         posterTop: "HUNTER", posterTag: "licensed to hunt the rarest things beyond the Dark Continent",
         logTitle: "Your voyage", best: "Best reward so far:", file: "license", streakIcon: "★",
         rewardWord: "reward",
-        how3: "The <b>rarer</b> your answer is, the farther the Black Whale sails from Lake Mobius, across the open sea, through a storm and under the stars, and the rarer the Greed Island card you win. A perfect day reaches 4,900 m, and past 3,800 m you make landfall on the Dark Continent. Rarity is how often that character or thing appears across the manga's chapters.",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
       },
       creditsHtml:
         'Unofficial fan project. Not affiliated with or endorsed by Shueisha, Madhouse, Nippon Animation or Yoshihiro Togashi. Hunter × Hunter is © Yoshihiro Togashi / Shueisha. ' +
         'Data from <a href="https://hunterxhunter.fandom.com" target="_blank" rel="noopener">Hunterpedia</a> (CC-BY-SA), through chapter <span class="chap"></span>. ' +
+        'The art and sounds are original and made in the browser.',
+    },
+    {
+      id: "deathnote",
+      name: "Kira's Descent", // a placeholder name
+      series: "Death Note",
+      blurb: "Drop a Death Note out of Tokyo's night: the rarer your answer, the deeper it falls, all the way to the King of Death.",
+      dataFile: "data/deathnote.js",
+      theme: "deathnote",
+      dive: { stat: "Depth reached", icon: "\ud83c\udf4e", suffix: "deep" },
+      audioStyle: "spirit",
+      counts: { unit: "chapter and episode summaries", unit1: "summary", zero: "never named in a summary", deepCut: "Never named in a summary. Deep cut!" },
+      icon: "logo-deathnote.svg",
+      emoji: "📓",
+      currency: { symbol: "¥", unit: "yen" },
+      defaultName: "Nameless Detective",
+      ranks: [
+        [600, "God of the New World"], [480, "Kira's heir"], [360, "Task Force detective"],
+        [240, "Wammy's House genius"], [120, "Kira supporter"], [0, "Innocent bystander"],
+      ],
+      text: {
+        tagline: ["Seven questions. One name each.", "The rarer your answer, the deeper the notebook falls."],
+        voyage: "Fall", nextVoyage: "Next fall in", newVoyage: "A new fall is ready. Refresh to play it.",
+        play: "Drop the notebook", seeToday: "See today's fall", seeMy: "See my fall",
+        nameEyebrow: "Your name in the notebook", namePlaceholder: "Write your name", namePost: "Write it down",
+        nameHint: "Your name goes in the Death Note.",
+        posterTop: "NOTE", posterTag: "written in the Death Note for knowing the rarest names of the Kira case",
+        logTitle: "Your fall", best: "Best score so far:", file: "deathnote", streakIcon: "📓",
+        rewardWord: "reward",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
+      },
+      creditsHtml:
+        'Unofficial fan project. Not affiliated with or endorsed by Shueisha, Madhouse, Nippon TV or Tsugumi Ohba and Takeshi Obata. Death Note is © Tsugumi Ohba / Takeshi Obata / Shueisha. ' +
+        'Data from the <a href="https://deathnote.fandom.com" target="_blank" rel="noopener">Death Note Wiki</a> (CC-BY-SA), counting the plot summaries of <span class="chap"></span> chapters and episodes. ' +
         'The art and sounds are original and made in the browser.',
     },
   ];

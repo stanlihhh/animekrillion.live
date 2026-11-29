@@ -702,5 +702,158 @@
   }
   K.journeys.sail = sail;
 
+  // ====================================================================================================================
+  //   DEATH NOTE: THE FALL
+  //   A Death Note drops out of Tokyo's night, down past the Task Force's tower, under the city, through a red portal,
+  //   across the Shinigami Realm and into the pit where the King of Death sits. Depth is in metres, going down.
+  // ====================================================================================================================
+  // sky top, middle, horizon, by depth
+  const DWORLD = [
+    [-300, [6, 8, 26, 14, 18, 52, 44, 40, 84]], [450, [6, 8, 26, 14, 18, 52, 44, 40, 84]],
+    [750, [8, 14, 34, 18, 28, 62, 40, 62, 108]], [1000, [18, 12, 14, 30, 20, 22, 44, 30, 30]],
+    [1500, [8, 6, 10, 20, 12, 18, 34, 18, 26]], [1950, [14, 0, 24, 52, 6, 44, 120, 16, 60]],
+    [2500, [24, 8, 36, 64, 30, 70, 130, 60, 96]], [3000, [44, 34, 56, 96, 70, 86, 150, 110, 120]],
+    [3750, [30, 6, 10, 80, 10, 20, 150, 30, 30]], [5300, [20, 0, 4, 70, 6, 14, 140, 20, 26]],
+  ];
+  const dcol = (m) => ramp(DWORLD, m);
+  let DN = null;
+  function fallWorld() {
+    if (DN) return DN;
+    const r = rng(1999);
+    DN = {
+      stars: Array.from({ length: 120 }, () => ({ x: r(), y: r() * 0.5, a: 0.3 + r() * 0.7, ph: r() * 6, s: 0.5 + r() * 1.2 })),
+      rain: Array.from({ length: 120 }, () => ({ x: r(), y: r(), sp: 0.8 + r() * 0.8, len: 8 + r() * 14 })),
+      motes: Array.from({ length: 80 }, () => ({ x: r(), y: r(), sp: 4 + r() * 10, ph: r() * 6, s: 1 + r() * 2 })),
+      pages: Array.from({ length: 26 }, () => ({ x: r(), d: 1800 + r() * 1100, sp: 0.4 + r() * 0.8, ph: r() * 6, s: 10 + r() * 12 })),
+    };
+    return DN;
+  }
+  function apple(c, x, y, s, tier, t, i) { // a shinigami's apple; the rarer the answer, the more it glows
+    const R = 7 * s, bob = Math.sin(t * 1.3 + i) * 2;
+    if (tier >= 2) glow(c, x, y + bob, R * (tier === 4 ? 4 : 2.6), tier === 4 ? "255,226,120" : tier === 3 ? "255,90,60" : "255,120,120", 0.35 + 0.1 * tier);
+    c.fillStyle = tier === 4 ? "#ffd23a" : "#d2232a"; c.beginPath(); c.arc(x - R * 0.34, y + bob, R * 0.7, 0, TAU); c.arc(x + R * 0.34, y + bob, R * 0.7, 0, TAU); c.fill();
+    c.fillStyle = "rgba(255,255,255,.45)"; c.beginPath(); c.ellipse(x - R * 0.5, y + bob - R * 0.2, R * 0.2, R * 0.3, -0.5, 0, TAU); c.fill();
+    c.strokeStyle = "#3a2a14"; c.lineWidth = Math.max(1, R * 0.18); c.beginPath(); c.moveTo(x, y + bob - R * 0.6); c.lineTo(x + R * 0.2, y + bob - R * 1.1); c.stroke();
+    c.fillStyle = "#3f9a44"; c.beginPath(); c.ellipse(x + R * 0.55, y + bob - R * 0.95, R * 0.45, R * 0.2, -0.4, 0, TAU); c.fill();
+  }
+  function notebook(c, x, y, R, ang, t) { // the Death Note: a black notebook, pages fluttering
+    c.save(); c.translate(x, y); c.rotate(ang);
+    for (let i = 0; i < 3; i++) { c.fillStyle = "rgba(244,240,228," + (0.9 - i * 0.2) + ")"; c.save(); c.rotate(Math.sin(t * 6 + i * 2) * 0.12 + (i - 1) * 0.18); c.fillRect(-R * 0.18, -R * 1.2, R * 0.9, R * 0.5); c.restore(); }
+    c.fillStyle = "#0b0b10"; c.fillRect(-R * 0.62, -R * 0.9, R * 1.24, R * 1.8);
+    c.fillStyle = "#1c1c26"; c.fillRect(-R * 0.62, -R * 0.9, R * 0.14, R * 1.8);
+    c.fillStyle = "#f4f0e4"; c.fillRect(-R * 0.34, -R * 0.55, R * 0.8, R * 0.62);
+    c.fillStyle = "#0b0b10"; for (let i = 0; i < 3; i++) c.fillRect(-R * 0.26, -R * 0.45 + i * R * 0.17, R * (0.62 - i * 0.12), R * 0.06);
+    c.restore();
+  }
+  function skullFace(c, x, y, r, a, t) { // the throne of the King of Death: a skull as wide as the pit
+    glow(c, x, y, r * 2.4, "255,40,50", 0.28 * a);
+    c.fillStyle = lg(c, x, y - r, x, y + r, [[0, "rgba(236,226,214," + a + ")"], [1, "rgba(150,132,126," + a + ")"]]);
+    c.beginPath(); c.ellipse(x, y, r, r * 0.9, 0, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(x - r * 0.62, y + r * 0.55); c.lineTo(x - r * 0.5, y + r * 1.15); c.lineTo(x + r * 0.5, y + r * 1.15); c.lineTo(x + r * 0.62, y + r * 0.55); c.fill();
+    c.fillStyle = "rgba(20,0,6," + a + ")"; c.beginPath(); c.ellipse(x - r * 0.38, y - r * 0.05, r * 0.24, r * 0.3, -0.2, 0, TAU); c.ellipse(x + r * 0.38, y - r * 0.05, r * 0.24, r * 0.3, 0.2, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(x, y + r * 0.2); c.lineTo(x - r * 0.1, y + r * 0.42); c.lineTo(x + r * 0.1, y + r * 0.42); c.closePath(); c.fill();
+    const fl = 0.7 + 0.3 * Math.sin(t * 2);
+    glow(c, x - r * 0.38, y - r * 0.05, r * 0.45, "255,40,50", 0.8 * a * fl); glow(c, x + r * 0.38, y - r * 0.05, r * 0.45, "255,40,50", 0.8 * a * fl);
+    c.strokeStyle = "rgba(20,0,6," + 0.8 * a + ")"; c.lineWidth = r * 0.04; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(x + i * r * 0.14, y + r * 0.78); c.lineTo(x + i * r * 0.14, y + r * 1.12); } c.stroke();
+  }
+  function shinigami(c, x, y, s, t, ph) { // a Shinigami's silhouette: ragged wings, a hunched back, glowing eyes
+    c.fillStyle = "#07040a";
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34 * s, y - 40 * s + Math.sin(t * 1.4 + ph) * 3); c.lineTo(x - 22 * s, y - 14 * s); c.lineTo(x - 40 * s, y - 20 * s); c.lineTo(x - 10 * s, y + 18 * s); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 34 * s, y - 40 * s + Math.sin(t * 1.4 + ph) * 3); c.lineTo(x + 22 * s, y - 14 * s); c.lineTo(x + 40 * s, y - 20 * s); c.lineTo(x + 10 * s, y + 18 * s); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(x, y + 4 * s, 12 * s, 20 * s, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(x, y - 18 * s, 9 * s, 0, TAU); c.fill();
+    glow(c, x - 3.5 * s, y - 19 * s, 6 * s, "255,60,60", 0.9); glow(c, x + 3.5 * s, y - 19 * s, 6 * s, "255,60,60", 0.9);
+  }
+
+  function fall(c, now, t, g) {
+    const w = g.w, h = g.h, hook = g.hook, N = fallWorld();
+    const ppm = h / 900, ax = w * (g.hx || 0.5), ay = h * (g.ay || 0.36), u = h / 600, going = K.D.dur > 0 && now < K.D.t0 + K.D.dur;
+    const Y = (d, f) => ay + (d - hook) * ppm * (f == null ? 1 : f); // where a depth is on screen
+    const col = dcol(hook + 200);
+    c.fillStyle = lg(c, 0, 0, 0, h, [[0, rgb(col.slice(0, 3))], [0.55, rgb(col.slice(3, 6))], [1, rgb(col.slice(6, 9))]]); c.fillRect(0, 0, w, h);
+    const tok = 1 - smooth(500, 1000, hook), und = smooth(450, 800, hook) * (1 - smooth(1700, 2000, hook)), por = smooth(1700, 2100, hook) * (1 - smooth(2500, 2800, hook));
+    const rea = smooth(2500, 2900, hook) * (1 - smooth(3500, 3900, hook)), kng = smooth(3500, 3900, hook);
+
+    // --- Tokyo at night: a moon, stars, a far skyline, then towers you fall alongside ---
+    if (tok > 0.02) {
+      for (const s of N.stars) { const a = s.a * tok * (0.55 + 0.45 * Math.sin(t * 1.6 + s.ph)); c.fillStyle = "rgba(255,255,255," + a + ")"; c.beginPath(); c.arc(s.x * w, Y(0, 0.15) - s.y * h * 0.9, s.s, 0, TAU); c.fill(); }
+      const my = Y(0, 0.2) - h * 0.36, mr = h * 0.09; glow(c, w * 0.76, my, mr * 4, "225,225,255", 0.3 * tok); disc(c, w * 0.76, my, mr, "rgba(246,246,255," + tok + ")");
+      c.fillStyle = "rgba(18,24,66," + tok + ")"; for (let i = 0; i < 14; i++) { const bh = (0.08 + hash(i * 5) * 0.22) * h, bx = i * (w / 12) - 20; c.fillRect(bx, Y(60, 0.4) - bh, w / 12 - 4, bh + h * 2); }
+      const cols = Math.ceil(w / (90 * u)) + 1;
+      for (let i = -1; i < cols; i++) { // the near towers
+        const bw = (80 + hash(i * 13 + 1) * 40) * u, bx = i * 92 * u, top = Y(hash(i * 7) * 60 - 20), tint = hash(i * 3 + 9) < 0.5 ? [16, 24, 70] : [12, 18, 56];
+        const bot = Y(900); if (top > h) continue;
+        c.fillStyle = lg(c, 0, top, 0, bot, [[0, rgb(tint)], [1, rgb(tint.map((v) => v * 0.6))]]); c.globalAlpha = tok; c.fillRect(bx, top, bw, bot - top);
+        c.fillStyle = "rgba(60,80,150,.5)"; c.fillRect(bx, top, bw, 3);
+        const fh = 16 * u, y0 = Math.max(top + 8, Math.floor((0 - Y(0)) / fh) * fh + Y(0));
+        for (let wy = top + 10; wy < Math.min(bot, h + fh); wy += fh) { if (wy < -fh) continue; for (let wx = bx + 8 * u; wx < bx + bw - 8 * u; wx += 14 * u) { const hh = hash(Math.floor(wy / fh) * 31 + Math.floor(wx / u) + i * 97); if (hh < 0.42) { c.fillStyle = hh < 0.3 ? "rgba(255,222,140,.9)" : "rgba(150,200,255,.85)"; c.fillRect(wx, wy, 7 * u, 9 * u); } } }
+        void y0;
+        if (hash(i * 5 + 2) < 0.4) { const sy = Y(80 + hash(i) * 600); glow(c, bx + bw * 0.5, sy, 40 * u, hash(i * 2) < 0.5 ? "255,60,120" : "80,220,255", 0.5); c.fillStyle = hash(i * 2) < 0.5 ? "#ff4a9a" : "#4ae0ff"; c.fillRect(bx + bw * 0.3, sy - 5 * u, bw * 0.4, 10 * u); }
+        c.globalAlpha = 1;
+      }
+      const hq = smooth(500, 700, hook) * (1 - smooth(1000, 1200, hook)); // the Task Force's tower: a wall of screens
+      if (hq > 0.02) { const hx0 = w * 0.18, hw = w * 0.64, ty = Y(560), by = Y(1000); c.fillStyle = "rgba(14,26,50," + hq + ")"; c.fillRect(hx0, ty, hw, by - ty); for (let yy = ty + 14 * u; yy < by - 10; yy += 24 * u) for (let xx = hx0 + 12 * u; xx < hx0 + hw - 20 * u; xx += 34 * u) { const hh = hash(Math.floor(yy / u) + Math.floor(xx / u) * 7); c.fillStyle = hh < 0.5 ? "rgba(90,170,255," + 0.8 * hq + ")" : "rgba(40,60,100," + hq + ")"; c.fillRect(xx, yy, 24 * u, 14 * u); if (hh > 0.93) { c.fillStyle = "rgba(255,60,60," + hq + ")"; c.fillRect(xx + 8 * u, yy + 4 * u, 8 * u, 6 * u); } } glow(c, w / 2, (ty + by) / 2, w * 0.5, "90,170,255", 0.12 * hq); }
+      c.strokeStyle = "rgba(190,205,235," + 0.35 * tok + ")"; c.lineWidth = 1; c.beginPath(); // rain
+      for (const q of N.rain) { const rx = (((q.x * w * 1.2 - t * 90 * q.sp) % (w * 1.2)) + w * 1.2) % (w * 1.2), ry = (((q.y * h + t * 600 * q.sp) % h) + h) % h; c.moveTo(rx, ry); c.lineTo(rx - 4, ry + q.len); } c.stroke();
+      const sy = Y(900); if (sy < h + 40) { c.fillStyle = lg(c, 0, sy, 0, sy + h * 0.5, [[0, "#07080f"], [1, "#1c1216"]]); c.fillRect(0, sy, w, h); c.fillStyle = "rgba(255,230,150,.5)"; for (let x = 0; x < w; x += 34 * u) c.fillRect(x, sy + 14 * u, 18 * u, 3 * u); for (let i = 0; i < 5; i++) { const cx = (((i * 0.23 * w + t * (40 + i * 12) * (i % 2 ? -1 : 1)) % (w + 80)) + w + 80) % (w + 80) - 40; glow(c, cx, sy + 8 * u, 26 * u, i % 2 ? "255,240,200" : "255,60,60", 0.7); } }
+    }
+
+    // --- beneath the city: strata, a subway tunnel, roots and red veins ---
+    if (und > 0.02 || por > 0.02) {
+      c.save(); c.globalAlpha = Math.max(und, por);
+      for (let i = 0; i < 16; i++) { const yy = Y(1000 + i * 90 + hash(i) * 40), th = (16 + hash(i * 3) * 26) * u; c.fillStyle = "rgba(" + (24 + hash(i + 4) * 16) + ",18,22,.8)"; c.beginPath(); c.moveTo(0, yy); for (let x = 0; x <= w; x += 20) c.lineTo(x, yy + Math.sin(x * 0.02 + i) * 4 * u); c.lineTo(w, yy + th); c.lineTo(0, yy + th); c.fill(); }
+      const ty = Y(1260); if (ty < h + 60 && ty > -80) { c.fillStyle = "#04030a"; c.fillRect(0, ty, w, 60 * u); c.fillStyle = "#3a3a46"; c.fillRect(0, ty + 50 * u, w, 3 * u); const tx = (((t * 140) % (w + 400)) + w + 400) % (w + 400) - 200; glow(c, w - tx, ty + 30 * u, 120 * u, "255,240,200", 0.7); c.fillStyle = "#12121c"; c.fillRect(w - tx - 120 * u, ty + 14 * u, 120 * u, 34 * u); for (let k = 0; k < 6; k++) { c.fillStyle = "rgba(255,230,160,.9)"; c.fillRect(w - tx - 112 * u + k * 19 * u, ty + 22 * u, 12 * u, 10 * u); } }
+      for (let i = 0; i < 9; i++) { const x = (i + 0.5) * w / 9 + Math.sin(i * 7) * 20, d0 = 1010 + hash(i * 3) * 160; c.strokeStyle = "#2a1c14"; c.lineWidth = 3 * u; c.beginPath(); c.moveTo(x, Y(d0)); c.quadraticCurveTo(x + 14 * u, Y(d0 + 70), x - 6 * u, Y(d0 + 120 + hash(i) * 60)); c.stroke(); }
+      const vein = smooth(1500, 1900, hook); for (let i = 0; i < 8; i++) { const x = (i + 0.5) * w / 8, d0 = 1500 + hash(i * 5) * 200; c.strokeStyle = "rgba(255,40,70," + (0.3 + 0.5 * vein) + ")"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, Y(d0)); let px = x, py = Y(d0); for (let j = 0; j < 6; j++) { px += (hash(i * 9 + j) - 0.5) * 50 * u; py += 40 * u; c.lineTo(px, py); } c.stroke(); glow(c, x, Y(d0 + 120), 50 * u, "255,40,70", 0.25 * vein); }
+      c.restore();
+    }
+
+    // --- the portal: a spiral of black and red, with pages of names drifting up out of it ---
+    if (por > 0.02) {
+      const px = w / 2, py = Y(2300), R = Math.max(w, h) * 0.9;
+      c.save(); c.globalAlpha = por;
+      for (let k = 0; k < 14; k++) { const a0 = t * 0.4 + k * (TAU / 14); c.strokeStyle = k % 2 ? "rgba(120,20,160,.5)" : "rgba(255,40,70,.45)"; c.lineWidth = 5 * u; c.beginPath(); for (let s = 0; s < 40; s++) { const f = s / 40, a = a0 + f * 3.2, rr = R * f * 0.6 + 8; const xx = px + Math.cos(a) * rr, yy = py + Math.sin(a) * rr * 0.8; if (!s) c.moveTo(xx, yy); else c.lineTo(xx, yy); } c.stroke(); }
+      glow(c, px, py, R * 0.25, "0,0,0", 0.9); glow(c, px, py, R * 0.5, "255,40,70", 0.25);
+      const lt = Math.floor(t * 2.2); if (hash(lt) > 0.55) { c.strokeStyle = "rgba(255,230,240," + (0.8 - (t * 2.2 - lt)) + ")"; c.lineWidth = 2; c.beginPath(); let lx = hash(lt * 3) * w, ly = py - R * 0.4; c.moveTo(lx, ly); for (let j = 0; j < 7; j++) { lx += (hash(lt * 5 + j) - 0.5) * 70; ly += 36 * u; c.lineTo(lx, ly); } c.stroke(); }
+      for (const p of N.pages) { const yy = Y(p.d - ((t * 40 * p.sp) % 900) + 450), xx = p.x * w + Math.sin(t * 0.8 + p.ph) * 20; if (yy < -30 || yy > h + 30) continue; c.save(); c.translate(xx, yy); c.rotate(Math.sin(t + p.ph) * 0.6); c.fillStyle = "rgba(244,240,228,.9)"; c.fillRect(-p.s * 0.5, -p.s * 0.65, p.s, p.s * 1.3); c.fillStyle = "rgba(20,20,30,.8)"; for (let j = 0; j < 4; j++) c.fillRect(-p.s * 0.36, -p.s * 0.45 + j * p.s * 0.28, p.s * (0.72 - j * 0.1), p.s * 0.06); c.restore(); }
+      c.restore();
+    }
+
+    // --- the Shinigami Realm: ash-grey cliffs, bones, skulls and watchers ---
+    if (rea > 0.02) {
+      c.save(); c.globalAlpha = rea;
+      for (let i = 0; i < 7; i++) { const x = ((i * 0.17 + 0.05) % 1) * w, d0 = 2700 + i * 120, rw = (50 + hash(i * 3) * 60) * u, rh = (180 + hash(i) * 160) * u; const yy = Y(d0, 0.7); c.fillStyle = "rgba(58,48,64,.85)"; poly(c, [[x - rw, yy + rh], [x - rw * 0.5, yy], [x + rw * 0.4, yy + 20 * u], [x + rw, yy + rh]], "rgba(58,48,64,.85)"); }
+      for (let i = 0; i < 4; i++) { const yy = Y(2760 + i * 230), x = w * (0.25 + 0.5 * hash(i * 5)); c.strokeStyle = "rgba(226,214,200,.85)"; c.lineWidth = 7 * u; c.lineCap = "round"; c.beginPath(); c.arc(x, yy + 90 * u, 90 * u, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); for (let j = 0; j < 4; j++) { const a = Math.PI * (1.2 + j * 0.2); c.beginPath(); c.moveTo(x + Math.cos(a) * 90 * u, yy + 90 * u + Math.sin(a) * 90 * u); c.lineTo(x + Math.cos(a) * 62 * u, yy + 90 * u + Math.sin(a) * 62 * u); c.stroke(); } }
+      for (let i = 0; i < 6; i++) { const x = w * (0.1 + 0.8 * hash(i * 11)), yy = Y(2800 + i * 170); c.fillStyle = "#ece4d6"; c.beginPath(); c.arc(x, yy, 12 * u, 0, TAU); c.fill(); c.fillStyle = "#1a121a"; c.beginPath(); c.arc(x - 4 * u, yy - 1, 3 * u, 0, TAU); c.arc(x + 4 * u, yy - 1, 3 * u, 0, TAU); c.fill(); }
+      for (let i = 0; i < 3; i++) shinigami(c, w * (i % 2 ? 0.2 : 0.82) + Math.sin(t * 0.4 + i) * 10, Y(3000 + i * 260), (0.8 + 0.3 * i) * u, t, i);
+      c.restore();
+      for (const p of N.motes) { const mx = (((p.x * w + Math.sin(t * 0.4 + p.ph) * 14 - t * p.sp * 0.6) % w) + w) % w, my = (((p.y * h - t * p.sp * 2) % h) + h) % h; glow(c, mx, my, 3 * p.s, "200,180,170", 0.5 * rea); }
+    }
+
+    // --- the King of Death's throne room ---
+    if (kng > 0.02) {
+      const ky = Y(4350, 0.9); skullFace(c, w / 2, ky, Math.min(w * 0.46, h * 0.5), kng, t);
+      for (const p of N.motes) { const mx = (((p.x * w + Math.sin(t * 0.5 + p.ph) * 18) % w) + w) % w, my = h - (((p.y * h + t * p.sp * 3) % h) + h) % h; glow(c, mx, my, 3.2 * p.s, "255,70,70", 0.8 * kng); }
+    }
+
+    // --- the line you fall along, the apples on it, and the Death Note ---
+    c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(ax, Math.max(-10, Y(0))); c.lineTo(ax, ay); c.stroke();
+    eachCatch(g.catches, now, (k, i, s, pop) => {
+      const y = Y(k.d); if (y < -40 || y > h + 40) return;
+      const x = ax + (i % 2 ? 1 : -1) * (30 + (i % 3) * 10) * u;
+      c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = 1; c.beginPath(); c.moveTo(ax, y); c.lineTo(x, y); c.stroke();
+      apple(c, x, y, [0.8, 0.9, 1, 1.15, 1.3][k.tier] * s * u * 0.8, k.tier, t, i);
+      if (pop) K.burst(x, y, k.tier >= 3 ? 14 : 6, k.tier >= 3);
+    });
+    const R = h * 0.04, sway = Math.sin(t * 1.1) * 0.12 + (going ? Math.sin(t * 7) * 0.05 : 0);
+    glow(c, ax, ay, R * 3.6, "255,50,70", 0.22 + (going ? 0.22 : 0.1 * Math.sin(t * 2)));
+    for (let i = 0; i < 10; i++) { const ph = (t * (0.5 + (going ? 0.7 : 0)) + i * 0.1) % 1; glow(c, ax + Math.sin(i * 2.1 + t) * R * 0.6, ay - R * 0.8 - ph * R * 3.4, R * 0.35 * (1 - ph), "255,90,90", 0.6 * (1 - ph)); }
+    notebook(c, ax, ay, R, sway, t);
+
+    const vg = c.createRadialGradient(w / 2, h * 0.5, h * 0.35, w / 2, h * 0.5, Math.max(w, h) * 0.8);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)");
+    c.fillStyle = vg; c.fillRect(0, 0, w, h);
+  }
+  K.journeys.fall = fall;
+
   DOR.journeys = { ramp: ramp, wcol: wcol, SKY: SKY, WORLD: WORLD, zoomOf: zoomOf, edgeOf: edgeOf, zoneWeights: zoneWeights, clamp: clamp, SUMMIT: SUMMIT, hxh: { wcol: hcol, zoneWeights: hzone } };
 })();

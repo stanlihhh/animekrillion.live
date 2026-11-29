@@ -167,3 +167,19 @@ body[data-mode="bleach"] .ship-ground { display: block; background: #0f1648; }
   background: var(--field, rgba(0,0,0,.06)); border: 2px solid var(--paper-edge); box-sizing: border-box;
 }
 #dlg-report textarea { resize: vertical; }
+
+/* ---------- Death Note ---------- */
+body[data-mode="deathnote"] {
+  --ink: #f6eeee; --ink-soft: #c9a9ad; --paper: #17101a; --paper-edge: #5a2430; --field: #0d0810;
+  --sky1: #05030a; --sky2: #14081c; --sky3: #3a0e1c;
+  --sea-wave-a: #2a1018; --sea-wave-b: #1a0a10; --sea-deep: #07030a;
+}
+body[data-mode="deathnote"] .brand { font-size: clamp(44px, 12.5vw, 76px); text-shadow: 0 3px 0 rgba(0, 0, 0, .65), 0 0 26px rgba(220, 30, 50, .45); }
+body[data-mode="deathnote"] .relax { color: var(--ink-soft); }
+body[data-mode="deathnote"] .btn.ghost { background: rgba(23, 16, 26, .9); color: var(--ink); border-color: #8a3a4a; box-shadow: 0 4px 0 rgba(0, 0, 0, .6); }
+body[data-mode="deathnote"] .legend li { background: rgba(23, 16, 26, .88); border-color: #4a2030; }
+body[data-mode="deathnote"] .panel { box-shadow: inset 0 0 42px rgba(0, 0, 0, .4), 0 16px 36px rgba(0, 0, 0, .65); }
+body[data-mode="deathnote"] .sound { background: linear-gradient(#b8283a, #5a0e1c); }
+body[data-mode="deathnote"] .vol::-webkit-slider-runnable-track { background: linear-gradient(90deg, #e02a40 var(--fill), #2a141c var(--fill)); }
+body[data-mode="deathnote"] .vol::-moz-range-track { background: #2a141c; }
+body[data-mode="deathnote"] .vol::-moz-range-progress { background: #e02a40; }
