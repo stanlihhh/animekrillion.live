@@ -585,15 +585,26 @@
     }
   }
 
+  // The text people paste into chats: world, result squares, bounty and rank, depth, streak, and the link back to the game.
   function shareString() {
-    let text = DOR.shareText(day, run.answers.map((a) => a.tier), G.totalPoints(run));
-    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); text += "\n" + mode.dive.icon + " " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " " + mode.dive.suffix; }
-    return text;
+    const total = G.totalPoints(run);
+    const lines = DOR.shareText(day, run.answers.map((a) => a.tier), total).split("\n");
+    lines[0] = lines[0].replace(/ #(\d+)$/, " (" + mode.series + ") #$1"); // "All Blue Angler (One Piece) #3"
+    const rank = G.posterModel(run, run.name, prompts, data.tiers, day).rank;
+    if (rank) lines[2] += " · " + rank;
+    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); lines.push(mode.dive.icon + " " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " " + mode.dive.suffix); }
+    const streak = G.activeStreak(store.get(K("streak"), null), DOR.dayIndex());
+    if (streak >= 2) lines.push(mode.text.streakIcon + " " + streak + "-day streak");
+    lines.push("Can you beat me? https://animekrillion.live/#" + mode.id); // a full link, so chats make it clickable; it opens this world
+    return lines.join("\n");
   }
 
+  let copiedTimer = 0;
   async function copyResult() {
     await copyText(shareString());
     toast("Copied! Paste it in the chat");
+    const b = $("#btn-copy"); b.textContent = "Copied!";
+    clearTimeout(copiedTimer); copiedTimer = setTimeout(() => { b.textContent = "Copy result"; }, 2000);
   }
 
   async function copyFlags() {
@@ -786,11 +797,10 @@
     document.title = "animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter";
     const box = $("#modes");
     box.innerHTML = "";
-    // the page background fades to the world being hovered (wide screens): one soft, dimmed layer per world, reusing that world's loop
+    // the page background fades to the world whose strip is open (wide screens): one soft, dimmed layer per world, reusing that world's loop
     const mbg = $("#menu-bg"); mbg.innerHTML = "";
     const bgLayers = {};
     const setBg = (id) => { Object.keys(bgLayers).forEach((k) => bgLayers[k].classList.toggle("on", k === id)); };
-    box.addEventListener("mouseleave", () => setBg(null));
     DOR.MODES.forEach((m) => {
       const st = modeStatus(m);
       const b = document.createElement("button");
@@ -843,10 +853,10 @@
       };
       b.append(art, anim, img, vname, body, top, play);
       b.addEventListener("click", () => { try { localStorage.setItem("dor:lastWorld", m.id); } catch (e) { /* private mode */ } navigate(m.id); });
-      const open = () => { loadSheet(); b.loadTop(); box.querySelectorAll(".mode-card.open").forEach((x) => x.classList.remove("open")); b.classList.add("open"); };
+      const open = () => { loadSheet(); b.loadTop(); if (WIDE_MENU.matches) setBg(m.id); box.querySelectorAll(".mode-card.open").forEach((x) => x.classList.remove("open")); b.classList.add("open"); };
       // a short pause before a strip opens, so the strips sliding open under the mouse do not make it flicker between neighbours
       let hoverTimer = 0;
-      b.addEventListener("mouseenter", () => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => { open(); if (WIDE_MENU.matches) setBg(m.id); }, 45); });
+      b.addEventListener("mouseenter", () => { clearTimeout(hoverTimer); hoverTimer = setTimeout(open, 45); });
       b.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
       b.addEventListener("focus", open);
       box.append(b);
@@ -855,7 +865,7 @@
     let first = null;
     try { first = box.querySelector('.mode-card[data-mode="' + localStorage.getItem("dor:lastWorld") + '"]'); } catch (e) { first = null; }
     const startOpen = first || box.querySelector(".mode-card:not(.done)") || box.firstElementChild;
-    startOpen.classList.add("open"); startOpen.loadSheet(); startOpen.loadTop();
+    startOpen.classList.add("open"); startOpen.loadSheet(); startOpen.loadTop(); if (WIDE_MENU.matches) setBg(startOpen.dataset.mode);
     setTimeout(() => box.querySelectorAll(".mode-card").forEach((c) => c.loadSheet && c.loadSheet()), 2000);
     DOR.scene.setMode("sea");
     DOR.audio.ambience(0.26);
