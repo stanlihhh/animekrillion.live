@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball, Jujutsu Kaisen</title>
+<meta name="description" content="Free daily anime trivia where the rarest answer wins. Seven new questions a day for One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen. Dive, rise and sail further with every rare answer.">
+<link rel="canonical" href="https://animekrillion.live/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="animekrillion">
+<meta property="og:title" content="animekrillion | Daily anime trivia where the rarest answer wins">
+<meta property="og:description" content="Seven new questions a day for One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen. The rarer your answer, the further you go.">
+<meta property="og:url" content="https://animekrillion.live/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:image" content="https://animekrillion.live/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="animekrillion: daily anime trivia where the rarest answer wins">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://animekrillion.live/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"animekrillion daily anime trivia games","itemListElement":[{"@type":"ListItem","position":1,"name":"One Piece trivia","url":"https://animekrillion.live/one-piece-trivia/"},{"@type":"ListItem","position":2,"name":"Naruto trivia","url":"https://animekrillion.live/naruto-trivia/"},{"@type":"ListItem","position":3,"name":"Bleach trivia","url":"https://animekrillion.live/bleach-trivia/"},{"@type":"ListItem","position":4,"name":"Hunter x Hunter trivia","url":"https://animekrillion.live/hunter-x-hunter-trivia/"},{"@type":"ListItem","position":5,"name":"Death Note trivia","url":"https://animekrillion.live/death-note-trivia/"},{"@type":"ListItem","position":6,"name":"Dragon Ball trivia","url":"https://animekrillion.live/dragon-ball-trivia/"},{"@type":"ListItem","position":7,"name":"Jujutsu Kaisen trivia","url":"https://animekrillion.live/jujutsu-kaisen-trivia/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"animekrillion","url":"https://animekrillion.live/","description":"Free daily anime trivia where the rarest answer wins: One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen."}</script>
+<meta name="theme-color" content="#2a7fae">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="preload" href="fonts/pirata-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/scenes.css">
+<link rel="stylesheet" href="css/worlds.css">
+</head>
+<body data-scene="sea">
+
+<!-- SCENE 1: open sea (home) -->
+<div class="bg bg-sea" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <svg class="gull g1" viewBox="0 0 30 12"><path d="M1 9 Q8 0 15 8 Q22 0 29 9" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <svg class="gull g2" viewBox="0 0 30 12"><path d="M1 9 Q8 0 15 8 Q22 0 29 9" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <svg class="gull g3" viewBox="0 0 30 12"><path d="M1 9 Q8 0 15 8 Q22 0 29 9" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+</div>
+
+<!-- SCENE 2: the treasure hold (play + result) -->
+<div class="bg bg-hold" aria-hidden="true"></div>
+<canvas id="scene" hidden aria-hidden="true"></canvas>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+
+<div class="depth" id="depth" hidden aria-hidden="true"><span class="dv" id="depth-m">0 m</span><span class="dz" id="depth-zone">Sunlit shallows</span></div>
+
+<div class="soundbar" id="soundbar">
+  <input class="vol" id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+  <button class="sound" id="btn-sound" type="button" aria-pressed="false" aria-label="Mute sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
+  </button>
+</div>
+
+<noscript><main style="max-width:640px;margin:0 auto;padding:24px;color:#fff;font:18px/1.5 Georgia,serif"><h1>animekrillion: daily anime trivia</h1><p>Seven new questions a day for <a href="one-piece-trivia/" style="color:#ffd36b">One Piece</a>, <a href="naruto-trivia/" style="color:#ffd36b">Naruto</a>, <a href="bleach-trivia/" style="color:#ffd36b">Bleach</a>, <a href="hunter-x-hunter-trivia/" style="color:#ffd36b">Hunter x Hunter</a> <a href="death-note-trivia/" style="color:#ffd36b">Death Note</a>, <a href="dragon-ball-trivia/" style="color:#ffd36b">Dragon Ball</a> and <a href="jujutsu-kaisen-trivia/" style="color:#ffd36b">Jujutsu Kaisen</a>. The rarer your answer, the further you go. The game needs JavaScript to play.</p></main></noscript>
+<button class="trophy-btn" id="btn-trophy" type="button" aria-label="Leaderboards" title="Leaderboards" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3c0 2.2-1.8 4-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8C5.8 12 4 10.2 4 8V5h3V3zm-1 4v1c0 1.1.9 2 2 2V7H6zm12 0h-2v3c1.1 0 2-.9 2-2V7z"/></svg></button>
+<div class="menu-bg" id="menu-bg" aria-hidden="true"></div>
+<main id="app">
+
+  <!-- MENU -->
+  <section id="screen-menu" class="screen" hidden>
+    <img class="logo" src="logo.svg" alt="" width="64" height="64">
+    <p class="eyebrow">animekrillion.live</p>
+    <h1 class="brand menu-brand">Pick your world</h1>
+    <p class="tagline">A new set of questions every day. The rarer your answer, the bigger your reward.</p>
+    <button class="top-player" id="top-player" type="button" hidden aria-label="Open the leaderboards"></button>
+    <div class="modes" id="modes"></div>
+    <p class="menu-note">More worlds are on the way.</p>
+    <nav class="seo-links" aria-label="Trivia games">
+      <a href="one-piece-trivia/">One Piece trivia</a> <a href="naruto-trivia/">Naruto trivia</a> <a href="bleach-trivia/">Bleach trivia</a>
+      <a href="hunter-x-hunter-trivia/">Hunter x Hunter trivia</a> <a href="death-note-trivia/">Death Note trivia</a> <a href="dragon-ball-trivia/">Dragon Ball trivia</a> <a href="jujutsu-kaisen-trivia/">Jujutsu Kaisen trivia</a>
+    </nav>
+  </section>
+
+  <!-- TITLE -->
+  <section id="screen-title" class="screen" hidden>
+    <p class="menu-link"><button class="linkish light" id="btn-menu" type="button">&larr; All worlds</button></p>
+    <img class="logo" id="title-logo" src="logo.svg" alt="" width="64" height="64">
+    <p class="eyebrow" id="title-day">Voyage #1</p>
+    <h1 class="brand" id="brand">One in a Piece</h1>
+    <p class="tagline" id="tagline"></p>
+
+    <div class="title-actions">
+      <button class="btn primary" id="btn-play" type="button">Set sail</button>
+      <button class="btn ghost" id="btn-how" type="button">How it works</button>
+      <button class="btn ghost" id="btn-board" type="button" hidden>Leaderboard</button>
+    </div>
+    <label class="relax"><input type="checkbox" id="chk-relaxed"> <span>Take your time (no timer)</span></label>
+    <p class="streak" id="title-streak" hidden></p>
+
+    <ol class="legend" id="legend" aria-label="Rarity tiers"></ol>
+    <div class="ship-stage" aria-hidden="true">
+    <div class="sunny-wrap stage-whale">
+      <svg class="sunny whale" viewBox="0 0 360 270">
+        <defs><radialGradient id="wglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a6cff" stop-opacity=".55"/><stop offset="1" stop-color="#8a6cff" stop-opacity="0"/></radialGradient></defs>
+        <ellipse cx="190" cy="150" rx="170" ry="90" fill="url(#wglow)"/>
+        <!-- the Black Whale as in the manga: a huge black dome sitting half-sunk in the sea, a city on its back -->
+        <ellipse cx="190" cy="212" rx="160" ry="9" fill="#05060d" opacity=".35"/>
+        <path d="M22 206 C30 150 84 98 196 94 C292 92 338 150 346 206 Z" fill="#0e1020" stroke="#05060d" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="118" cy="128" rx="13" ry="9" fill="#2b3150" opacity=".9" transform="rotate(-24 118 128)"/>
+        <ellipse cx="288" cy="134" rx="12" ry="9" fill="#2b3150" opacity=".9" transform="rotate(20 288 134)"/>
+        <path d="M60 132 C100 108 150 98 196 96" fill="none" stroke="#2b3150" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <!-- the grin: a white mouth along the front with a row of teeth -->
+        <path d="M24 196 C30 186 52 180 74 186 L98 206 L26 206 Z" fill="#f4f1fb" stroke="#05060d" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M40 186 L42 206 M50 184 L53 206 M60 184 L64 206 M70 186 L75 206 M80 191 L86 206" stroke="#05060d" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="62" cy="158" r="8" fill="#fff" stroke="#05060d" stroke-width="2"/><circle cx="62" cy="158" r="3.6" fill="#05060d"/>
+        <!-- the terraced city and lighthouse on its back -->
+        <ellipse cx="206" cy="100" rx="46" ry="9" fill="#d9dcec" stroke="#05060d" stroke-width="2.5"/>
+        <ellipse cx="206" cy="99" rx="35" ry="6.4" fill="#7c84a8"/><ellipse cx="206" cy="98.5" rx="25" ry="4.6" fill="#d9dcec"/>
+        <ellipse cx="206" cy="98" rx="14" ry="2.8" fill="#7c84a8"/>
+        <rect x="236" y="82" width="6" height="19" fill="#ece8f7" stroke="#05060d" stroke-width="2"/>
+        <rect x="234" y="78" width="10" height="5" fill="#8d94b8" stroke="#05060d" stroke-width="2"/>
+        <circle cx="239" cy="80.5" r="1.8" fill="#ffd36b"/>
+        <!-- the landing ramp down to the water, a dock and a few small boats -->
+        <path d="M262 176 L282 176 L292 210 L270 210 Z" fill="#555c7e" stroke="#05060d" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="266" y="206" width="30" height="6" rx="1.5" fill="#8d94b8" stroke="#05060d" stroke-width="2"/>
+        <path d="M312 212 q8 6 20 0 l-3 -5 h-14z" fill="#d9dcec" stroke="#05060d" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M112 213 q7 5 17 0 l-2 -4 h-13z" fill="#d9dcec" stroke="#05060d" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+      <div class="ship-waves">
+        <svg class="sw sw-back" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 28 Q 25 8 50 28 T 100 28 T 150 28 T 200 28 T 250 28 T 300 28 T 350 28 T 400 28 V60 H0Z"/></svg>
+        <svg class="sw sw-front" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 Q 33 14 66 34 T 132 34 T 198 34 T 264 34 T 330 34 T 396 34 V60 H0Z"/></svg>
+        <div class="water"></div>
+      </div>
+    </div>
+    <div class="sunny-wrap stage-sunny" aria-hidden="true">
+      <svg class="sunny" viewBox="0 0 360 270">
+        <!-- rigging -->
+        <path d="M172 40 L318 152 M172 40 L58 142" stroke="#3a1d08" stroke-width="1.6" fill="none" opacity=".55"/>
+        <!-- stern cabin -->
+        <path d="M52 120 L78 102 L104 120Z" fill="#8a3d12" stroke="#3a1d08" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="58" y="118" width="40" height="32" rx="3" fill="#d8832b" stroke="#3a1d08" stroke-width="3"/>
+        <circle cx="78" cy="133" r="6" fill="#bfe8f7" stroke="#3a1d08" stroke-width="2"/>
+        <!-- masts -->
+        <rect x="168" y="38" width="8" height="114" fill="#7a4a1f" stroke="#3a1d08" stroke-width="2"/>
+        <rect x="244" y="72" width="7" height="82" fill="#7a4a1f" stroke="#3a1d08" stroke-width="2"/>
+        <!-- main sail with the jolly roger -->
+        <g class="sailg">
+        <path d="M126 54 Q172 42 224 56 L220 126 Q172 140 128 126 Z" fill="#fffaf0" stroke="#b9a678" stroke-width="3"/>
+        <rect x="120" y="49" width="112" height="6" rx="3" fill="#7a4a1f" stroke="#3a1d08" stroke-width="1.5"/>
+        <g class="emblem" transform="translate(175 94)">
+          <path d="M-22 22 L22 6 M22 22 L-22 6" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+          <circle r="17" fill="#fff" stroke="#222" stroke-width="3"/>
+          <ellipse cx="-6" cy="-1" rx="4" ry="5" fill="#222"/><ellipse cx="6" cy="-1" rx="4" ry="5" fill="#222"/>
+          <path d="M-2 8 L0 5 L2 8Z" fill="#222"/>
+          <path d="M-7 12 L7 12" stroke="#222" stroke-width="2.5"/>
+          <path d="M-4 10 V14 M0 10 V14 M4 10 V14" stroke="#222" stroke-width="1.5"/>
+          <ellipse cx="0" cy="-15" rx="27" ry="7" fill="#f4cf4a" stroke="#8a6a12" stroke-width="2.5"/>
+          <path d="M-15 -16 Q0 -38 15 -16 Z" fill="#f4cf4a" stroke="#8a6a12" stroke-width="2.5"/>
+          <path d="M-15 -18 Q0 -25 15 -18 L15 -15 L-15 -15 Z" fill="#d63a2b"/>
+        </g>
+        </g>
+        <!-- fore sail -->
+        <g class="sailg">
+        <path d="M256 82 Q284 76 312 86 L308 134 Q284 142 258 132 Z" fill="#fffaf0" stroke="#b9a678" stroke-width="3"/>
+        <rect x="250" y="78" width="66" height="5" rx="2.5" fill="#7a4a1f" stroke="#3a1d08" stroke-width="1.5"/>
+        <circle cx="284" cy="108" r="11" fill="#f4cf4a" stroke="#8a6a12" stroke-width="2.5"/>
+        </g>
+        <!-- flag -->
+        <path class="flag" d="M176 40 L176 22 Q206 15 236 24 Q220 31 236 41 Q206 34 176 40 Z" fill="#1d1d1d"/>
+        <circle cx="200" cy="29" r="4" fill="#fff"/>
+        <!-- hull -->
+        <path d="M40 150 C48 198 112 228 192 228 C252 228 302 208 324 168 L300 160 L58 150 Z" fill="#c26a1d" stroke="#3a1d08" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M62 178 C120 204 212 208 306 176" stroke="#fff8e3" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M46 142 L304 152 L300 163 L52 153 Z" fill="#f0c25a" stroke="#3a1d08" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="116" cy="190" r="5.5" fill="#2b4c63" stroke="#3a1d08" stroke-width="2"/>
+        <circle cx="160" cy="198" r="5.5" fill="#2b4c63" stroke="#3a1d08" stroke-width="2"/>
+        <circle cx="204" cy="199" r="5.5" fill="#2b4c63" stroke="#3a1d08" stroke-width="2"/>
+        <!-- lawn deck and tangerine trees -->
+        <path d="M60 146 L298 154" stroke="#6bbd4f" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="218" cy="144" r="11" fill="#4a9a3f" stroke="#2c6a25" stroke-width="2"/>
+        <circle cx="214" cy="141" r="2.6" fill="#ff9d1c"/><circle cx="222" cy="147" r="2.6" fill="#ff9d1c"/>
+        <circle cx="132" cy="140" r="13" fill="#4a9a3f" stroke="#2c6a25" stroke-width="2"/>
+        <circle cx="127" cy="136" r="3" fill="#ff9d1c"/><circle cx="137" cy="143" r="3" fill="#ff9d1c"/>
+        <!-- lion figurehead with a sun mane -->
+        <path d="M300 160 L338 154" stroke="#7a4a1f" stroke-width="5" stroke-linecap="round"/>
+        <g transform="translate(326 158)">
+          <polygon id="mane" fill="#f6c21c" stroke="#7a4d05" stroke-width="2.5" stroke-linejoin="round" points=""/>
+          <circle r="14" fill="#fadf8f" stroke="#7a4d05" stroke-width="2.5"/>
+          <circle cx="-5" cy="-3" r="2.2" fill="#3a1d08"/><circle cx="5" cy="-3" r="2.2" fill="#3a1d08"/>
+          <path d="M-3 3 L0 6 L3 3Z" fill="#c0541a"/>
+          <path d="M-6 8 Q0 13 6 8" stroke="#3a1d08" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- foam along the waterline and spray at the bow -->
+        <path class="foam" d="M38 213 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0"/>
+        <g class="spray"><circle cx="326" cy="205" r="4"/><circle cx="336" cy="199" r="3"/><circle cx="318" cy="198" r="3"/><circle cx="342" cy="208" r="2.4"/></g>
+      </svg>
+    </div>
+    <div class="sunny-wrap stage-leaf" aria-hidden="true">
+      <svg class="sunny leafvillage" viewBox="0 0 360 270">
+        <defs>
+          <radialGradient id="lglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb066" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="lcliff" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c2036"/><stop offset="1" stop-color="#4a3040"/></linearGradient>
+        </defs>
+        <ellipse cx="262" cy="150" rx="150" ry="110" fill="url(#lglow)"/>
+        <circle cx="236" cy="104" r="54" fill="#fff1d2"/>
+        <g fill="#d8c4a8" opacity=".75"><circle cx="218" cy="90" r="10"/><circle cx="254" cy="122" r="8"/><circle cx="246" cy="76" r="5"/></g>
+        <g fill="#fff1d2" opacity=".85"><circle cx="40" cy="30" r="1.6"/><circle cx="96" cy="60" r="1.2"/><circle cx="150" cy="24" r="1.6"/><circle cx="330" cy="40" r="1.4"/><circle cx="20" cy="104" r="1.4"/><circle cx="318" cy="150" r="1.2"/></g>
+        <path d="M10 66 Q70 56 130 70 T240 62" stroke="#3a2a5a" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+        <!-- the far rooftops on the left of the village -->
+        <g stroke="#0b0816" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="4" y="208" width="30" height="40" fill="#241a40"/><path d="M-2 210 L19 192 L40 210Z" fill="#3a2150"/>
+          <rect x="40" y="198" width="34" height="50" fill="#2a1f48"/><path d="M34 200 L57 180 L80 200Z" fill="#8a2a3a"/>
+          <rect x="82" y="214" width="28" height="34" fill="#241a40"/><path d="M76 216 L96 200 L116 216Z" fill="#5a2a44"/>
+          <rect x="118" y="202" width="34" height="46" fill="#2a1f48"/><path d="M112 204 L135 184 L158 204Z" fill="#3a2150"/>
+        </g>
+        <g fill="#ffd36b"><rect x="12" y="218" width="6" height="6"/><rect x="50" y="208" width="6" height="7"/><rect x="64" y="226" width="6" height="6"/><rect x="90" y="224" width="6" height="6"/><rect x="128" y="212" width="6" height="7"/><rect x="140" y="228" width="6" height="6"/></g>
+        <!-- the village below: rooftops, lanterns, the Hokage tower -->
+        <g stroke="#0b0816" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="176" y="206" width="30" height="40" fill="#241a40"/><path d="M170 208 L191 190 L212 208Z" fill="#5a2a44"/>
+          <rect x="214" y="216" width="26" height="30" fill="#2a1f48"/><path d="M209 218 L227 204 L245 218Z" fill="#3a2150"/>
+          <rect x="250" y="196" width="36" height="50" fill="#241a40"/><path d="M244 198 L268 176 L292 198Z" fill="#8a2a3a"/>
+          <rect x="294" y="212" width="30" height="34" fill="#2a1f48"/><path d="M288 214 L309 198 L330 214Z" fill="#3a2150"/>
+          <rect x="332" y="206" width="28" height="40" fill="#241a40"/><path d="M326 208 L346 192 L366 208Z" fill="#5a2a44"/>
+          <circle cx="268" cy="170" r="12" fill="#a02a3a"/><rect x="265" y="152" width="6" height="12" fill="#c8a868"/>
+        </g>
+        <g fill="#ffd36b"><rect x="184" y="216" width="6" height="6"/><rect x="194" y="226" width="6" height="6"/><rect x="222" y="226" width="6" height="6"/><rect x="258" y="206" width="6" height="7"/><rect x="272" y="206" width="6" height="7"/><rect x="266" y="224" width="6" height="7"/><rect x="302" y="224" width="6" height="6"/><rect x="340" y="216" width="6" height="6"/><rect x="266" y="164" width="4" height="4"/></g>
+        <g fill="#e0662a"><rect x="206" y="214" width="3" height="7"/><rect x="246" y="206" width="3" height="7"/><rect x="326" y="210" width="3" height="7"/></g>
+        <rect x="-30" y="246" width="420" height="40" fill="#0b0816"/><path d="M-30 246 H390" stroke="#3a2a4a" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="sunny-wrap stage-moon" aria-hidden="true" data-bob="0.35">
+      <svg class="sunny badgescene" viewBox="0 0 360 270">
+        <defs>
+          <radialGradient id="mglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="rglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="bgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0cb78"/><stop offset="1" stop-color="#8e7b36"/></linearGradient>
+          <linearGradient id="bbronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cdb868"/><stop offset="1" stop-color="#7e6c30"/></linearGradient>
+          <clipPath id="binner"><path d="M0 54 L-51 17 L-32 -44 L32 -44 L51 17Z"/></clipPath>
+        </defs>
+        <ellipse cx="262" cy="100" rx="130" ry="104" fill="url(#mglow)"/>
+        <circle cx="262" cy="100" r="56" fill="#f6f6ff"/>
+        <g fill="#c9cde0" opacity=".7"><circle cx="244" cy="86" r="10"/><circle cx="280" cy="120" r="8"/><circle cx="268" cy="68" r="5"/><circle cx="240" cy="122" r="4"/></g>
+        <g fill="#f4f4ff" opacity=".9"><circle cx="30" cy="30" r="1.6"/><circle cx="74" cy="58" r="1.2"/><circle cx="130" cy="22" r="1.6"/><circle cx="330" cy="36" r="1.4"/><circle cx="328" cy="150" r="1.2"/><circle cx="18" cy="110" r="1.4"/><circle cx="96" cy="140" r="1.2"/></g>
+        <path d="M0 74 Q60 64 120 76 T250 70" stroke="#1c2456" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+        <path d="M120 40 Q200 30 290 44" stroke="#1c2456" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
+        <!-- Karakura Town at night -->
+        <g stroke="#04061a" stroke-width="2" stroke-linejoin="round">
+          <rect x="0" y="186" width="44" height="90" fill="#0f1648"/><rect x="40" y="170" width="52" height="106" fill="#131c58"/>
+          <rect x="88" y="196" width="38" height="80" fill="#0f1648"/><rect x="122" y="180" width="46" height="96" fill="#161f60"/>
+          <rect x="190" y="190" width="42" height="86" fill="#0f1648"/><rect x="228" y="172" width="54" height="104" fill="#131c58"/>
+          <rect x="278" y="194" width="40" height="82" fill="#0f1648"/><rect x="314" y="178" width="52" height="98" fill="#161f60"/>
+          <rect x="296" y="150" width="3" height="28" fill="#1a2260"/><rect x="190" y="160" width="3" height="30" fill="#1a2260"/>
+          <path d="M96 196 V176 h-4 l8 -12 8 12 h-4 V196" fill="#0a0f36"/>
+        </g>
+        <g fill="#ffd96a"><rect x="8" y="196" width="6" height="7"/><rect x="24" y="206" width="6" height="7"/><rect x="8" y="222" width="6" height="7"/><rect x="48" y="182" width="6" height="7"/><rect x="66" y="196" width="6" height="7"/><rect x="48" y="214" width="6" height="7"/><rect x="76" y="226" width="6" height="7"/><rect x="96" y="208" width="6" height="7"/><rect x="130" y="192" width="6" height="7"/><rect x="148" y="206" width="6" height="7"/><rect x="132" y="228" width="6" height="7"/><rect x="198" y="202" width="6" height="7"/><rect x="214" y="218" width="6" height="7"/><rect x="238" y="184" width="6" height="7"/><rect x="258" y="198" width="6" height="7"/><rect x="240" y="226" width="6" height="7"/><rect x="286" y="206" width="6" height="7"/><rect x="324" y="190" width="6" height="7"/><rect x="342" y="212" width="6" height="7"/><rect x="326" y="232" width="6" height="7"/></g>
+        <g fill="#aac8ff"><rect x="66" y="214" width="6" height="7"/><rect x="150" y="226" width="6" height="7"/><rect x="262" y="214" width="6" height="7"/><rect x="342" y="196" width="6" height="7"/></g>
+        <circle cx="297" cy="148" r="2.4" fill="#ff4a4a"/><circle cx="191" cy="158" r="2.4" fill="#ff4a4a"/>
+        <!-- the reiatsu rising around the badge -->
+        <ellipse cx="128" cy="124" rx="86" ry="84" fill="url(#rglow)"/>
+        <g fill="none" stroke-linecap="round" transform="translate(-22 10)">
+          <path d="M150 196 C98 168 196 148 124 104" stroke="#ff9a3a" stroke-width="7" opacity=".75"/>
+          <path d="M156 198 C214 170 118 146 176 98" stroke="#ffd27a" stroke-width="6" opacity=".7"/>
+          <path d="M140 190 C120 176 160 160 140 140" stroke="#fff1c8" stroke-width="4" opacity=".8"/>
+          <path d="M104 150 C90 130 120 118 106 96" stroke="#ff9a3a" stroke-width="4" opacity=".55"/>
+          <path d="M196 150 C210 130 182 118 198 96" stroke="#ffd27a" stroke-width="4" opacity=".55"/>
+        </g>
+        <g fill="#fff1c8"><circle cx="88" cy="168" r="2.6"/><circle cx="214" cy="160" r="2.2"/><circle cx="118" cy="62" r="2"/><circle cx="188" cy="58" r="2.4"/><circle cx="70" cy="110" r="1.8"/><circle cx="232" cy="118" r="1.8"/><circle cx="150" cy="30" r="1.8"/></g>
+        <g fill="#ff9a3a"><circle cx="100" cy="190" r="2"/><circle cx="204" cy="184" r="2.4"/><circle cx="130" cy="44" r="1.8"/><circle cx="174" cy="30" r="1.6"/></g>
+        <!-- the Substitute Soul Reaper badge -->
+        <g transform="translate(128 122) rotate(-8) scale(0.95)">
+          <path d="M-12 -52 C-34 -102 34 -102 12 -52" fill="none" stroke="#4a3a22" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-12 -52 C-34 -102 34 -102 12 -52" fill="none" stroke="#6a5636" stroke-width="3" stroke-linecap="round"/>
+          <path d="M0 64 L-61 20 L-38 -52 L38 -52 L61 20Z" fill="url(#bbronze)" stroke="#3d3118" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M0 54 L-51 17 L-32 -44 L32 -44 L51 17Z" fill="#0b0a0f"/>
+          <g clip-path="url(#binner)">
+            <path d="M-56 -56 L56 56 M56 -56 L-56 56" stroke="url(#bgold)" stroke-width="22"/>
+            <path d="M-56 -56 L56 56 M56 -56 L-56 56" stroke="#0b0a0f" stroke-width="3"/>
+          </g>
+          <path d="M-30 -32 L30 -32 L36 6 L20 28 L-20 28 L-36 6Z" fill="#0b0a0f"/>
+          <path d="M-27 -29 L27 -29 L32 5 L18 25 L-18 25 L-32 5Z" fill="url(#bgold)"/>
+          <ellipse cx="-13" cy="-5" rx="10" ry="9" fill="#0b0a0f"/><ellipse cx="13" cy="-5" rx="10" ry="9" fill="#0b0a0f"/>
+          <path d="M0 6 L-4 15 L4 15Z" fill="#0b0a0f"/>
+          <path d="M-18 17 H18 M-9 17 V25 M0 17 V25 M9 17 V25" stroke="#0b0a0f" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="ship-ground" aria-hidden="true"></div>
+      <div class="ship-waves">
+        <svg class="sw sw-back" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 28 Q 25 8 50 28 T 100 28 T 150 28 T 200 28 T 250 28 T 300 28 T 350 28 T 400 28 V60 H0Z"/></svg>
+        <svg class="sw sw-front" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 Q 33 14 66 34 T 132 34 T 198 34 T 264 34 T 330 34 T 396 34 V60 H0Z"/></svg>
+        <div class="water"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="screen-play" class="screen panel" hidden>
+    <header class="hud">
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <div class="hud-bounty" id="hud-bounty">฿ 0</div>
+    </header>
+    <div class="timer" id="timer" aria-hidden="true"><i></i></div>
+    <p class="eyebrow" id="play-count">Prompt 1 of 7</p>
+
+    <div id="play-ask">
+      <h2 class="prompt" id="prompt-text"></h2>
+      <form id="answer-form" autocomplete="off">
+        <label class="sr" for="answer">Your answer</label>
+        <div class="field">
+          <input id="answer" name="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="none"
+                 autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="send"
+                 placeholder="Type your answer…">
+          <button class="btn primary" type="submit" id="btn-submit">Lock in</button>
+        </div>
+        <p class="hint" id="hint" role="status" aria-live="polite"></p>
+        <p class="skip-row tight"><button class="linkish" id="btn-flag-try" type="button" hidden>Should that have counted? Flag it</button></p>
+      </form>
+      <p class="secs" id="secs" aria-live="off"></p>
+      <p class="skip-row"><button class="linkish" id="btn-skip" type="button">I'm stumped, skip this one</button></p>
+    </div>
+
+    <div id="play-reveal" class="reveal" hidden>
+      <div class="seal" id="seal"><span class="seal-pts" id="seal-pts">0</span></div>
+      <p class="tier-name" id="tier-name"></p>
+      <p class="reveal-name" id="reveal-name"></p>
+      <p class="reveal-sub" id="reveal-sub"></p>
+      <p class="reveal-crowd" id="reveal-crowd"></p>
+      <p class="reveal-gain" id="reveal-gain"></p>
+      <button class="btn primary" id="btn-next" type="button">Next</button>
+      <p class="skip-row"><button class="linkish" id="btn-flag" type="button" hidden>Should that have counted? Flag it</button></p>
+    </div>
+  </section>
+
+  <!-- NAME -->
+  <section id="screen-name" class="screen panel" hidden>
+    <p class="eyebrow"><span id="name-eyebrow"></span> <b id="name-total">฿ 0</b></p>
+    <h2 class="prompt">What do they call you?</h2>
+    <div class="name-wrap">
+      <form id="name-form" autocomplete="off">
+        <label class="sr" for="name-input">Your pirate name</label>
+        <input id="name-input" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your pirate name">
+        <button class="btn primary" type="submit" id="btn-name-post">Post my bounty</button>
+      </form>
+    </div>
+    <p class="hint-soft" id="name-hint"></p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screen-result" class="screen" hidden>
+    <div class="result-grid">
+      <div class="result-main">
+        <div class="poster-wrap">
+          <article class="poster" aria-label="Your wanted poster">
+            <p class="poster-top" id="poster-top">WANTED</p>
+            <p class="poster-tag" id="poster-tag"></p>
+            <div class="poster-rule" aria-hidden="true"><i></i><b>&#9733;</b><i></i></div>
+            <p class="poster-name" id="poster-name">Nameless Pirate</p>
+            <div class="poster-bounty" id="poster-bounty">฿ 0</div>
+            <p class="poster-rank" id="poster-rank"></p>
+            <div class="poster-squares" id="poster-squares" aria-hidden="true"></div>
+            <p class="poster-rarest" id="poster-rarest"></p>
+            <p class="poster-foot" id="poster-sub">One in a Piece #1</p>
+          </article>
+          <button class="save-mini" id="btn-save" type="button" aria-label="Save the poster as an image" title="Save the poster as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="result-actions main-actions">
+          <button class="btn primary copy-big" id="btn-copy" type="button">Copy result</button>
+          <button class="btn ghost" id="btn-share" type="button" hidden>Share</button>
+        </div>
+        <p class="streak" id="result-streak" hidden></p>
+        <p class="linkrow"><button class="linkish light" id="btn-rename" type="button">Not you? Change the name</button></p>
+        <p class="linkrow"><button class="linkish light" id="btn-menu2" type="button">&larr; All worlds</button></p>
+
+        <section class="panel card" id="answers-card" aria-label="Your answers and what other players said">
+          <h3>Your answers</h3>
+          <ol class="rows" id="rows"></ol>
+          <p class="best" id="rows-note" hidden>Percentages are of everyone who answered that question today, you included.</p>
+        </section>
+      </div>
+      <aside class="result-side">
+        <section class="panel card" id="result-board" aria-label="Leaderboard" hidden>
+          <h3>Leaderboard</h3>
+          <p class="board-world" id="rb-world"></p>
+          <div class="board-tabs" role="group" aria-label="Which board">
+            <button class="tab" id="rb-today" type="button" aria-pressed="true">Today</button>
+            <button class="tab" id="rb-alltime" type="button" aria-pressed="false">All time</button>
+          </div>
+          <ol class="board" id="rb-list"></ol>
+          <p class="board-msg" id="rb-msg" role="status" aria-live="polite"></p>
+          <p class="board-foot" id="rb-foot"></p>
+          <button class="linkish" id="rb-retry" type="button" hidden>Try again</button>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel card" aria-label="Your voyage">
+      <h3 id="log-title">Your voyage</h3>
+      <ul class="stats" id="stats"></ul>
+      <div class="tally" id="tally"></div>
+      <p class="best" id="best-line"></p>
+    </section>
+    <section class="panel card" id="hall-box" aria-label="Your rarest catches ever" hidden>
+      <h3>Your rarest catches ever</h3>
+      <ol class="hall" id="hall"></ol>
+      <p class="best">Kept in this browser only.</p>
+    </section>
+
+    <div class="result-actions"><button class="btn ghost" id="btn-flags" type="button" hidden>Copy flagged answers</button></div>
+    <p class="next-in"><span id="next-label">Next voyage in</span> <b id="countdown">--:--:--</b></p>
+  </section>
+
+  <!-- ERROR -->
+  <section id="screen-error" class="screen" hidden>
+    <h2 class="prompt">The charts are missing</h2>
+    <p class="tagline">Something didn't load. Do a hard refresh (Ctrl+F5, or Cmd+Shift+R on a Mac). If you just updated the site, wait a few minutes and try again.</p>
+  </section>
+
+</main>
+
+<dialog id="dlg-how">
+  <h2>How it works</h2>
+  <ol class="how">
+    <li>Each day has <b>7 prompts</b>, the same for everyone.</li>
+    <li>Type <b>one answer</b> per prompt. Names and common nicknames both work.</li>
+    <li id="how-reward">The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.</li>
+    <li id="how-crowd" hidden><b>Don't follow the crowd.</b> The more players who already gave the same answer, the bigger the cut to its reward (up to 70% when nearly everyone says it; with only a few players the cut is tiny).</li>
+    <li>An answer that doesn't land just bounces back: <b>try again</b> until the clock runs out. Only running out of time (or skipping) scores nothing.</li>
+    <li>You get <b>25 seconds</b> a prompt unless you switch on Take your time.</li>
+  </ol>
+  <p class="credits" id="dlg-credits"></p>
+  <form method="dialog"><button class="btn primary">Aye aye</button></form>
+</dialog>
+
+<dialog id="dlg-report" aria-labelledby="report-title">
+  <form id="report-form" autocomplete="off">
+    <h2 id="report-title">Report a problem</h2>
+    <p class="report-hint">Something wrong or missing? Tell us. Nothing personal is sent, only what you write here and which question you were on.</p>
+    <label class="rf" for="report-kind">What is it?</label>
+    <select id="report-kind">
+      <option value="should-count">An answer that should have counted</option>
+      <option value="wrong-answer">A wrong answer in a list (it shouldn't be there)</option>
+      <option value="bug">Something is broken or looks wrong</option>
+      <option value="other">Something else</option>
+    </select>
+    <p class="report-ctx" id="report-ctx"></p>
+    <label class="rf" for="report-typed" id="report-typed-label">What did you type?</label>
+    <input id="report-typed" type="text" maxlength="80">
+    <label class="rf" for="report-msg">Tell us more</label>
+    <textarea id="report-msg" rows="4" maxlength="600" placeholder="What should happen instead?"></textarea>
+    <p class="board-msg" id="report-status" role="status" aria-live="polite"></p>
+    <div class="board-actions">
+      <button class="linkish" id="report-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="report-send" type="submit">Send</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-board" aria-labelledby="board-title">
+  <h2 id="board-title">Leaderboard</h2>
+  <p class="board-world" id="board-world"></p>
+  <div class="board-worlds" id="board-worlds" role="group" aria-label="Which world" hidden></div>
+  <div class="board-tabs" role="group" aria-label="Which board">
+    <button class="tab" id="tab-today" type="button" aria-pressed="true">Today</button>
+    <button class="tab" id="tab-alltime" type="button" aria-pressed="false">All time</button>
+  </div>
+  <ol class="board" id="board-list"></ol>
+  <p class="board-msg" id="board-msg" role="status" aria-live="polite"></p>
+  <p class="board-foot" id="board-foot"></p>
+  <div class="board-actions">
+    <button class="linkish" id="board-retry" type="button" hidden>Try again</button>
+    <form method="dialog"><button class="btn primary">Close</button></form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="foot">
+  <p>Unofficial fan project &middot; <button class="linkish" id="btn-credits" type="button">Credits</button><span id="report-wrap" hidden> &middot; <button class="linkish" id="btn-report" type="button">Report a problem</button></span></p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/store.js"></script>
+<script src="js/board-config.js"></script>
+<script src="js/names.js"></script>
+<script src="js/board.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/journeys.js"></script>
+<script src="js/app.js"></script>
+<script src="js/patchnotes.js"></script>
+</body>
+</html>

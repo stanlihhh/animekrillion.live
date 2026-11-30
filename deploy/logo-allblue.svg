@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="All Blue Angler">
+  <circle cx="64" cy="64" r="58" fill="#1f8fd0" stroke="#0b2a4a" stroke-width="7"/>
+  <path d="M10 84 Q37 72 64 84 T118 84 V108 Q64 124 10 108Z" fill="#0f5f9e" opacity=".8"/>
+  <path d="M26 64 L10 50 L12 78Z" fill="#ff8a3d" stroke="#0b2a4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M24 64 Q44 38 76 44 Q102 50 108 64 Q102 82 76 86 Q44 90 24 64Z" fill="#ffb347" stroke="#0b2a4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 70 Q64 88 102 70 Q94 82 76 84 Q48 86 34 70Z" fill="#fff0c4"/>
+  <circle cx="90" cy="58" r="5" fill="#fff" stroke="#0b2a4a" stroke-width="2"/><circle cx="91" cy="58" r="2.2" fill="#0b2a4a"/>
+  <path d="M60 46 Q66 34 74 44" fill="#ff8a3d" stroke="#0b2a4a" stroke-width="3" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="One in a Piece">
+  <circle cx="64" cy="64" r="58" fill="#f5c11a" stroke="#3a1d08" stroke-width="7"/>
+  <path d="M66 24 L66 78 L98 78 Z" fill="#fffaf0" stroke="#3a1d08" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 82 L98 82 L88 98 L40 98 Z" fill="#c26a1d" stroke="#3a1d08" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M26 110 Q38 102 50 110 T74 110 T98 110" fill="none" stroke="#3a1d08" stroke-width="5" stroke-linecap="round"/>
+</svg>
