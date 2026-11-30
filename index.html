@@ -59,6 +59,8 @@
 </div>
 
 <noscript><main style="max-width:640px;margin:0 auto;padding:24px;color:#fff;font:18px/1.5 Georgia,serif"><h1>animekrillion: daily anime trivia</h1><p>Seven new questions a day for <a href="one-piece-trivia/" style="color:#ffd36b">One Piece</a>, <a href="naruto-trivia/" style="color:#ffd36b">Naruto</a>, <a href="bleach-trivia/" style="color:#ffd36b">Bleach</a>, <a href="hunter-x-hunter-trivia/" style="color:#ffd36b">Hunter x Hunter</a> <a href="death-note-trivia/" style="color:#ffd36b">Death Note</a>, <a href="dragon-ball-trivia/" style="color:#ffd36b">Dragon Ball</a> and <a href="jujutsu-kaisen-trivia/" style="color:#ffd36b">Jujutsu Kaisen</a>. The rarer your answer, the further you go. The game needs JavaScript to play.</p></main></noscript>
+<button class="trophy-btn" id="btn-trophy" type="button" aria-label="Leaderboards" title="Leaderboards" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3c0 2.2-1.8 4-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8C5.8 12 4 10.2 4 8V5h3V3zm-1 4v1c0 1.1.9 2 2 2V7H6zm12 0h-2v3c1.1 0 2-.9 2-2V7z"/></svg></button>
+<div class="menu-bg" id="menu-bg" aria-hidden="true"></div>
 <main id="app">
 
   <!-- MENU -->
@@ -67,7 +69,7 @@
     <p class="eyebrow">animekrillion.live</p>
     <h1 class="brand menu-brand">Pick your world</h1>
     <p class="tagline">A new set of questions every day. The rarer your answer, the bigger your reward.</p>
-    <div class="top-player" id="top-player" hidden></div>
+    <button class="top-player" id="top-player" type="button" hidden aria-label="Open the leaderboards"></button>
     <div class="modes" id="modes"></div>
     <p class="menu-note">More worlds are on the way.</p>
     <nav class="seo-links" aria-label="Trivia games">
@@ -432,6 +434,7 @@
 <dialog id="dlg-board" aria-labelledby="board-title">
   <h2 id="board-title">Leaderboard</h2>
   <p class="board-world" id="board-world"></p>
+  <div class="board-worlds" id="board-worlds" role="group" aria-label="Which world" hidden></div>
   <div class="board-tabs" role="group" aria-label="Which board">
     <button class="tab" id="tab-today" type="button" aria-pressed="true">Today</button>
     <button class="tab" id="tab-alltime" type="button" aria-pressed="false">All time</button>
