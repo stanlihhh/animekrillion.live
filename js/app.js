@@ -677,8 +677,8 @@
     $("#tab-today").setAttribute("aria-pressed", String(kind === "today"));
     $("#tab-alltime").setAttribute("aria-pressed", String(kind === "alltime"));
     $("#board-foot").textContent = kind === "today"
-      ? "Everyone plays the same prompts. Resets at midnight UTC."
-      : "Total " + mode.currency.unit + " over every day played.";
+      ? "Everyone plays the same prompts. Resets at midnight UTC. Characters from the series play along."
+      : "Total " + mode.currency.unit + " over every day played. Characters from the series play along.";
     list.innerHTML = ""; retry.hidden = true; msg.textContent = "Checking the board…";
     let rows;
     try { rows = await DOR.board.load(kind, mode.id); } catch (e) {
@@ -694,10 +694,12 @@
     }
     msg.textContent = "";
     const mine = run && G.isDone(run) && run.name ? { name: run.name, points: G.totalPoints(run) } : null;
+    const serverMarks = rows.some((r) => r.mine !== undefined);
     rows.forEach((r) => {
       const li = document.createElement("li");
       if (r.rank <= 3) li.dataset.medal = r.rank;
-      if (mine && r.name === mine.name && (kind === "alltime" || r.points === mine.points)) li.classList.add("me");
+      // the database marks the player's own row by id; only an old database without that falls back to matching the name
+      if (serverMarks ? r.mine === true : (mine && r.name === mine.name && (kind === "alltime" || r.points === mine.points))) li.classList.add("me");
       const n = document.createElement("span"); n.className = "rk"; n.textContent = r.rank;
       const mid = document.createElement("span"); mid.className = "who";
       const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
@@ -775,6 +777,22 @@
     DOR.scene.setMode("sea");
     DOR.audio.ambience(0.26);
     show("menu");
+    showTopPlayer();
+  }
+
+  // A small pill under the menu title naming the player with the most points over every world; hidden if there is none.
+  async function showTopPlayer() {
+    const box = $("#top-player"); if (!box) return;
+    const t = await DOR.board.top();
+    if (!t || document.body.dataset.screen !== "menu") return;
+    box.textContent = "";
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg"); icon.setAttribute("viewBox", "0 0 24 24"); icon.setAttribute("aria-hidden", "true"); icon.classList.add("tp-crown");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path"); path.setAttribute("d", "M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"); icon.append(path);
+    const label = document.createElement("span"); label.className = "tp-label"; label.textContent = "Top player";
+    const name = document.createElement("b"); name.className = "tp-name"; name.textContent = t.name;
+    const pts = document.createElement("span"); pts.className = "tp-pts"; pts.textContent = t.points.toLocaleString("en-US") + " pts";
+    box.title = t.worlds + (t.worlds === 1 ? " world" : " worlds") + ", " + t.days + (t.days === 1 ? " day" : " days") + " played";
+    box.append(icon, label, name, pts); box.hidden = false;
   }
 
   async function enterMode(id) {

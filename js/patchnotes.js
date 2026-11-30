@@ -11,6 +11,8 @@
         "New world: Jujutsu Kaisen (Finger Descent). Sink Sukuna's finger from Jujutsu High to the Malevolent Shrine.",
         "Leaderboard names are now checked. Please keep them appropriate.",
         "You can now get a reply from the developer when you send a problem report. Look for \"Replies\" at the bottom of the page.",
+        "Characters from each series now play along on the leaderboards, so there is always someone to beat.",
+        "The menu now shows the top player: the most points over every world, all time.",
         "This patch notes button.",
         "Better questions: weak or silly ones (tiny groups, loosely sorted lists) are being retired from 3 December, and new ones built from each character's own details, like grade, hair colour, or the arc they first appeared in.",
       ],

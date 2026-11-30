@@ -60,10 +60,16 @@
     name: (DOR.names ? DOR.names.display : (x) => x)(String(r && r.name != null ? r.name : "?").slice(0, 18)), // a name that would not pass the filter shows as "Anonymous"
     points: num(r && r.points),
     days: r && r.days != null ? num(r.days) : undefined,
+    mine: r && (r.mine === true || r.mine === false) ? r.mine : undefined, // the database says which row is this player (by id, not by name)
   })));
 
   // kind: "today" or "alltime"
-  const load = (kind, modeId) => call(kind === "alltime" ? "board_alltime" : "board_today", { p_mode: modeId }).then(tidy);
+  // Sends the player's own id so the board can mark their row. A database that has not been updated yet does not know that
+  // argument and refuses it, so the board is asked again without it.
+  const load = (kind, modeId, store) => {
+    const fn = kind === "alltime" ? "board_alltime" : "board_today";
+    return call(fn, { p_mode: modeId, p_player: playerId(store || DOR.store) }).catch(() => call(fn, { p_mode: modeId })).then(tidy);
+  };
 
   // Posts a finished day. Remembers what was sent, so it is safe to call again and again (and retries
   // after a failed attempt, a changed name, or a visit with no connection).
@@ -127,5 +133,15 @@
     } catch (e) { return []; }
   }
 
-  DOR.board = { replies: replies, report: report, crowdPick: crowdPick, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
+  // The one person with the most points over every world (null when there is nobody yet or the board cannot be reached).
+  async function top() {
+    if (!enabled()) return null;
+    try {
+      const rows = await call("top_player", {}, 6000), r = Array.isArray(rows) ? rows[0] : null;
+      if (!r || !(num(r.points) > 0)) return null;
+      return { name: (DOR.names ? DOR.names.display : (x) => x)(String(r.name == null ? "?" : r.name).slice(0, 18)), points: num(r.points), days: num(r.days), worlds: num(r.worlds) };
+    } catch (e) { return null; }
+  }
+
+  DOR.board = { top: top, replies: replies, report: report, crowdPick: crowdPick, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
 })();

@@ -228,3 +228,12 @@ body[data-mode="jjk"] .vol::-moz-range-progress { background: #a060ff; }
 .note .reply { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid var(--gold, #e2b020); background: rgba(255, 255, 255, .08); border-radius: 6px; }
 .hint-soft.name-bad { color: #ff8a7a; font-weight: 700; }
 @media (max-width: 560px) { .notes-btn { top: 8px; left: 8px; width: 34px; height: 34px; } }
+
+
+/* the top player pill on the "Pick your world" menu */
+.top-player { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; width: max-content; max-width: 100%; margin: 4px auto 14px; padding: 6px 16px; border-radius: 999px; border: 1.5px solid #ffc15a; background: rgba(20, 14, 44, .72); color: var(--ink, #f6f0ff); font-size: 15px; }
+.top-player[hidden] { display: none; }
+.top-player .tp-crown { width: 18px; height: 18px; fill: #ffc15a; }
+.top-player .tp-label { color: var(--ink-soft, #c8bde6); }
+.top-player .tp-name { font-weight: 700; }
+.top-player .tp-pts { color: var(--ink-soft, #c8bde6); }
