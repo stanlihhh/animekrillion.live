@@ -57,7 +57,7 @@
 
   const num = (x) => (isFinite(Number(x)) ? Number(x) : 0);
   const tidy = (rows) => withRanks((Array.isArray(rows) ? rows : []).map((r) => ({
-    name: String(r && r.name != null ? r.name : "?").slice(0, 18),
+    name: (DOR.names ? DOR.names.display : (x) => x)(String(r && r.name != null ? r.name : "?").slice(0, 18)), // a name that would not pass the filter shows as "Anonymous"
     points: num(r && r.points),
     days: r && r.days != null ? num(r.days) : undefined,
   })));
@@ -114,5 +114,18 @@
     } catch (e) { return false; }
   }
 
-  DOR.board = { report: report, crowdPick: crowdPick, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
+  // Replies the developer has typed to this player's reports (reports are anonymous: the player's own random id finds them).
+  async function replies(store) {
+    store = store || DOR.store;
+    if (!enabled()) return [];
+    try {
+      const rows = await call("my_replies", { p_player: playerId(store) }, 6000);
+      return (Array.isArray(rows) ? rows : []).filter((r) => r && r.reply).map((r) => ({
+        id: r.id, kind: String(r.kind || ""), prompt: String(r.prompt || ""), typed: String(r.typed || ""),
+        message: String(r.message || ""), reply: String(r.reply),
+      }));
+    } catch (e) { return []; }
+  }
+
+  DOR.board = { replies: replies, report: report, crowdPick: crowdPick, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
 })();

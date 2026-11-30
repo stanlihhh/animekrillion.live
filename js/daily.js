@@ -31,7 +31,7 @@
         if (i - back >= 0) sel[i - back].forEach((p) => banned.add(p.id));
       }
       // a prompt with a start day (p.d) only joins the pool from that day, so older days keep the selection they always had
-      const open = pool.filter((p) => p.d == null || p.d <= start + i);
+      const open = pool.filter((p) => (p.d == null || p.d <= start + i) && (p.u == null || p.u > start + i)); // p.u: a retired prompt keeps appearing on the days before it was retired
       let cand = open.filter((p) => !banned.has(p.id));
       if (cand.length < per) cand = open.slice();
       const rnd = mulberry32(Math.imul(start + i, 2654435761));

@@ -2,45 +2,88 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Death Note trivia game: drop the notebook to the King of Death | animekrillion</title>
 <meta name="description" content="A free daily Death Note trivia game. Seven new questions every day about Kira, L, the Task Force and the Shinigami, and the rarer your answer, the deeper the notebook falls.">
 <link rel="canonical" href="https://animekrillion.live/death-note-trivia/">
-<meta name="theme-color" content="#14102e">
+<meta name="theme-color" content="#06030c">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="preload" href="/fonts/pirata-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/alegreya-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="animekrillion">
 <meta property="og:title" content="Death Note trivia game: drop the notebook to the King of Death">
 <meta property="og:description" content="A free daily Death Note trivia game. Seven new questions every day about Kira, L, the Task Force and the Shinigami, and the rarer your answer, the deeper the notebook falls.">
 <meta property="og:url" content="https://animekrillion.live/death-note-trivia/">
-<meta name="twitter:card" content="summary">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:image" content="https://animekrillion.live/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="animekrillion: daily anime trivia where the rarest answer wins">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://animekrillion.live/og.png">
 <meta name="twitter:title" content="Death Note trivia game: drop the notebook to the King of Death">
 <meta name="twitter:description" content="A free daily Death Note trivia game. Seven new questions every day about Kira, L, the Task Force and the Shinigami, and the rarer your answer, the deeper the notebook falls.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Kira's Descent (animekrillion)", "url": "https://animekrillion.live/death-note-trivia/", "applicationCategory": "GameApplication", "operatingSystem": "Any", "description": "A free daily Death Note trivia game. Seven new questions every day about Kira, L, the Task Force and the Shinigami, and the rarer your answer, the deeper the notebook falls.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "animekrillion", "url": "https://animekrillion.live/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Death Note trivia on animekrillion free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free, with no account or sign-up. You just open the page and play."}}, {"@type": "Question", "name": "How often are there new Death Note questions?", "acceptedAnswer": {"@type": "Answer", "text": "Every day. Each day has seven new prompts, the same for every player, and they change at midnight UTC."}}, {"@type": "Question", "name": "How is an answer's rarity worked out?", "acceptedAnswer": {"@type": "Answer", "text": "From the community wiki for Death Note: it counts how often that character, place or thing shows up across the story's chapters and episodes. The rarer the answer, the more it is worth."}}, {"@type": "Question", "name": "Can I answer from memory with nicknames?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Names and common nicknames both work, and small typos are forgiven. Each prompt has a closed list of valid answers, so a wrong answer just bounces back and you can try again until the timer ends."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "animekrillion", "item": "https://animekrillion.live/"}, {"@type": "ListItem", "position": 2, "name": "Death Note trivia", "item": "https://animekrillion.live/death-note-trivia/"}]}</script>
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; background: radial-gradient(circle at 50% 0, #2c2466, #0a0724 70%); color: #efe6ff; font: 18px/1.55 Georgia, "Times New Roman", serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
-  a { color: #ffd36b; }
-  h1 { font-size: clamp(32px, 7vw, 48px); line-height: 1.1; margin: 8px 0 14px; }
-  h2 { font-size: 24px; margin: 34px 0 8px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: #efe6ff; }
-  .brand img { width: 36px; height: 36px; }
-  .play { display: inline-block; margin: 18px 0 6px; padding: 14px 30px; border-radius: 12px; background: #c26a1d; color: #fff7e6; font-weight: 700; font-size: 22px; text-decoration: none; border: 3px solid #3a1d08; box-shadow: 0 5px 0 #3a1d08; }
-  .play:hover { filter: brightness(1.1); }
-  ul.q { padding-left: 22px; } ul.q li { margin: 4px 0; }
-  nav.worlds { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 8px; }
-  footer { margin-top: 44px; color: #b9b0d8; font-size: 14px; }
+  :root { --bg1: #06030c; --bg2: #3a0e1c; --accent: #ff4a5e; --ink: #f6f0ff; --soft: #c8bde6; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%) fixed; color: var(--ink); font: 19px/1.6 Alegreya, Georgia, "Times New Roman", serif; }
+  a { color: var(--accent); }
+  .top { max-width: 860px; margin: 0 auto; padding: 14px 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 400 26px/1 "Pirata One", Alegreya, serif; text-decoration: none; color: var(--ink); letter-spacing: .02em; }
+  .brand img { width: 38px; height: 38px; }
+  .top a.all { font-size: 16px; color: var(--soft); }
+  main { max-width: 860px; margin: 0 auto; padding: 14px 18px 60px; }
+  .hero { position: relative; border-radius: 16px; overflow: hidden; border: 3px solid var(--accent); box-shadow: 0 10px 0 rgba(0, 0, 0, .35), 0 0 40px color-mix(in srgb, var(--accent) 28%, transparent); background: #000; }
+  .hero img { display: block; width: 100%; height: clamp(220px, 42vw, 380px); object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .05) 35%, rgba(0, 0, 0, .78)); }
+  .hero .cap { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 16px; }
+  .eyebrow { margin: 0; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }
+  h1 { margin: 2px 0 0; font: 400 clamp(36px, 8vw, 62px)/1.02 "Pirata One", Alegreya, serif; text-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); letter-spacing: .01em; }
+  .lead { margin: 22px 0 0; font-size: 21px; }
+  .play { display: inline-block; margin: 20px 0 6px; padding: 14px 34px; border-radius: 12px; background: linear-gradient(#e08a34, #b85f14); color: #fff7e6; font: 400 28px/1.1 "Pirata One", Alegreya, serif; letter-spacing: .03em; text-decoration: none; border: 3px solid #3a1d08; box-shadow: 0 6px 0 #3a1d08, inset 0 2px 0 rgba(255, 255, 255, .25); }
+  .play:hover { filter: brightness(1.08); transform: translateY(1px); }
+  .small { margin: 6px 0 0; color: var(--soft); font-size: 16px; }
+  h2 { margin: 44px 0 12px; font: 400 32px/1.1 "Pirata One", Alegreya, serif; letter-spacing: .02em; }
+  h2::after { content: ""; display: block; width: 64px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--accent); }
+  ul.q { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  ul.q li { padding: 10px 14px; border-radius: 10px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-left: 4px solid var(--accent); font-size: 17px; line-height: 1.35; }
+  details { margin: 10px 0; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); }
+  summary { cursor: pointer; padding: 12px 16px; font-weight: 700; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: inline-block; width: 22px; color: var(--accent); font-weight: 700; }
+  details[open] summary::before { content: "–"; }
+  details p { margin: 0; padding: 0 16px 14px 38px; color: var(--soft); }
+  nav.worlds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  nav.worlds a { padding: 8px 16px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .22); background: rgba(0, 0, 0, .28); text-decoration: none; color: var(--ink); font-size: 17px; }
+  nav.worlds a:hover { border-color: var(--accent); color: var(--accent); }
+  footer { margin-top: 52px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14); color: var(--soft); font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) { .play { transition: filter .15s, transform .15s; } }
 </style>
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="38" height="38"> animekrillion</a>
+  <a class="all" href="/">All games</a>
+</header>
 <main>
-  <a class="brand" href="/"><img src="/logo.svg" alt="" width="36" height="36"> animekrillion</a>
-  <h1>Death Note trivia: a new game every day</h1>
-  <p>Kira&#x27;s Descent is a free daily Death Note quiz. Every day there are seven new prompts, such as naming a member of the Japanese Task Force, a Shinigami, someone who used a Death Note or a place from the story, and you type one answer to each.</p>
+  <section class="hero">
+    <img src="/banners/death-note-trivia.png" alt="Pixel art from Kira&#x27;s Descent, the Death Note trivia game" width="480" height="260">
+    <div class="cap">
+      <p class="eyebrow">Death Note &middot; daily trivia</p>
+      <h1>Death Note trivia: a new game every day</h1>
+    </div>
+  </section>
+  <p class="lead">Kira&#x27;s Descent is a free daily Death Note quiz. Every day there are seven new prompts, such as naming a member of the Japanese Task Force, a Shinigami, someone who used a Death Note or a place from the story, and you type one answer to each.</p>
   <p>Rarer answers are worth more. Rarity comes from the Death Note Wiki: it is counted over the plot summaries of every manga chapter and anime episode. Rarer answers drop the notebook deeper, past the Task Force&#x27;s tower, under Tokyo, through a red portal and across the Shinigami Realm to the King of Death.</p>
-  <a class="play" href="/#deathnote">Play Kira&#x27;s Descent now</a>
-  <p>Free, no sign-up. New questions every day at midnight UTC.</p>
+  <a class="play" href="/#deathnote">Play Kira&#x27;s Descent</a>
+  <p class="small">Free, no sign-up. New questions every day at midnight UTC.</p>
 
   <h2>Some of the questions</h2>
   <p>These are real prompts from the game. Today's seven are picked from the whole list.</p>
@@ -55,7 +98,18 @@
     <li>Name a Death Note term</li>
     <li>Name a place in Death Note</li>
     <li>Name an organization in Death Note</li>
+    <li>Name a character who appears in the first 12 chapters of the manga</li>
+    <li>Name a character who dies in 2003 or 2004</li>
+    <li>Name a character born in the 1970s</li>
+    <li>Name a character whose name starts with K</li>
+    <li>Name a character whose name has a Z in it</li>
   </ul>
+
+  <h2>Frequently asked questions</h2>
+  <details><summary>Is Death Note trivia on animekrillion free?</summary><p>Yes. It is free, with no account or sign-up. You just open the page and play.</p></details>
+  <details><summary>How often are there new Death Note questions?</summary><p>Every day. Each day has seven new prompts, the same for every player, and they change at midnight UTC.</p></details>
+  <details><summary>How is an answer&#x27;s rarity worked out?</summary><p>From the community wiki for Death Note: it counts how often that character, place or thing shows up across the story&#x27;s chapters and episodes. The rarer the answer, the more it is worth.</p></details>
+  <details><summary>Can I answer from memory with nicknames?</summary><p>Yes. Names and common nicknames both work, and small typos are forgiven. Each prompt has a closed list of valid answers, so a wrong answer just bounces back and you can try again until the timer ends.</p></details>
 
   <h2>How the scoring works</h2>
   <p>Type one answer per prompt; nicknames and small typos are fine. Every answer belongs to one of five rarity tiers worth 10, 30, 60, 85 and 100 points, so a perfect day is 700 points. You drop the Death Note deeper with every answer, and each prompt can be answered only once, so the choice is yours: the obvious answer, or the deep cut.</p>
@@ -67,6 +121,8 @@
     <a href="/naruto-trivia/">Naruto trivia</a>
     <a href="/bleach-trivia/">Bleach trivia</a>
     <a href="/hunter-x-hunter-trivia/">Hunter x Hunter trivia</a>
+    <a href="/dragon-ball-trivia/">Dragon Ball trivia</a>
+    <a href="/jujutsu-kaisen-trivia/">Jujutsu Kaisen trivia</a>
     <a href="/">All worlds</a>
   </nav>
 

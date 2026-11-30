@@ -183,3 +183,48 @@ body[data-mode="deathnote"] .sound { background: linear-gradient(#b8283a, #5a0e1
 body[data-mode="deathnote"] .vol::-webkit-slider-runnable-track { background: linear-gradient(90deg, #e02a40 var(--fill), #2a141c var(--fill)); }
 body[data-mode="deathnote"] .vol::-moz-range-track { background: #2a141c; }
 body[data-mode="deathnote"] .vol::-moz-range-progress { background: #e02a40; }
+
+.seo-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 14px 0 0; font-size: 14px; }
+.seo-links a { color: var(--ink-soft); }
+
+/* ---------- Dragon Ball and Jujutsu Kaisen ---------- */
+body[data-mode="dragonball"] {
+  --ink: #fff6e6; --ink-soft: #ffd9a0; --paper: #1c2a5a; --paper-edge: #e8801c; --field: #101a3c;
+  --sky1: #1a4fbf; --sky2: #5aa8f0; --sky3: #f6c860;
+  --sea-wave-a: #2a5fc0; --sea-wave-b: #1c46a0; --sea-deep: #0e2a6a;
+}
+body[data-mode="jjk"] {
+  --ink: #f4efff; --ink-soft: #bfa8e8; --paper: #140c26; --paper-edge: #5a2a8a; --field: #0a0614;
+  --sky1: #04020a; --sky2: #120830; --sky3: #3a0e50;
+  --sea-wave-a: #2a1048; --sea-wave-b: #1a0a30; --sea-deep: #07030f;
+}
+body[data-mode="dragonball"] .brand { font-size: clamp(44px, 12.5vw, 76px); text-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 26px rgba(255, 150, 30, .5); }
+body[data-mode="jjk"] .brand { font-size: clamp(44px, 12.5vw, 76px); text-shadow: 0 3px 0 rgba(0, 0, 0, .65), 0 0 26px rgba(150, 70, 255, .5); }
+body[data-mode="dragonball"] .relax, body[data-mode="jjk"] .relax { color: var(--ink-soft); }
+body[data-mode="dragonball"] .btn.ghost { background: rgba(16, 26, 60, .9); color: var(--ink); border-color: #e8801c; box-shadow: 0 4px 0 rgba(0, 0, 0, .6); }
+body[data-mode="jjk"] .btn.ghost { background: rgba(20, 12, 38, .9); color: var(--ink); border-color: #8a4ad0; box-shadow: 0 4px 0 rgba(0, 0, 0, .6); }
+body[data-mode="dragonball"] .legend li { background: rgba(16, 26, 60, .88); border-color: #3a5aa0; }
+body[data-mode="jjk"] .legend li { background: rgba(20, 12, 38, .88); border-color: #4a2a70; }
+body[data-mode="dragonball"] .sound { background: linear-gradient(#f09a2a, #b8560a); }
+body[data-mode="jjk"] .sound { background: linear-gradient(#7a3ad0, #3a1070); }
+body[data-mode="dragonball"] .vol::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ffb030 var(--fill), #1c2a5a var(--fill)); }
+body[data-mode="dragonball"] .vol::-moz-range-track { background: #1c2a5a; }
+body[data-mode="dragonball"] .vol::-moz-range-progress { background: #ffb030; }
+body[data-mode="jjk"] .vol::-webkit-slider-runnable-track { background: linear-gradient(90deg, #a060ff var(--fill), #20123a var(--fill)); }
+body[data-mode="jjk"] .vol::-moz-range-track { background: #20123a; }
+body[data-mode="jjk"] .vol::-moz-range-progress { background: #a060ff; }
+
+/* patch notes button (top left), the notes and replies dialogs, and the name filter message */
+.notes-btn { position: fixed; top: 12px; left: 12px; z-index: 31; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .35); background: rgba(10, 12, 30, .62); color: #f6f0ff; cursor: pointer; backdrop-filter: blur(3px); }
+.notes-btn:hover { background: rgba(10, 12, 30, .85); border-color: rgba(255, 255, 255, .7); }
+.notes-btn svg { width: 22px; height: 22px; }
+.notes-dot { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ff5a4a; border: 2px solid #14102e; }
+.notes-list { max-height: min(56vh, 420px); overflow: auto; margin: 6px 0 12px; padding-right: 6px; }
+.note h3 { margin: 14px 0 4px; font-size: 18px; }
+.note .nd { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 13px; font-weight: 700; }
+.note ul { margin: 4px 0 8px; padding-left: 20px; }
+.note li { margin: 3px 0; }
+.note .you { margin: 12px 0 2px; color: var(--ink-soft); font-size: 15px; }
+.note .reply { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid var(--gold, #e2b020); background: rgba(255, 255, 255, .08); border-radius: 6px; }
+.hint-soft.name-bad { color: #ff8a7a; font-weight: 700; }
+@media (max-width: 560px) { .notes-btn { top: 8px; left: 8px; width: 34px; height: 34px; } }

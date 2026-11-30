@@ -175,6 +175,74 @@
         'Data from the <a href="https://deathnote.fandom.com" target="_blank" rel="noopener">Death Note Wiki</a> (CC-BY-SA), counting the plot summaries of <span class="chap"></span> chapters and episodes. ' +
         'The art and sounds are original and made in the browser.',
     },
+    {
+      id: "dragonball",
+      name: "Dragon Radar", // a placeholder name
+      series: "Dragon Ball",
+      blurb: "Follow a Dragon Ball up from Mount Paozu through the otherworld to Zeno's Palace: the rarer your answer, the higher it floats.",
+      dataFile: "data/dragonball.js",
+      theme: "dragonball",
+      dive: { stat: "Height reached", icon: "\ud83d\udc09", suffix: "high" },
+      audioStyle: "gold",
+      counts: { unit: "chapters", unit1: "chapter", zero: "never in a chapter's cast list", deepCut: "Never in a chapter's cast list. Deep cut!" },
+      icon: "logo-dragonball.svg",
+      emoji: "🐉",
+      currency: { symbol: "Z", unit: "zeni" },
+      defaultName: "Nameless Fighter",
+      ranks: [
+        [600, "Super Saiyan God"], [480, "Super Saiyan"], [360, "Z Fighter"],
+        [240, "Tournament fighter"], [120, "Martial arts student"], [0, "Farmer"],
+      ],
+      text: {
+        tagline: ["Seven questions. One answer each.", "The rarer your answer, the higher the ball floats."],
+        voyage: "Hunt", nextVoyage: "Next hunt in", newVoyage: "A new hunt is ready. Refresh to play it.",
+        play: "Start the hunt", seeToday: "See today's hunt", seeMy: "See my hunt",
+        nameEyebrow: "Your power level is", namePlaceholder: "Your fighter name", namePost: "Enter the tournament",
+        nameHint: "Your name goes on the tournament board.",
+        posterTop: "FIGHTER", posterTag: "wished for by Shenron for knowing the rarest secrets of the Dragon Ball world",
+        logTitle: "Your hunt", best: "Best power level so far:", file: "tournament", streakIcon: "🐉",
+        rewardWord: "power",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
+      },
+      creditsHtml:
+        'Unofficial fan project. Not affiliated with or endorsed by Shueisha, Toei Animation or Akira Toriyama. Dragon Ball is © Bird Studio / Akira Toriyama / Shueisha / Toei Animation. ' +
+        'Data from the <a href="https://dragonball.fandom.com" target="_blank" rel="noopener">Dragon Ball Wiki</a> (CC-BY-SA), counting the cast lists of <span class="chap"></span> manga chapters. ' +
+        'The art and sounds are original and made in the browser.',
+    },
+    {
+      id: "jjk",
+      name: "Finger Descent", // a placeholder name
+      series: "Jujutsu Kaisen",
+      blurb: "Sink one of Sukuna's fingers through Shibuya and the domains to the Malevolent Shrine: the rarer your answer, the deeper it falls.",
+      dataFile: "data/jjk.js",
+      theme: "jjk",
+      dive: { stat: "Depth reached", icon: "\u2620\ufe0f", suffix: "deep" },
+      audioStyle: "spirit",
+      counts: { unit: "chapter and episode summaries", unit1: "summary", zero: "never named in a summary", deepCut: "Never named in a summary. Deep cut!" },
+      icon: "logo-jjk.svg",
+      emoji: "👁️",
+      currency: { symbol: "CE", unit: "cursed energy" },
+      defaultName: "Nameless Sorcerer",
+      ranks: [
+        [600, "King of Curses"], [480, "Special Grade"], [360, "Grade 1 sorcerer"],
+        [240, "Grade 2 sorcerer"], [120, "Grade 3 sorcerer"], [0, "Non-sorcerer"],
+      ],
+      text: {
+        tagline: ["Seven questions. One answer each.", "The rarer your answer, the deeper the finger sinks."],
+        voyage: "Descent", nextVoyage: "Next descent in", newVoyage: "A new descent is ready. Refresh to play it.",
+        play: "Begin the descent", seeToday: "See today's descent", seeMy: "See my descent",
+        nameEyebrow: "Your cursed energy is", namePlaceholder: "Your sorcerer name", namePost: "Register at Jujutsu High",
+        nameHint: "Your name goes on the Jujutsu High roll.",
+        posterTop: "CURSED", posterTag: "registered at Jujutsu High for knowing the rarest secrets of the curses",
+        logTitle: "Your descent", best: "Best score so far:", file: "sorcerer", streakIcon: "👁",
+        rewardWord: "energy",
+        how3: "The <b>rarer</b> your answer is, the more it's worth and the farther you go. Rarity is how often that character, place or thing shows up in the story.",
+      },
+      creditsHtml:
+        'Unofficial fan project. Not affiliated with or endorsed by Shueisha, MAPPA or Gege Akutami. Jujutsu Kaisen is © Gege Akutami / Shueisha / MAPPA. ' +
+        'Data from the <a href="https://jujutsu-kaisen.fandom.com" target="_blank" rel="noopener">Jujutsu Kaisen Wiki</a> (CC-BY-SA), counting the plot summaries of <span class="chap"></span> chapters and episodes. ' +
+        'The art and sounds are original and made in the browser.',
+    },
   ];
 
   const byId = (id) => MODES.find((m) => m.id === id) || null;

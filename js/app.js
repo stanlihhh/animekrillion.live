@@ -79,7 +79,7 @@
     $("#name-eyebrow").textContent = T.nameEyebrow;
     $("#name-input").placeholder = T.namePlaceholder;
     $("#btn-name-post").textContent = T.namePost;
-    $("#name-hint").textContent = T.nameHint;
+    $("#name-hint").textContent = T.nameHint; $("#name-hint").classList.remove("name-bad");
     $("#log-title").textContent = T.logTitle;
     $("#next-label").textContent = T.nextVoyage;
     $("#dlg-credits").innerHTML = mode.creditsHtml; // our own constant text, never player input
@@ -350,6 +350,10 @@
   }
 
   function submitName(name) {
+    if (!DOR.names.isClean(name)) { // a name that is not fit for a leaderboard is not accepted
+      const h = $("#name-hint"); h.textContent = DOR.names.MESSAGE; h.classList.add("name-bad"); $("#name-input").focus(); return;
+    }
+    $("#name-hint").classList.remove("name-bad");
     if (!run.name) { finishRun(name); } else { run.name = G.cleanName(name); store.set("dor:name", run.name); save(); } // renaming later
     renderResult();
   }

@@ -785,13 +785,13 @@
         c.fillStyle = lg(c, 0, top, 0, bot, [[0, rgb(tint)], [1, rgb(tint.map((v) => v * 0.6))]]); c.globalAlpha = tok; c.fillRect(bx, top, bw, bot - top);
         c.fillStyle = "rgba(60,80,150,.5)"; c.fillRect(bx, top, bw, 3);
         const fh = 16 * u, y0 = Math.max(top + 8, Math.floor((0 - Y(0)) / fh) * fh + Y(0));
-        for (let wy = top + 10; wy < Math.min(bot, h + fh); wy += fh) { if (wy < -fh) continue; for (let wx = bx + 8 * u; wx < bx + bw - 8 * u; wx += 14 * u) { const hh = hash(Math.floor(wy / fh) * 31 + Math.floor(wx / u) + i * 97); if (hh < 0.42) { c.fillStyle = hh < 0.3 ? "rgba(255,222,140,.9)" : "rgba(150,200,255,.85)"; c.fillRect(wx, wy, 7 * u, 9 * u); } } }
+        for (let ry = 0, wy = top + 10; wy < Math.min(bot, h + fh); wy += fh, ry++) { if (wy < -fh) continue; for (let rx = 0, wx = bx + 8 * u; wx < bx + bw - 8 * u; wx += 14 * u, rx++) { const hh = hash(ry * 31 + rx + i * 97); if (hh < 0.42) { c.fillStyle = hh < 0.3 ? "rgba(255,222,140,.9)" : "rgba(150,200,255,.85)"; c.fillRect(wx, wy, 7 * u, 9 * u); } } }
         void y0;
         if (hash(i * 5 + 2) < 0.4) { const sy = Y(80 + hash(i) * 600); glow(c, bx + bw * 0.5, sy, 40 * u, hash(i * 2) < 0.5 ? "255,60,120" : "80,220,255", 0.5); c.fillStyle = hash(i * 2) < 0.5 ? "#ff4a9a" : "#4ae0ff"; c.fillRect(bx + bw * 0.3, sy - 5 * u, bw * 0.4, 10 * u); }
         c.globalAlpha = 1;
       }
       const hq = smooth(500, 700, hook) * (1 - smooth(1000, 1200, hook)); // the Task Force's tower: a wall of screens
-      if (hq > 0.02) { const hx0 = w * 0.18, hw = w * 0.64, ty = Y(560), by = Y(1000); c.fillStyle = "rgba(14,26,50," + hq + ")"; c.fillRect(hx0, ty, hw, by - ty); for (let yy = ty + 14 * u; yy < by - 10; yy += 24 * u) for (let xx = hx0 + 12 * u; xx < hx0 + hw - 20 * u; xx += 34 * u) { const hh = hash(Math.floor(yy / u) + Math.floor(xx / u) * 7); c.fillStyle = hh < 0.5 ? "rgba(90,170,255," + 0.8 * hq + ")" : "rgba(40,60,100," + hq + ")"; c.fillRect(xx, yy, 24 * u, 14 * u); if (hh > 0.93) { c.fillStyle = "rgba(255,60,60," + hq + ")"; c.fillRect(xx + 8 * u, yy + 4 * u, 8 * u, 6 * u); } } glow(c, w / 2, (ty + by) / 2, w * 0.5, "90,170,255", 0.12 * hq); }
+      if (hq > 0.02) { const hx0 = w * 0.18, hw = w * 0.64, ty = Y(560), by = Y(1000); c.fillStyle = "rgba(14,26,50," + hq + ")"; c.fillRect(hx0, ty, hw, by - ty); for (let ry = 0, yy = ty + 14 * u; yy < by - 10; yy += 24 * u, ry++) for (let rx = 0, xx = hx0 + 12 * u; xx < hx0 + hw - 20 * u; xx += 34 * u, rx++) { const hh = hash(ry + rx * 7 + 3); c.fillStyle = hh < 0.5 ? "rgba(90,170,255," + 0.8 * hq + ")" : "rgba(40,60,100," + hq + ")"; c.fillRect(xx, yy, 24 * u, 14 * u); if (hh > 0.93) { c.fillStyle = "rgba(255,60,60," + hq + ")"; c.fillRect(xx + 8 * u, yy + 4 * u, 8 * u, 6 * u); } } glow(c, w / 2, (ty + by) / 2, w * 0.5, "90,170,255", 0.12 * hq); }
       c.strokeStyle = "rgba(190,205,235," + 0.35 * tok + ")"; c.lineWidth = 1; c.beginPath(); // rain
       for (const q of N.rain) { const rx = (((q.x * w * 1.2 - t * 90 * q.sp) % (w * 1.2)) + w * 1.2) % (w * 1.2), ry = (((q.y * h + t * 600 * q.sp) % h) + h) % h; c.moveTo(rx, ry); c.lineTo(rx - 4, ry + q.len); } c.stroke();
       const sy = Y(900); if (sy < h + 40) { c.fillStyle = lg(c, 0, sy, 0, sy + h * 0.5, [[0, "#07080f"], [1, "#1c1216"]]); c.fillRect(0, sy, w, h); c.fillStyle = "rgba(255,230,150,.5)"; for (let x = 0; x < w; x += 34 * u) c.fillRect(x, sy + 14 * u, 18 * u, 3 * u); for (let i = 0; i < 5; i++) { const cx = (((i * 0.23 * w + t * (40 + i * 12) * (i % 2 ? -1 : 1)) % (w + 80)) + w + 80) % (w + 80) - 40; glow(c, cx, sy + 8 * u, 26 * u, i % 2 ? "255,240,200" : "255,60,60", 0.7); } }
@@ -854,6 +854,248 @@
     c.fillStyle = vg; c.fillRect(0, 0, w, h);
   }
   K.journeys.fall = fall;
+
+  // ====================================================================================================================
+  //   DRAGON BALL: THE ASCENT
+  //   A Dragon Ball floats up out of Mount Paozu, past Kami's Lookout, along Snake Way, over King Kai's tiny planet and
+  //   Grand Kai's, through the Sacred World of the Kai, to Zeno's Palace. Altitude is in metres.
+  // ====================================================================================================================
+  const DBZN = [["paozu", -1e9, 600], ["kami", 600, 1300], ["snake", 1300, 2000], ["kingkai", 2000, 2800], ["grand", 2800, 3600], ["kai", 3600, 4400], ["zeno", 4400, 1e9]];
+  const DBW = [ // sky top, middle, horizon by altitude
+    [-300, [64, 150, 236, 130, 200, 248, 216, 240, 255]], [500, [64, 150, 236, 130, 200, 248, 216, 240, 255]],
+    [750, [40, 110, 220, 110, 180, 245, 200, 232, 255]], [1200, [60, 90, 200, 120, 150, 230, 200, 200, 240]],
+    [1450, [14, 8, 40, 40, 18, 80, 100, 50, 120]], [1900, [14, 8, 40, 40, 18, 80, 100, 50, 120]],
+    [2150, [6, 10, 40, 14, 22, 76, 40, 70, 130]], [2700, [6, 10, 40, 14, 22, 76, 40, 70, 130]],
+    [2950, [250, 200, 120, 255, 226, 150, 255, 244, 200]], [3500, [250, 200, 120, 255, 226, 150, 255, 244, 200]],
+    [3750, [60, 160, 170, 140, 210, 200, 230, 250, 235]], [4300, [60, 160, 170, 140, 210, 200, 230, 250, 235]],
+    [4550, [255, 246, 220, 255, 250, 235, 255, 255, 250]], [5300, [255, 240, 200, 255, 250, 235, 255, 255, 255]],
+  ];
+  const dbcol = (m) => ramp(DBW, m);
+  function dbWeights(m) {
+    const B = 200, out = [];
+    DBZN.forEach((z) => { const a = clamp((m - (z[1] - B / 2)) / B, 0, 1), b = clamp(((z[2] + B / 2) - m) / B, 0, 1), wgt = Math.min(a, b); if (wgt > 0.01) out.push([z[0], wgt]); });
+    return out;
+  }
+  let DBN = null;
+  function dragonWorld() {
+    if (DBN) return DBN;
+    const r = rng(777);
+    DBN = {
+      stars: Array.from({ length: 180 }, () => ({ x: r(), y: r(), a: 0.3 + r() * 0.7, ph: r() * 6, s: 0.5 + r() * 1.3 })),
+      motes: Array.from({ length: 70 }, () => ({ x: r(), y: r(), sp: 6 + r() * 14, ph: r() * 6, s: 1 + r() * 2 })),
+      clouds: Array.from({ length: 22 }, () => ({ x: r(), alt: r() * 5000, w: 90 + r() * 200, sp: 4 + r() * 10 })),
+    };
+    return DBN;
+  }
+  function dragonBall(c, x, y, R, n, glowA) { // an orange ball with n red stars
+    if (glowA) glow(c, x, y, R * 2.6, "255,170,40", glowA);
+    c.fillStyle = lg(c, x - R, y - R, x + R, y + R, [[0, "#ffd36a"], [0.5, "#ff9a1c"], [1, "#b8560a"]]); c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(120,50,0,.6)"; c.lineWidth = Math.max(1, R * 0.08); c.stroke();
+    c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.ellipse(x - R * 0.35, y - R * 0.4, R * 0.2, R * 0.12, -0.6, 0, TAU); c.fill();
+    c.fillStyle = "#d4202a"; const k = n || 4;
+    for (let i = 0; i < k; i++) { const a = (i / k) * TAU + (k === 1 ? 0 : -Math.PI / 2), rr = k === 1 ? 0 : R * 0.42; star(c, x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.9, R * (k > 5 ? 0.16 : 0.2)); }
+  }
+  function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; (i ? c.lineTo : c.moveTo).call(c, x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
+
+  function ascend(c, now, t, g) {
+    const w = g.w, h = g.h, hook = g.hook, N = dragonWorld();
+    const ppm = h / 900, ax = w * (g.hx || 0.5), ay = h * (g.ay || 0.6), u = h / 600, going = K.D.dur > 0 && now < K.D.t0 + K.D.dur;
+    const Y = (alt, f) => ay - (alt - hook) * ppm * (f == null ? 1 : f);
+    const zw = dbWeights(hook + 120), wt = (id) => { const z = zw.find((q) => q[0] === id); return z ? z[1] : 0; };
+    const col = dbcol(hook + 120);
+    c.fillStyle = lg(c, 0, 0, 0, h, [[0, rgb(col.slice(0, 3))], [0.6, rgb(col.slice(3, 6))], [1, rgb(col.slice(6, 9))]]); c.fillRect(0, 0, w, h);
+    const night = clamp(wt("snake") + wt("kingkai"), 0, 1);
+    for (const s of N.stars) { const a = s.a * night * (0.55 + 0.45 * Math.sin(t * 1.6 + s.ph)); if (a > 0.04) { c.fillStyle = "rgba(255,255,255," + a + ")"; c.beginPath(); c.arc(s.x * w, s.y * h * 0.85, s.s, 0, TAU); c.fill(); } }
+    const across = (step, off, fn) => { for (let i = 0, x = off - step; x < w + step; x += step, i++) fn(x, rng(i * 97 + (off | 0) + 5), i); };
+    const rect = (x, y, bw, bh, f) => { c.fillStyle = f; c.fillRect(x, y, bw, bh); };
+
+    // the sun and the great things in the sky of each realm
+    const pz = wt("paozu") + wt("kami") * 0.8;
+    if (pz > 0.02) { const sx = w * 0.78, sy = h * 0.16 + (hook * ppm) * 0.08; glow(c, sx, sy, h * 0.5, "255,250,210", 0.5 * pz); disc(c, sx, sy, h * 0.06, "rgba(255,254,235," + pz + ")"); }
+    const gr = wt("grand"); if (gr > 0.02) { const sx = w * 0.5, sy = h * 0.2; glow(c, sx, sy, h * 0.9, "255,230,150", 0.5 * gr); disc(c, sx, sy, h * 0.09, "rgba(255,250,220," + gr + ")"); }
+    const zn = wt("zeno"); if (zn > 0.02) { for (let i = 0; i < 18; i++) { const a = Math.PI / 2 + (i - 8.5) * 0.15 + Math.sin(t * 0.2 + i) * 0.02; poly(c, [[w / 2, -h * 0.1], [w / 2 + Math.cos(a - 0.03) * h * 2, -h * 0.1 + Math.sin(a - 0.03) * h * 2], [w / 2 + Math.cos(a + 0.03) * h * 2, -h * 0.1 + Math.sin(a + 0.03) * h * 2]], "rgba(255,226,150," + (0.1 + 0.05 * Math.sin(t + i)) * zn + ")"); } glow(c, w / 2, h * 0.1, h * 0.8, "255,230,160", 0.45 * zn); }
+    // clouds drifting in the bright realms
+    const cl = wt("paozu") + wt("kami") + wt("grand") * 0.6 + wt("kai") * 0.7 + wt("zeno") * 0.5;
+    for (const k of N.clouds) { const yy = Y(k.alt, 0.8); if (yy < -60 || yy > h + 60 || cl < 0.02) continue; const xx = (((k.x * (w + 300) + t * k.sp) % (w + 300)) + w + 300) % (w + 300) - 150; c.fillStyle = "rgba(255,255,255," + 0.78 * Math.min(1, cl) + ")"; c.beginPath(); c.ellipse(xx, yy, k.w, k.w * 0.17, 0, 0, TAU); c.ellipse(xx - k.w * 0.35, yy + k.w * 0.03, k.w * 0.6, k.w * 0.15, 0, 0, TAU); c.ellipse(xx + k.w * 0.3, yy + k.w * 0.04, k.w * 0.55, k.w * 0.14, 0, 0, TAU); c.fill(); }
+
+    // far layers, one per realm, sinking more slowly than you rise
+    const CEN = { paozu: 300, kami: 950, snake: 1650, kingkai: 2400, grand: 3200, kai: 4000, zeno: 4800 };
+    const far = {
+      paozu: (yF, yM) => { across(220, 0, (x, r) => { c.fillStyle = "#5f9a74"; c.beginPath(); c.moveTo(x - 20, yF + h); c.lineTo(x - 20, yF); c.quadraticCurveTo(x + 100, yF - h * (0.12 + r() * 0.1), x + 220, yF); c.lineTo(x + 220, yF + h); c.fill(); }); across(130, 30, (x, r) => { const hh = (30 + r() * 40) * u; rect(x, yM - hh, 14 * u, hh + h, "#3f7a52"); poly(c, [[x - 12 * u, yM - hh + 8], [x + 7 * u, yM - hh - 36 * u], [x + 26 * u, yM - hh + 8]], "#2c6a40"); }); },
+      kami: (yF, yM) => { const tx = w * 0.2; rect(tx, yF - h * 1.2, 20 * u, h * 1.2 + h, "#e8e2d0"); rect(tx - 14 * u, yF - h * 1.2, 48 * u, 14 * u, "#c9c2ac"); across(200, 40, (x) => { c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.ellipse(x + 60, yM, 110, 22, 0, 0, TAU); c.fill(); }); },
+      snake: (yF, yM) => { c.strokeStyle = "rgba(255,226,150,.8)"; c.lineWidth = 10 * u; c.lineCap = "round"; c.beginPath(); for (let x = -20; x <= w + 20; x += 12) { const yy = yM - h * 0.1 + Math.sin(x * 0.012) * 60 * u + Math.sin(x * 0.03) * 14 * u; if (x === -20) c.moveTo(x, yy); else c.lineTo(x, yy); } c.stroke(); c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 2; c.stroke(); across(180, 30, (x, r) => glow(c, x + 40, yF - r() * h * 0.5, 18 * u, "255,180,255", 0.4)); },
+      kingkai: (yF, yM) => { glow(c, w * 0.3, yM - h * 0.2, h * 0.6, "120,170,255", 0.12); across(260, 20, (x, r) => { const sy = yF - r() * h * 0.6; disc(c, x + 60, sy, (6 + r() * 12) * u, "rgba(180,200,255,.7)"); }); },
+      grand: (yF, yM) => { across(240, 0, (x, r) => { c.fillStyle = "rgba(255,226,170,.9)"; c.beginPath(); c.moveTo(x, yF + h); c.lineTo(x, yF); c.quadraticCurveTo(x + 110, yF - h * (0.1 + r() * 0.08), x + 240, yF); c.lineTo(x + 240, yF + h); c.fill(); }); },
+      kai: (yF, yM) => { across(300, 10, (x, r) => { c.fillStyle = "rgba(120,200,170,.9)"; c.beginPath(); c.ellipse(x + 80, yM, 120, 24, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(230,250,240,.95)"; c.fillRect(x + 60, yM - (60 + r() * 50) * u, 12 * u, (60 + r() * 50) * u); }); },
+      zeno: (yF, yM) => { across(170, 20, (x) => { rect(x, yM - h * 1.3, 36, h * 1.3 + h, lg(c, x, 0, x + 36, 0, [[0, "#fffdf0"], [1, "#efe2b6"]])); rect(x - 8, yM - h * 1.3, 52, 10, "#ffe9a8"); }); },
+    };
+    for (const q of zw) { const f = far[q[0]], C = CEN[q[0]]; if (!f || q[1] < 0.02) continue; c.save(); c.globalAlpha = q[1]; f(ay + h * 0.22 + (hook - C) * ppm * 0.35, ay + h * 0.32 + (hook - C) * ppm * 0.65); c.restore(); }
+
+    // the lands you pass
+    const island = (P, colr, rim) => { const y = Y(P); if (y > h + 20 || y < -h * 0.4) return null; c.fillStyle = lg(c, 0, y, 0, y + h * 0.28, [[0, rgba(colr, 0.97)], [1, rgba(colr, 0)]]); c.fillRect(0, y, w, h * 0.28); c.fillStyle = rim; c.fillRect(0, y - 1, w, 2.5); return y; };
+    const y0 = Y(0); // Mount Paozu: grass, a round house and pines, down to the ground
+    if (y0 < h + 40) { rect(0, y0, w, h - y0 + 2, "#3f8a48"); rect(0, y0, w, 6 * u, "#6bc45a"); const hx = w * 0.3; c.fillStyle = "#f2e8c8"; c.beginPath(); c.arc(hx, y0, 34 * u, Math.PI, 0); c.fill(); c.fillStyle = "#d63a2b"; c.beginPath(); c.arc(hx, y0 - 8 * u, 38 * u, Math.PI * 1.08, Math.PI * 1.92); c.lineTo(hx, y0 - 20 * u); c.fill(); rect(hx - 8 * u, y0 - 18 * u, 16 * u, 18 * u, "#5a3a22"); across(90, 10, (x, r, i) => { if (i % 3 === 0) return; const th = (24 + r() * 26) * u; rect(x + 14 * u, y0 - th * 0.4, 6 * u, th * 0.4, "#5a3a22"); poly(c, [[x, y0 - th * 0.35], [x + 17 * u, y0 - th * 1.3], [x + 34 * u, y0 - th * 0.35]], "#2c7a3a"); }); }
+    let y1 = island(700, [236, 232, 214], "rgba(255,255,255,.9)"); // Kami's Lookout: a white platform with a temple
+    if (y1 != null) { const px = w * 0.5; c.fillStyle = "#f6f2e4"; for (let i = -2; i <= 2; i++) rect(px + i * 34 * u - 5 * u, y1 - 70 * u, 10 * u, 70 * u, "#f6f2e4"); poly(c, [[px - 96 * u, y1 - 70 * u], [px, y1 - 120 * u], [px + 96 * u, y1 - 70 * u]], "#3f9a8a"); rect(px - 100 * u, y1 - 74 * u, 200 * u, 6 * u, "#c9c2ac"); across(150, 0, (x, r, i) => { if (i % 3) return; rect(x + 30 * u, y1 - 40 * u, 5 * u, 40 * u, "#7a5a2a"); disc(c, x + 32 * u, y1 - 46 * u, 18 * u, "#3fa05a"); }); }
+    let y2 = island(1400, [30, 14, 60], "rgba(255,226,150,.9)"); // Snake Way: a shelf with a signpost
+    if (y2 != null) across(200, 0, (x, r) => { rect(x + 60, y2 - 40 * u, 4 * u, 40 * u, "#c9a24a"); rect(x + 40, y2 - 52 * u, 44 * u, 14 * u, "#e8c870"); });
+    let y3 = Y(2100); // King Kai's planet: a tiny round world with a house, a tree and a car
+    if (y3 < h * 1.6 && y3 > -h * 0.6) { const pr = w * 0.34, pcx = w * 0.5, pcy = y3 + pr; c.fillStyle = lg(c, 0, y3, 0, pcy + pr, [[0, "#7fd05a"], [1, "#2f7a3a"]]); c.beginPath(); c.arc(pcx, pcy, pr, 0, TAU); c.fill(); c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 2; c.stroke(); c.fillStyle = "#f2e8c8"; c.fillRect(pcx - 26 * u, y3 - 34 * u, 52 * u, 34 * u); c.fillStyle = "#c93a2b"; c.beginPath(); c.arc(pcx, y3 - 34 * u, 30 * u, Math.PI, 0); c.fill(); rect(pcx - 6 * u, y3 - 18 * u, 12 * u, 18 * u, "#5a3a22"); rect(pcx + 70 * u, y3 - 22 * u, 6 * u, 22 * u, "#5a3a22"); disc(c, pcx + 73 * u, y3 - 30 * u, 18 * u, "#2c7a3a"); }
+    let y4 = island(2900, [255, 226, 160], "rgba(255,250,210,.95)"); // Grand Kai's planet: a big yellow arch building
+    if (y4 != null) { const px = w * 0.5; rect(px - 120 * u, y4 - 80 * u, 240 * u, 80 * u, "#ffe8a0"); c.fillStyle = "#f4c84a"; c.beginPath(); c.arc(px, y4 - 80 * u, 60 * u, Math.PI, 0); c.fill(); c.fillStyle = "#3a6ad0"; c.beginPath(); c.moveTo(px - 26 * u, y4); c.lineTo(px - 26 * u, y4 - 40 * u); c.quadraticCurveTo(px, y4 - 62 * u, px + 26 * u, y4 - 40 * u); c.lineTo(px + 26 * u, y4); c.fill(); across(140, 10, (x, r, i) => { if (i % 2) disc(c, x + 40, y4 - 5 * u, 14 * u, "#7fd05a"); }); }
+    let y5 = island(3700, [140, 210, 190], "rgba(255,255,255,.95)"); // the Sacred World of the Kai: white stone and floating isles
+    if (y5 != null) across(210, 0, (x, r) => { const hh = (40 + r() * 70) * u; rect(x + 30, y5 - hh, 22 * u, hh, "#f4faf4"); poly(c, [[x + 24, y5 - hh], [x + 41 * u / 2 + 30, y5 - hh - 22 * u], [x + 56 * u, y5 - hh]], "#c9e8dc"); });
+    let y6 = island(4500, [255, 244, 214], "rgba(255,226,140,1)"); // Zeno's Palace: white and gold, pillars that go on
+    if (y6 != null) across(190, 0, (x) => { rect(x, y6 - 260 * u, 42 * u, 260 * u, lg(c, x, 0, x + 42 * u, 0, [[0, "#fffdf0"], [1, "#e8d49a"]])); rect(x - 8, y6 - 266 * u, 42 * u + 16, 10, "#ffe9a8"); rect(x - 6, y6 - 12, 42 * u + 12, 12, "#ffe9a8"); glow(c, x + 20 * u, y6 - 130 * u, 90, "255,226,150", 0.16); });
+    const mot = wt("snake") + wt("kingkai") + wt("kai") * 0.7 + wt("zeno");
+    if (mot > 0.02) for (const p of N.motes) { const px = p.x * w + Math.sin(t * 0.6 + p.ph) * 14, py = h - ((p.y * h + t * p.sp * 4) % h); glow(c, px, py, 3.2 * p.s, wt("zeno") > 0.3 ? "255,226,150" : "190,210,255", 0.8 * Math.min(1, mot)); }
+
+    // the balls you have found, and the one you ride
+    eachCatch(g.catches, now, (k, i, s, pop) => {
+      const y = Y(k.d); if (y < -50 || y > h + 50) return;
+      const side = i % 2 ? 1 : -1, x = ax + side * (46 + (i % 3) * 14) * u, by = y + Math.sin(t * 1.2 + i) * 3;
+      dragonBall(c, x, by, (9 + k.tier * 1.2) * u * s * 0.8, (i % 7) + 1, 0.2 + 0.08 * k.tier);
+      if (pop) K.burst(x, by, k.tier >= 3 ? 14 : 6, k.tier >= 3);
+    });
+    const R = h * 0.04, drift = Math.sin(t * 0.8) * 5 + Math.sin(t * 1.9) * 1.8, bx = ax + Math.sin(t * 0.55) * 6, by = ay + drift - (going ? 6 : 0);
+    glow(c, bx, by, R * (4.5 + (going ? 2 : 0)), "255,170,40", 0.25 + (going ? 0.22 : 0.08 * Math.sin(t * 2)));
+    for (let i = 0; i < 3; i++) { const f = ((t * (0.35 + (going ? 0.5 : 0)) + i / 3) % 1); c.strokeStyle = "rgba(120,255,160," + 0.5 * (1 - f) + ")"; c.lineWidth = 1.4; c.beginPath(); c.arc(bx, by, R * (1.2 + f * 3.6), 0, TAU); c.stroke(); } // the radar's pings
+    for (let i = 0; i < 12; i++) { const ph = (t * (0.3 + (i % 4) * 0.06) + i * 0.083) % 1, a = ph * 9 + i * 1.7, rr = R * (1.1 + 0.8 * Math.sin(ph * Math.PI)); glow(c, bx + Math.cos(a) * rr, by + R * 1.2 - ph * R * 3.6 + Math.sin(a) * rr * 0.25, R * 0.26, i % 3 ? "255,226,150" : "255,255,255", 0.85 * Math.sin(ph * Math.PI)); }
+    if (going && Math.random() < 0.8) K.burst(bx + (Math.random() - 0.5) * R * 1.4, by + R * 0.9, 1, false);
+    dragonBall(c, bx, by, R, 4, 0);
+
+    const vg = c.createRadialGradient(w / 2, h * 0.5, h * 0.35, w / 2, h * 0.5, Math.max(w, h) * 0.8);
+    vg.addColorStop(0, "rgba(0,0,10,0)"); vg.addColorStop(1, "rgba(0,0,10,.35)");
+    c.fillStyle = vg; c.fillRect(0, 0, w, h);
+  }
+  K.journeys.ascend = ascend;
+
+  // ====================================================================================================================
+  //   JUJUTSU KAISEN: THE DESCENT
+  //   A finger of Sukuna sinks from Tokyo Jujutsu High, through Shibuya Station and the Culling Game's barrier, into Gojo's
+  //   Unlimited Void, Jogo's Coffin of the Iron Mountain and, at the bottom, the Malevolent Shrine. Depth is in metres.
+  // ====================================================================================================================
+  const JW = [ // sky top, middle, horizon by depth
+    [-300, [40, 20, 70, 150, 50, 90, 255, 130, 90]], [450, [40, 20, 70, 150, 50, 90, 255, 130, 90]],
+    [750, [4, 6, 20, 10, 16, 44, 30, 40, 90]], [1150, [4, 6, 20, 10, 16, 44, 30, 40, 90]],
+    [1450, [20, 4, 30, 60, 10, 70, 120, 20, 90]], [2000, [20, 4, 30, 60, 10, 70, 120, 20, 90]],
+    [2250, [0, 0, 6, 4, 6, 24, 20, 30, 70]], [2900, [0, 0, 6, 4, 6, 24, 20, 30, 70]],
+    [3150, [24, 4, 4, 90, 20, 6, 200, 70, 20]], [3700, [24, 4, 4, 90, 20, 6, 200, 70, 20]],
+    [3950, [30, 0, 6, 110, 8, 20, 190, 20, 40]], [5300, [24, 0, 4, 90, 6, 16, 170, 16, 30]],
+  ];
+  const jcol = (m) => ramp(JW, m);
+  let JN = null;
+  function descentWorld() {
+    if (JN) return JN;
+    const r = rng(2018);
+    JN = {
+      stars: Array.from({ length: 220 }, () => ({ x: r(), y: r(), a: 0.3 + r() * 0.7, ph: r() * 6, s: 0.5 + r() * 1.4 })),
+      motes: Array.from({ length: 90 }, () => ({ x: r(), y: r(), sp: 6 + r() * 14, ph: r() * 6, s: 1 + r() * 2 })),
+      eyes: Array.from({ length: 24 }, () => ({ x: r(), d: 700 + r() * 1300, ph: r() * 6, s: 0.8 + r() * 0.8 })),
+    };
+    return JN;
+  }
+  function finger(c, x, y, R, ang, t) { // Sukuna's finger: a dried finger wrapped in dark flame
+    c.save(); c.translate(x, y); c.rotate(ang);
+    for (let i = 0; i < 4; i++) { c.fillStyle = "rgba(" + (i % 2 ? "120,20,60" : "30,0,20") + ",.55)"; c.beginPath(); const fl = Math.sin(t * 5 + i * 1.7) * R * 0.2; c.moveTo(-R * 0.4, R * 0.2); c.quadraticCurveTo(-R * (0.7 + i * 0.1), -R * 0.6 + fl, -R * 0.1 + i * R * 0.1, -R * (1.2 + i * 0.2) + fl); c.quadraticCurveTo(R * 0.3, -R * 0.4, R * 0.4, R * 0.2); c.fill(); }
+    c.fillStyle = lg(c, -R * 0.3, 0, R * 0.3, 0, [[0, "#6a3a2a"], [0.5, "#a8674a"], [1, "#4a2418"]]);
+    c.beginPath(); c.moveTo(-R * 0.3, R * 0.9); c.lineTo(-R * 0.34, -R * 0.3); c.quadraticCurveTo(-R * 0.3, -R * 0.95, 0, -R * 0.95); c.quadraticCurveTo(R * 0.3, -R * 0.95, R * 0.34, -R * 0.3); c.lineTo(R * 0.3, R * 0.9); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(30,10,6,.7)"; c.lineWidth = Math.max(1, R * 0.07); c.beginPath(); c.moveTo(-R * 0.3, -R * 0.1); c.lineTo(R * 0.3, -R * 0.1); c.moveTo(-R * 0.3, R * 0.35); c.lineTo(R * 0.3, R * 0.35); c.stroke();
+    c.fillStyle = "#e8e0d0"; c.beginPath(); c.ellipse(0, -R * 0.78, R * 0.2, R * 0.14, 0, 0, TAU); c.fill();
+    c.restore();
+  }
+  function curseFlame(c, x, y, s, tier, t, i) { // a small flame of cursed energy: blue for the commonest, red for the rarest
+    const cols = ["120,190,255", "150,120,255", "255,120,220", "255,150,60", "255,50,60"], col = cols[tier];
+    glow(c, x, y, (9 + tier * 4) * s, col, 0.55);
+    c.fillStyle = "rgba(" + col + ",.95)"; c.beginPath(); const fl = Math.sin(t * 6 + i) * 2 * s;
+    c.moveTo(x - 4 * s, y + 5 * s); c.quadraticCurveTo(x - 6 * s, y - 2 * s, x + fl, y - 11 * s); c.quadraticCurveTo(x + 6 * s, y - 2 * s, x + 4 * s, y + 5 * s); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,.9)"; c.beginPath(); c.ellipse(x, y + 1 * s, 2 * s, 4 * s, 0, 0, TAU); c.fill();
+  }
+
+  function descend(c, now, t, g) {
+    const w = g.w, h = g.h, hook = g.hook, N = descentWorld();
+    const ppm = h / 900, ax = w * (g.hx || 0.5), ay = h * (g.ay || 0.36), u = h / 600, going = K.D.dur > 0 && now < K.D.t0 + K.D.dur;
+    const Y = (d, f) => ay + (d - hook) * ppm * (f == null ? 1 : f);
+    const col = jcol(hook + 200);
+    c.fillStyle = lg(c, 0, 0, 0, h, [[0, rgb(col.slice(0, 3))], [0.55, rgb(col.slice(3, 6))], [1, rgb(col.slice(6, 9))]]); c.fillRect(0, 0, w, h);
+    const hs = 1 - smooth(450, 800, hook), shi = smooth(500, 800, hook) * (1 - smooth(1150, 1500, hook)), cul = smooth(1150, 1500, hook) * (1 - smooth(1950, 2300, hook));
+    const voi = smooth(1950, 2300, hook) * (1 - smooth(2850, 3200, hook)), cof = smooth(2850, 3200, hook) * (1 - smooth(3650, 4000, hook)), shr = smooth(3650, 4000, hook);
+    const rect = (x, y, bw, bh, f) => { c.fillStyle = f; c.fillRect(x, y, bw, bh); };
+
+    // --- Tokyo Jujutsu High at dusk: tiled temple roofs, lanterns and stone steps ---
+    if (hs > 0.02) {
+      c.save(); c.globalAlpha = hs;
+      glow(c, w * 0.78, Y(0, 0.2) - h * 0.2, h * 0.7, "255,150,90", 0.4); disc(c, w * 0.78, Y(0, 0.2) - h * 0.2, h * 0.07, "rgba(255,226,190,.95)");
+      for (let i = 0; i < 4; i++) { const bx = w * (0.08 + i * 0.26), by = Y(30 + i * 40, 0.6) - h * 0.04; poly(c, [[bx - 100 * u, by + 26 * u], [bx - 50 * u, by - 10 * u], [bx + 50 * u, by - 10 * u], [bx + 100 * u, by + 26 * u]], "#1c0f2e"); rect(bx - 60 * u, by + 26 * u, 120 * u, h, "#241238"); }
+      const sy = Y(60); if (sy < h + 20) { for (let i = 0; i < 9; i++) { const lx = (i + 0.5) * w / 9, ly = Y(120 + (i % 3) * 30); glow(c, lx, ly, 26 * u, "255,150,60", 0.5); c.fillStyle = "#e0602a"; c.beginPath(); c.ellipse(lx, ly, 6 * u, 9 * u, 0, 0, TAU); c.fill(); rect(lx - 0.5, ly - 40 * u, 1.5, 40 * u, "#2a1a1a"); } rect(0, Y(240), w, h, "#2a1a30"); for (let k = 0; k < 8; k++) rect(0, Y(240 + k * 40), w, 3, "rgba(255,255,255,.1)"); }
+      c.restore();
+    }
+    // --- Shibuya: towers, neon and eyes in the windows ---
+    if (shi > 0.02) {
+      c.save(); c.globalAlpha = shi;
+      const cols = Math.ceil(w / (84 * u)) + 1;
+      for (let i = -1; i < cols; i++) { const bw = (70 + hash(i * 13 + 1) * 40) * u, bx = i * 86 * u, top = Y(520 + hash(i * 7) * 120), bot = Y(1250); if (top > h) continue; rect(bx, top, bw, bot - top, lg(c, 0, top, 0, bot, [[0, "#12163a"], [1, "#080a24"]])); for (let ry = 0, wy = top + 12; wy < Math.min(bot, h + 20); wy += 18 * u, ry++) for (let rx = 0, wx = bx + 8 * u; wx < bx + bw - 8 * u; wx += 14 * u, rx++) { const hh = hash(ry * 31 + rx + i * 97); if (hh < 0.34) rect(wx, wy, 7 * u, 9 * u, hh < 0.22 ? "rgba(255,226,150,.85)" : "rgba(120,200,255,.8)"); } if (hash(i * 5) < 0.45) { const ny = Y(560 + hash(i * 3) * 500); glow(c, bx + bw / 2, ny, 36 * u, hash(i) < 0.5 ? "255,60,150" : "60,230,255", 0.5); rect(bx + bw * 0.25, ny - 5 * u, bw * 0.5, 10 * u, hash(i) < 0.5 ? "#ff4a9a" : "#4ae8ff"); } }
+      for (const e of N.eyes) { const ey = Y(e.d); if (ey < -20 || ey > h + 20 || e.d > 1300) continue; const ex = e.x * w, bl = Math.abs(Math.sin(t * 0.7 + e.ph)) > 0.1 ? 1 : 0.1; c.fillStyle = "rgba(255,255,255," + 0.9 * bl + ")"; c.beginPath(); c.ellipse(ex - 6 * u * e.s, ey, 3 * u * e.s, 1.6 * u * e.s * bl + 0.3, 0, 0, TAU); c.ellipse(ex + 6 * u * e.s, ey, 3 * u * e.s, 1.6 * u * e.s * bl + 0.3, 0, 0, TAU); c.fill(); }
+      const cx0 = w * 0.5, cy0 = Y(900); glow(c, cx0, cy0, w * 0.5, "20,10,60", 0.5); // the curtain: a dome of darkness
+      c.strokeStyle = "rgba(180,200,255,.35)"; c.lineWidth = 2; c.beginPath(); c.arc(cx0, cy0 + h * 0.5, w * 0.55, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+      c.restore();
+    }
+    // --- the Culling Game: a colony under a lattice of barriers ---
+    if (cul > 0.02) {
+      c.save(); c.globalAlpha = cul;
+      c.strokeStyle = "rgba(255,80,140,.4)"; c.lineWidth = 1.5; for (let i = 0; i < 14; i++) { const yy = Y(1300 + i * 70); c.beginPath(); c.moveTo(0, yy); for (let x = 0; x <= w; x += 20) c.lineTo(x, yy + Math.sin(x * 0.02 + i + t * 0.5) * 8 * u); c.stroke(); } for (let i = 0; i < 12; i++) { const xx = (i + 0.5) * w / 12; c.beginPath(); c.moveTo(xx, Y(1250)); c.lineTo(xx + Math.sin(i) * 30, Y(2050)); c.stroke(); }
+      for (let i = 0; i < 7; i++) { const bx = w * (0.05 + i * 0.15), bh = (90 + hash(i * 3) * 120) * u, by = Y(1500 + hash(i) * 400); poly(c, [[bx, by + bh], [bx + 10 * u, by], [bx + 40 * u, by + 14 * u], [bx + 60 * u, by + bh]], "#1a0a28"); glow(c, bx + 30 * u, by + 30 * u, 40 * u, "255,60,120", 0.25); }
+      c.restore();
+    }
+    // --- Unlimited Void: a white-blue cosmos of streaming information ---
+    if (voi > 0.02) {
+      c.save(); c.globalAlpha = voi;
+      for (const s of N.stars) { const a = s.a * (0.55 + 0.45 * Math.sin(t * 1.6 + s.ph)); c.fillStyle = "rgba(255,255,255," + a + ")"; c.beginPath(); c.arc(s.x * w, ((s.y * h * 1.4 - (hook - 2300) * ppm * 0.4) % h + h) % h, s.s, 0, TAU); c.fill(); }
+      for (let i = 0; i < 30; i++) { const xx = hash(i * 5) * w, ln = (60 + hash(i * 9) * 220) * u, yy = (((hash(i * 3) * h * 1.5 - (hook - 2300) * ppm * (0.6 + hash(i) * 0.8) - t * 40) % (h * 1.5)) + h * 1.5) % (h * 1.5) - h * 0.25; c.fillStyle = lg(c, xx, yy, xx, yy + ln, [[0, "rgba(120,200,255,0)"], [0.5, "rgba(220,240,255,.7)"], [1, "rgba(120,200,255,0)"]]); c.fillRect(xx, yy, 1.6 * u, ln); }
+      glow(c, w / 2, Y(2600), h * 0.7, "120,180,255", 0.2);
+      c.restore();
+    }
+    // --- the Coffin of the Iron Mountain: lava, a jagged mountain, embers ---
+    if (cof > 0.02) {
+      c.save(); c.globalAlpha = cof;
+      const my = Y(3600, 0.9); c.fillStyle = "#1a0606"; c.beginPath(); c.moveTo(0, my + h); c.lineTo(0, my + 40 * u); for (let x = 0; x <= w; x += 30) c.lineTo(x, my - (hash(x * 0.1) * 120 + 40 * Math.sin(x * 0.01)) * u); c.lineTo(w, my + 40 * u); c.lineTo(w, my + h); c.fill();
+      for (let i = 0; i < 7; i++) { const lx = w * (0.1 + i * 0.13), ly = Y(3300 + i * 130); c.strokeStyle = "rgba(255,120,30,.75)"; c.lineWidth = 3 * u; c.beginPath(); c.moveTo(lx, ly); c.quadraticCurveTo(lx + 30 * u, ly + 60 * u, lx - 10 * u, ly + 140 * u); c.stroke(); glow(c, lx, ly + 70 * u, 50 * u, "255,100,20", 0.3); }
+      c.restore();
+    }
+    for (const p of N.motes) { const mx = (((p.x * w + Math.sin(t * 0.5 + p.ph) * 18) % w) + w) % w, my2 = h - (((p.y * h + t * p.sp * 3) % h) + h) % h, k = cof + shr; if (k > 0.02) glow(c, mx, my2, 3 * p.s, shr > 0.4 ? "255,60,60" : "255,150,50", 0.8 * Math.min(1, k)); }
+    // --- the Malevolent Shrine: a river of blood, bone arches and a skull-faced shrine ---
+    if (shr > 0.02) {
+      c.save(); c.globalAlpha = shr;
+      const by = Y(4500, 0.9);
+      c.fillStyle = lg(c, 0, by, 0, by + h * 0.5, [[0, "#7a0a14"], [1, "#2a0006"]]); c.fillRect(0, by, w, h);
+      for (let i = 0; i < 5; i++) { c.strokeStyle = "rgba(255,80,90,.35)"; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= w; x += 12) { const yy = by + (12 + i * 22) * u + Math.sin(x * 0.02 + t * 0.8 + i) * 4 * u; if (!x) c.moveTo(x, yy); else c.lineTo(x, yy); } c.stroke(); }
+      for (let i = 0; i < 6; i++) { const ax2 = w * (0.1 + i * 0.16), rh = (140 + hash(i * 7) * 120) * u; c.strokeStyle = "#e8dccc"; c.lineWidth = 9 * u; c.lineCap = "round"; c.beginPath(); c.moveTo(ax2 - 40 * u, by); c.quadraticCurveTo(ax2, by - rh, ax2 + 40 * u, by); c.stroke(); }
+      const sx = w * 0.5, sw = Math.min(w * 0.36, 260 * u), sy = by - 150 * u; // the shrine
+      rect(sx - sw / 2, sy + 60 * u, sw, 90 * u, "#1a0408"); poly(c, [[sx - sw * 0.62, sy + 60 * u], [sx - sw * 0.2, sy], [sx + sw * 0.2, sy], [sx + sw * 0.62, sy + 60 * u]], "#2c0a12"); poly(c, [[sx - sw * 0.5, sy + 20 * u], [sx, sy - 40 * u], [sx + sw * 0.5, sy + 20 * u]], "#3a0e18");
+      c.fillStyle = "#efe6d6"; c.beginPath(); c.ellipse(sx, sy + 90 * u, sw * 0.2, sw * 0.17, 0, 0, TAU); c.fill(); c.fillStyle = "#1a0408"; c.beginPath(); c.ellipse(sx - sw * 0.07, sy + 88 * u, sw * 0.05, sw * 0.06, 0, 0, TAU); c.ellipse(sx + sw * 0.07, sy + 88 * u, sw * 0.05, sw * 0.06, 0, 0, TAU); c.fill(); glow(c, sx, sy + 88 * u, sw * 0.6, "255,40,50", 0.35);
+      for (let i = 0; i < 6; i++) { const a = (hash(i) - 0.5) * 2, sxx = w * (0.1 + 0.16 * i), syy = Y(4000 + hash(i * 3) * 400); c.strokeStyle = "rgba(255,255,255," + (0.2 + 0.25 * Math.abs(Math.sin(t * 2 + i))) + ")"; c.lineWidth = 2; c.beginPath(); c.moveTo(sxx - 80 * u, syy - 40 * u * a); c.lineTo(sxx + 80 * u, syy + 40 * u * a); c.stroke(); } // the slashes
+      c.restore();
+    }
+
+    // --- the line the finger sinks along, the flames on it, and the finger ---
+    c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(ax, Math.max(-10, Y(0))); c.lineTo(ax, ay); c.stroke();
+    eachCatch(g.catches, now, (k, i, s, pop) => {
+      const y = Y(k.d); if (y < -40 || y > h + 40) return;
+      const x = ax + (i % 2 ? 1 : -1) * (30 + (i % 3) * 10) * u;
+      c.strokeStyle = "rgba(255,255,255,.2)"; c.lineWidth = 1; c.beginPath(); c.moveTo(ax, y); c.lineTo(x, y); c.stroke();
+      curseFlame(c, x, y, [0.8, 0.9, 1, 1.15, 1.3][k.tier] * s * u * 0.8, k.tier, t, i);
+      if (pop) K.burst(x, y, k.tier >= 3 ? 14 : 6, k.tier >= 3);
+    });
+    const R = h * 0.045, sway = Math.sin(t * 1.1) * 0.12 + (going ? Math.sin(t * 7) * 0.05 : 0);
+    glow(c, ax, ay, R * 3.6, "255,40,70", 0.22 + (going ? 0.22 : 0.1 * Math.sin(t * 2)));
+    for (let i = 0; i < 10; i++) { const ph = (t * (0.5 + (going ? 0.7 : 0)) + i * 0.1) % 1; glow(c, ax + Math.sin(i * 2.1 + t) * R * 0.6, ay - R * 0.9 - ph * R * 3.4, R * 0.35 * (1 - ph), "170,60,255", 0.6 * (1 - ph)); }
+    finger(c, ax, ay, R, sway, t);
+
+    const vg = c.createRadialGradient(w / 2, h * 0.5, h * 0.35, w / 2, h * 0.5, Math.max(w, h) * 0.8);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)");
+    c.fillStyle = vg; c.fillRect(0, 0, w, h);
+  }
+  K.journeys.descend = descend;
 
   DOR.journeys = { ramp: ramp, wcol: wcol, SKY: SKY, WORLD: WORLD, zoomOf: zoomOf, edgeOf: edgeOf, zoneWeights: zoneWeights, clamp: clamp, SUMMIT: SUMMIT, hxh: { wcol: hcol, zoneWeights: hzone } };
 })();
