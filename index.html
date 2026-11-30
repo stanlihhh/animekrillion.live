@@ -2,23 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter, Death Note</title>
-<meta name="description" content="Free daily anime trivia where the rarest answer wins. Seven new questions a day for One Piece, Naruto, Bleach, Hunter x Hunter and Death Note. Dive, rise and sail further with every rare answer.">
+<title>animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball, Jujutsu Kaisen</title>
+<meta name="description" content="Free daily anime trivia where the rarest answer wins. Seven new questions a day for One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen. Dive, rise and sail further with every rare answer.">
 <link rel="canonical" href="https://animekrillion.live/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="animekrillion">
 <meta property="og:title" content="animekrillion | Daily anime trivia where the rarest answer wins">
-<meta property="og:description" content="Seven new questions a day for One Piece, Naruto, Bleach, Hunter x Hunter and Death Note. The rarer your answer, the further you go.">
+<meta property="og:description" content="Seven new questions a day for One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen. The rarer your answer, the further you go.">
 <meta property="og:url" content="https://animekrillion.live/">
-<meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"animekrillion","url":"https://animekrillion.live/","description":"Free daily anime trivia where the rarest answer wins: One Piece, Naruto, Bleach, Hunter x Hunter and Death Note."}</script>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:image" content="https://animekrillion.live/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="animekrillion: daily anime trivia where the rarest answer wins">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://animekrillion.live/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"animekrillion daily anime trivia games","itemListElement":[{"@type":"ListItem","position":1,"name":"One Piece trivia","url":"https://animekrillion.live/one-piece-trivia/"},{"@type":"ListItem","position":2,"name":"Naruto trivia","url":"https://animekrillion.live/naruto-trivia/"},{"@type":"ListItem","position":3,"name":"Bleach trivia","url":"https://animekrillion.live/bleach-trivia/"},{"@type":"ListItem","position":4,"name":"Hunter x Hunter trivia","url":"https://animekrillion.live/hunter-x-hunter-trivia/"},{"@type":"ListItem","position":5,"name":"Death Note trivia","url":"https://animekrillion.live/death-note-trivia/"},{"@type":"ListItem","position":6,"name":"Dragon Ball trivia","url":"https://animekrillion.live/dragon-ball-trivia/"},{"@type":"ListItem","position":7,"name":"Jujutsu Kaisen trivia","url":"https://animekrillion.live/jujutsu-kaisen-trivia/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"animekrillion","url":"https://animekrillion.live/","description":"Free daily anime trivia where the rarest answer wins: One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen."}</script>
 <meta name="theme-color" content="#2a7fae">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/pirata-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/scenes.css">
 <link rel="stylesheet" href="css/worlds.css">
@@ -49,6 +58,7 @@
   </button>
 </div>
 
+<noscript><main style="max-width:640px;margin:0 auto;padding:24px;color:#fff;font:18px/1.5 Georgia,serif"><h1>animekrillion: daily anime trivia</h1><p>Seven new questions a day for <a href="one-piece-trivia/" style="color:#ffd36b">One Piece</a>, <a href="naruto-trivia/" style="color:#ffd36b">Naruto</a>, <a href="bleach-trivia/" style="color:#ffd36b">Bleach</a>, <a href="hunter-x-hunter-trivia/" style="color:#ffd36b">Hunter x Hunter</a> <a href="death-note-trivia/" style="color:#ffd36b">Death Note</a>, <a href="dragon-ball-trivia/" style="color:#ffd36b">Dragon Ball</a> and <a href="jujutsu-kaisen-trivia/" style="color:#ffd36b">Jujutsu Kaisen</a>. The rarer your answer, the further you go. The game needs JavaScript to play.</p></main></noscript>
 <main id="app">
 
   <!-- MENU -->
@@ -59,6 +69,10 @@
     <p class="tagline">A new set of questions every day. The rarer your answer, the bigger your reward.</p>
     <div class="modes" id="modes"></div>
     <p class="menu-note">More worlds are on the way.</p>
+    <nav class="seo-links" aria-label="Trivia games">
+      <a href="one-piece-trivia/">One Piece trivia</a> <a href="naruto-trivia/">Naruto trivia</a> <a href="bleach-trivia/">Bleach trivia</a>
+      <a href="hunter-x-hunter-trivia/">Hunter x Hunter trivia</a> <a href="death-note-trivia/">Death Note trivia</a> <a href="dragon-ball-trivia/">Dragon Ball trivia</a> <a href="jujutsu-kaisen-trivia/">Jujutsu Kaisen trivia</a>
+    </nav>
   </section>
 
   <!-- TITLE -->
@@ -443,11 +457,13 @@
 <script src="js/scoring.js"></script>
 <script src="js/store.js"></script>
 <script src="js/board-config.js"></script>
+<script src="js/names.js"></script>
 <script src="js/board.js"></script>
 <script src="js/game.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/journeys.js"></script>
 <script src="js/app.js"></script>
+<script src="js/patchnotes.js"></script>
 </body>
 </html>
