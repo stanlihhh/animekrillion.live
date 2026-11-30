@@ -585,15 +585,26 @@
     }
   }
 
+  // The text people paste into chats: world, result squares, bounty and rank, depth, streak, and the link back to the game.
   function shareString() {
-    let text = DOR.shareText(day, run.answers.map((a) => a.tier), G.totalPoints(run));
-    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); text += "\n" + mode.dive.icon + " " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " " + mode.dive.suffix; }
-    return text;
+    const total = G.totalPoints(run);
+    const lines = DOR.shareText(day, run.answers.map((a) => a.tier), total).split("\n");
+    lines[0] = lines[0].replace(/ #(\d+)$/, " (" + mode.series + ") #$1"); // "All Blue Angler (One Piece) #3"
+    const rank = G.posterModel(run, run.name, prompts, data.tiers, day).rank;
+    if (rank) lines[2] += " · " + rank;
+    if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); lines.push(mode.dive.icon + " " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " " + mode.dive.suffix); }
+    const streak = G.activeStreak(store.get(K("streak"), null), DOR.dayIndex());
+    if (streak >= 2) lines.push(mode.text.streakIcon + " " + streak + "-day streak");
+    lines.push("Can you beat me? https://animekrillion.live/#" + mode.id); // a full link, so chats make it clickable; it opens this world
+    return lines.join("\n");
   }
 
+  let copiedTimer = 0;
   async function copyResult() {
     await copyText(shareString());
     toast("Copied! Paste it in the chat");
+    const b = $("#btn-copy"); b.textContent = "Copied!";
+    clearTimeout(copiedTimer); copiedTimer = setTimeout(() => { b.textContent = "Copy result"; }, 2000);
   }
 
   async function copyFlags() {
