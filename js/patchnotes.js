@@ -1,5 +1,5 @@
-// Patch notes (a little page icon, top left) and the replies inbox (a footer link that appears when the developer has
-// answered one of this player's problem reports). To add notes, put a new entry at the TOP of NOTES.
+// patch notes (a little page icon, top left) and the replies inbox (a footer link that appears when the developer has
+// answered one of this player's problem reports) to add notes, put a new entry at the top of notes
 (function () {
   "use strict";
   const DOR = (window.DOR = window.DOR || {});
@@ -11,6 +11,8 @@
         "New trophy button (top left, next to this one) opens the leaderboards from the menu, with a tab for every world.",
         "Click the top player bar to open them too.",
         "On the menu, the open strip now shows that world's top 5 for today.",
+        "The result screen has the leaderboard beside your poster now, with your answers underneath and what other players said.",
+        "Copy result is the big button, and the copied text has a link back to the game. Save poster is the little arrow on the poster.",
       ],
     },
     {
@@ -91,7 +93,7 @@
       rows.forEach((r) => {
         const sec = el("section", "note");
         const you = [r.prompt, r.typed, r.message].filter(Boolean).join(" · ").slice(0, 160);
-        sec.append(el("p", "you", "You wrote: " + (you || "(a report)")), el("p", "reply", r.reply)); // always set as text, never as HTML
+        sec.append(el("p", "you", "You wrote: " + (you || "(a report)")), el("p", "reply", r.reply)); // always set as text, never as html
         rl.append(sec);
       });
     }

@@ -344,36 +344,57 @@
 
   <!-- RESULT -->
   <section id="screen-result" class="screen" hidden>
-    <article class="poster" aria-label="Your wanted poster">
-      <p class="poster-top" id="poster-top">WANTED</p>
-      <p class="poster-tag" id="poster-tag"></p>
-      <div class="poster-rule" aria-hidden="true"><i></i><b>&#9733;</b><i></i></div>
-      <p class="poster-name" id="poster-name">Nameless Pirate</p>
-      <div class="poster-bounty" id="poster-bounty">฿ 0</div>
-      <p class="poster-rank" id="poster-rank"></p>
-      <div class="poster-squares" id="poster-squares" aria-hidden="true"></div>
-      <p class="poster-rarest" id="poster-rarest"></p>
-      <p class="poster-foot" id="poster-sub">One in a Piece #1</p>
-    </article>
-    <div class="result-actions">
-      <button class="btn primary" id="btn-copy" type="button">Copy result</button>
-      <button class="btn ghost" id="btn-save" type="button">Save poster</button>
-      <button class="btn ghost" id="btn-share" type="button" hidden>Share</button>
-      <button class="btn ghost" id="btn-board2" type="button" hidden>Leaderboard</button>
+    <div class="result-grid">
+      <div class="result-main">
+        <div class="poster-wrap">
+          <article class="poster" aria-label="Your wanted poster">
+            <p class="poster-top" id="poster-top">WANTED</p>
+            <p class="poster-tag" id="poster-tag"></p>
+            <div class="poster-rule" aria-hidden="true"><i></i><b>&#9733;</b><i></i></div>
+            <p class="poster-name" id="poster-name">Nameless Pirate</p>
+            <div class="poster-bounty" id="poster-bounty">฿ 0</div>
+            <p class="poster-rank" id="poster-rank"></p>
+            <div class="poster-squares" id="poster-squares" aria-hidden="true"></div>
+            <p class="poster-rarest" id="poster-rarest"></p>
+            <p class="poster-foot" id="poster-sub">One in a Piece #1</p>
+          </article>
+          <button class="save-mini" id="btn-save" type="button" aria-label="Save the poster as an image" title="Save the poster as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="result-actions main-actions">
+          <button class="btn primary copy-big" id="btn-copy" type="button">Copy result</button>
+          <button class="btn ghost" id="btn-share" type="button" hidden>Share</button>
+        </div>
+        <p class="streak" id="result-streak" hidden></p>
+        <p class="linkrow"><button class="linkish light" id="btn-rename" type="button">Not you? Change the name</button></p>
+        <p class="linkrow"><button class="linkish light" id="btn-menu2" type="button">&larr; All worlds</button></p>
+
+        <section class="panel card" id="answers-card" aria-label="Your answers and what other players said">
+          <h3>Your answers</h3>
+          <ol class="rows" id="rows"></ol>
+          <p class="best" id="rows-note" hidden>Percentages are of everyone who answered that question today, you included.</p>
+        </section>
+      </div>
+      <aside class="result-side">
+        <section class="panel card" id="result-board" aria-label="Leaderboard" hidden>
+          <h3>Leaderboard</h3>
+          <p class="board-world" id="rb-world"></p>
+          <div class="board-tabs" role="group" aria-label="Which board">
+            <button class="tab" id="rb-today" type="button" aria-pressed="true">Today</button>
+            <button class="tab" id="rb-alltime" type="button" aria-pressed="false">All time</button>
+          </div>
+          <ol class="board" id="rb-list"></ol>
+          <p class="board-msg" id="rb-msg" role="status" aria-live="polite"></p>
+          <p class="board-foot" id="rb-foot"></p>
+          <button class="linkish" id="rb-retry" type="button" hidden>Try again</button>
+        </section>
+      </aside>
     </div>
-    <p class="streak" id="result-streak" hidden></p>
-    <p class="linkrow"><button class="linkish light" id="btn-rename" type="button">Not you? Change the name</button></p>
-    <p class="linkrow"><button class="linkish light" id="btn-menu2" type="button">&larr; All worlds</button></p>
 
     <section class="panel card" aria-label="Your voyage">
       <h3 id="log-title">Your voyage</h3>
       <ul class="stats" id="stats"></ul>
       <div class="tally" id="tally"></div>
       <p class="best" id="best-line"></p>
-    </section>
-    <section class="panel card" aria-label="Your catches">
-      <h3>Every catch</h3>
-      <ol class="rows" id="rows"></ol>
     </section>
     <section class="panel card" id="hall-box" aria-label="Your rarest catches ever" hidden>
       <h3>Your rarest catches ever</h3>

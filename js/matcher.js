@@ -14,10 +14,12 @@
       .trim();
   }
 
+  // this bit is mostly vibes
   function stripParen(n) {
     return n.replace(/\s*\([^)]*\)\s*$/, "");
   }
 
+  // yeah this does a thing
   function addKey(map, key, i) {
     if (!key) return;
     let s = map.get(key);
@@ -25,11 +27,12 @@
     s.add(i);
   }
 
+  // past me wrote this
   function buildIndex(answers) {
     const entries = [];
     const exactC = new Map(); // spaceless form -> answer indexes
     const exactS = new Map(); // sorted-token form -> answer indexes
-    const names = new Map(); // spaceless FULL real name -> answer indexes (beats other answers' aliases)
+    const names = new Map(); // spaceless full real name -> answer indexes (beats other answers' aliases)
     answers.forEach((ans, i) => {
       addKey(names, normalize(ans.n).replace(/ /g, ""), i);
       const forms = [{ text: ans.n, partial: false, isName: false }];
@@ -73,6 +76,7 @@
     return prev[lb];
   }
 
+  // one of those functions
   function result(index, ids) {
     const list = Array.from(ids).map((i) => index.answers[i]);
     if (list.length === 1) return { status: "match", answer: list[0] };
@@ -80,6 +84,7 @@
     return { status: "ambiguous", candidates: list };
   }
 
+  // classic
   function match(index, typed) {
     const q = normalize(typed);
     if (!q || q.length > MAX_INPUT) return NONE;
@@ -87,13 +92,13 @@
     if (qc.length < 2) return NONE;
     const qt = q.split(" ");
 
-    // 1. exact (ignoring spaces/punctuation/order of words)
+    // 1 exact (ignoring spaces/punctuation/order of words)
     const real = index.names.get(qc);
     if (real && real.size === 1) return result(index, real);
     const exact = index.exactC.get(qc) || index.exactS.get(qt.slice().sort().join(" "));
     if (exact) return result(index, exact);
 
-    // 2a. every typed word is a word of one answer's real name ("shu" -> "Shu", "monkey d" -> ambiguous)
+    // 2a every typed word is a word of one answer's real name ("shu" -> "shu", "monkey d" -> ambiguous)
     if (qc.length >= 3) {
       const hit = new Set();
       for (const e of index.entries) {
@@ -102,7 +107,7 @@
       if (hit.size) return result(index, hit);
     }
 
-    // 2b. an answer's whole name/alias appears inside what was typed ("marine captain shu")
+    // 2b an answer's whole name/alias appears inside what was typed ("marine captain shu")
     {
       const qset = new Set(qt);
       let best = 0;
@@ -115,8 +120,8 @@
       if (hit.size) return result(index, hit);
     }
 
-    // 3. typos. The allowance grows with the longer of the two spellings: 4-6 letters 1 edit, 7-10 letters 2, 11+ 3.
-    //    Anything of 3 letters or fewer must be exact, so short names are never guessed.
+    // 3 typos the allowance grows with the longer of the two spellings: 4-6 letters 1 edit, 7-10 letters 2, 11+ 3
+    //    anything of 3 letters or fewer must be exact, so short names are never guessed
     if (qc.length >= 3) {
       const found = new Map();
       for (const e of index.entries) {

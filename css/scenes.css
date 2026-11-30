@@ -1,4 +1,4 @@
-/* Scenes and the pirate skin. Loaded after style.css, so these rules win. */
+/* scenes and the pirate skin loaded after style.css, so these rules win*/
 :root {
   --sky1: #5dbbea; --sky2: #aee3f6; --sky3: #fdeab9;
   --wood-ink: #3a1d08;
@@ -255,7 +255,7 @@ body[data-scene="hold"] #app { padding-bottom: 120px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gull path { stroke: #9db4d0; } }
 @media (prefers-reduced-motion: reduce) { .gull, .porthole span, .foam, .spray, .sailg { animation: none !important; } }
 
-/* ---------- Sunny: foam, spray and billowing sails ---------- */
+/* ---------- sunny: foam, spray and billowing sails ---------- */
 .foam { stroke: #fff; fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .9; animation: foam 2.4s ease-in-out infinite alternate; }
 @keyframes foam { from { transform: translateX(-6px); opacity: .6; } to { transform: translateX(6px); opacity: .95; } }
 .spray circle { fill: #fff; opacity: .85; }

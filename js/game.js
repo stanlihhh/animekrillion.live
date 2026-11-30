@@ -21,7 +21,7 @@
     return { day: day, answers: [], t0: null, timed: true };
   }
 
-  // Records a finished prompt. An unresolved ("ambiguous") evaluation counts as a miss.
+  // records a finished prompt an unresolved ("ambiguous") evaluation counts as a miss
   // `crowd` = {same, total} from the leaderboard (how many other players gave this answer, and how many answered), or null.
   function record(run, typed, ev, tiers, crowd) {
     const hit = ev.kind === "match";
@@ -40,20 +40,20 @@
   }
 
   const totalPoints = (run) => run.answers.reduce((s, a) => s + a.points, 0);
-  // How many coins should be sitting in the chest for the answers so far.
+  // how many coins should be sitting in the chest for the answers so far
   const pileCount = (run) =>
     run.answers.reduce((s, a) => s + (a.tier == null ? 0 : DOR.COINS[a.tier] || 0), 0);
   const isDone = (run) => !!run && run.answers.length >= DOR.CONFIG.PROMPTS_PER_DAY;
   const nextIndex = (run) => run.answers.length;
 
-  // Streak counts consecutive days completed; completing the same day twice changes nothing.
+  // streak counts consecutive days completed; completing the same day twice changes nothing
   function nextStreak(streak, day) {
     const s = streak && typeof streak.count === "number" ? streak : { count: 0, lastDay: null };
     if (s.lastDay === day) return s;
     return { count: s.lastDay === day - 1 ? s.count + 1 : 1, lastDay: day };
   }
 
-  // Streak to display today: it lapses if yesterday was missed.
+  // streak to display today: it lapses if yesterday was missed
   const activeStreak = (streak, today) =>
     streak && streak.lastDay != null && streak.lastDay >= today - 1 ? streak.count : 0;
 
@@ -64,8 +64,8 @@
   ];
   const rankFor = (total) => (DOR.CONFIG.RANKS || RANKS).find((r) => total >= r[0])[1];
 
-  // Strip control/format characters, collapse spaces, cap the length. The result is plain text:
-  // it is only ever shown with textContent / canvas fillText, never as markup.
+  // strip control/format characters, collapse spaces, cap the length the result is plain text:
+  // it is only ever shown with textcontent / canvas filltext, never as markup
   function cleanName(s) {
     const t = String(s == null ? "" : s)
       .replace(/[\n\r\t]+/g, " ") // line breaks become spaces
@@ -76,7 +76,7 @@
 
   const hits = (run) => run.answers.map((a, i) => ({ index: i, entry: a })).filter((x) => x.entry.tier != null);
 
-  // The rarest catch: fewest chapters; ties go to the higher tier, then the earlier prompt.
+  // the rarest catch: fewest chapters; ties go to the higher tier, then the earlier prompt
   function rarest(run) {
     const h = hits(run);
     if (!h.length) return null;
@@ -99,7 +99,7 @@
     };
   }
 
-  // What the room shows for each answered prompt: how many coins, and which devil fruit (0 = none).
+  // what the room shows for each answered prompt: how many coins, and which devil fruit (0 = none)
   function pileSpec(run) {
     return run.answers.map((a, i) => ({
       coins: a.tier == null ? 0 : DOR.COINS[a.tier] || 0,
@@ -119,7 +119,7 @@
     return out.slice(0, limit || 10);
   }
 
-  // Everything the wanted poster shows (shared by the on-page poster and the saved PNG).
+  // everything the wanted poster shows (shared by the on-page poster and the saved png)
   function posterModel(run, name, prompts, tiers, day) {
     const r = rarest(run), total = totalPoints(run);
     return {

@@ -8,7 +8,7 @@
   const base = () => String(cfg().url || "").replace(/\/+$/, "");
   const enabled = () => /^https:\/\/[^\s/]+$/i.test(base()) && String(cfg().key || "").length > 20;
 
-  // A random id that stays in this browser, so one player is one row per day. It is not a login.
+  // a random id that stays in this browser, so one player is one row per day it is not a login
   function playerId(store) {
     store = store || DOR.store;
     let id = store.get("dor:player", null);
@@ -25,7 +25,7 @@
     return id;
   }
 
-  // Tests swap this for a fake network.
+  // tests swap this for a fake network
   const net = { fetch: (...a) => window.fetch(...a) };
 
   async function call(fn, body, timeoutMs) {
@@ -45,7 +45,7 @@
     } finally { clearTimeout(timer); }
   }
 
-  // Competition ranking: 1, 2, 2, 4. Rows must already be sorted best first.
+  // competition ranking: 1, 2, 2, 4 rows must already be sorted best first
   function withRanks(rows) {
     let rank = 0, prev = null;
     return rows.map((r, i) => {
@@ -57,22 +57,38 @@
 
   const num = (x) => (isFinite(Number(x)) ? Number(x) : 0);
   const tidy = (rows) => withRanks((Array.isArray(rows) ? rows : []).map((r) => ({
-    name: (DOR.names ? DOR.names.display : (x) => x)(String(r && r.name != null ? r.name : "?").slice(0, 18)), // a name that would not pass the filter shows as "Anonymous"
+    name: (DOR.names ? DOR.names.display : (x) => x)(String(r && r.name != null ? r.name : "?").slice(0, 18)), // a name that would not pass the filter shows as "anonymous"
     points: num(r && r.points),
     days: r && r.days != null ? num(r.days) : undefined,
     mine: r && (r.mine === true || r.mine === false) ? r.mine : undefined, // the database says which row is this player (by id, not by name)
   })));
 
   // kind: "today" or "alltime"
-  // Sends the player's own id so the board can mark their row. A database that has not been updated yet does not know that
-  // argument and refuses it, so the board is asked again without it.
+  // sends the player's own id so the board can mark their row a database that has not been updated yet does not know that
+  // argument and refuses it, so the board is asked again without it
   const load = (kind, modeId, store) => {
     const fn = kind === "alltime" ? "board_alltime" : "board_today";
     return call(fn, { p_mode: modeId, p_player: playerId(store || DOR.store) }).catch(() => call(fn, { p_mode: modeId })).then(tidy);
   };
 
-  // Posts a finished day. Remembers what was sent, so it is safe to call again and again (and retries
-  // after a failed attempt, a changed name, or a visit with no connection).
+  // what other players answered today: { promptId: { total, top: [{ answer, n, mine }] } } empty when the database cannot say
+  // (not set up yet, offline, or a day too old), and the game simply shows your own answers
+  async function dayPicks(modeId, day, store) {
+    if (!enabled()) return {};
+    try {
+      const rows = await call("day_picks", { p_mode: modeId, p_day: day, p_player: playerId(store || DOR.store) }, 4000);
+      const out = {};
+      (Array.isArray(rows) ? rows : []).forEach((r) => {
+        if (!r || typeof r.prompt !== "string") return;
+        const o = out[r.prompt] || (out[r.prompt] = { total: num(r.total), top: [] });
+        o.top.push({ answer: String(r.answer).slice(0, 80), n: num(r.n), mine: r.mine === true });
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+
+  // posts a finished day remembers what was sent, so it is safe to call again and again (and retries
+  // after a failed attempt, a changed name, or a visit with no connection)
   const inFlight = new Set();
   async function post(modeId, day, name, points, store) {
     store = store || DOR.store;
@@ -92,8 +108,8 @@
     } finally { inFlight.delete(lock); }
   }
 
-  // Stores your answer to a prompt and returns {same, total}: how many OTHER players had given this exact answer, and how
-  // many had answered the prompt, before you. Returns null on any trouble (the game then pays the full reward).
+  // stores your answer to a prompt and returns {same, total}: how many other players had given this exact answer, and how
+  // many had answered the prompt, before you returns null on any trouble (the game then pays the full reward)
   async function crowdPick(modeId, day, promptId, answerName, store) {
     store = store || DOR.store;
     if (!enabled()) return null;
@@ -106,7 +122,7 @@
     } catch (e) { return null; }
   }
 
-  // Sends a problem report. kind: should-count | wrong-answer | bug | other. Returns true if it was sent.
+  // sends a problem report kind: should-count | wrong-answer | bug | other returns true if it was sent
   async function report(f, store) {
     store = store || DOR.store;
     if (!enabled()) return false;
@@ -120,7 +136,7 @@
     } catch (e) { return false; }
   }
 
-  // Replies the developer has typed to this player's reports (reports are anonymous: the player's own random id finds them).
+  // replies the developer has typed to this player's reports (reports are anonymous: the player's own random id finds them)
   async function replies(store) {
     store = store || DOR.store;
     if (!enabled()) return [];
@@ -133,7 +149,7 @@
     } catch (e) { return []; }
   }
 
-  // The one person with the most points over every world (null when there is nobody yet or the board cannot be reached).
+  // the one person with the most points over every world (null when there is nobody yet or the board cannot be reached)
   async function top() {
     if (!enabled()) return null;
     try {
@@ -143,5 +159,5 @@
     } catch (e) { return null; }
   }
 
-  DOR.board = { top: top, replies: replies, report: report, crowdPick: crowdPick, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
+  DOR.board = { top: top, replies: replies, report: report, crowdPick: crowdPick, dayPicks: dayPicks, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
 })();

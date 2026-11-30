@@ -35,6 +35,7 @@
     window.scrollTo(0, 0);
   }
 
+  // past me wrote this
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg; t.classList.add("show");
@@ -53,6 +54,7 @@
     return today;
   }
 
+  // the boring part
   function load() {
     day = pickDay();
     prompts = DOR.promptsForDay(day, data.prompts);
@@ -109,6 +111,7 @@
     }
   }
 
+  // this is where it gets weird
   function renderTitle() {
     const T = mode.text;
     $("#title-day").textContent = T.voyage + " #" + voyageNo(day);
@@ -144,8 +147,10 @@
     $("#hud-bounty").textContent = money(G.totalPoints(run));
   }
 
+  // small but it matters
   function clearTimers() { clearInterval(tickId); tickId = null; }
 
+  // this bit is mostly vibes
   function showPrompt() {
     busy = false;
     const i = G.nextIndex(run);
@@ -165,7 +170,7 @@
     DOR.scene.setMode("hold");
     DOR.audio.ambience(0.12);
     show("play");
-    // A reload must not reset the clock: the start time is stored with the run.
+    // a reload must not reset the clock: the start time is stored with the run
     if (!run.t0 || run.ti !== i) {
       run.t0 = Date.now(); run.ti = i; run.timed = !relaxed();
       save();
@@ -174,6 +179,7 @@
     input.focus({ preventScroll: true });
   }
 
+  // small but it matters
   function startTimer() {
     clearTimers();
     const timer = $("#timer"), secs = $("#secs");
@@ -195,6 +201,7 @@
     tickId = setInterval(tick, 250);
   }
 
+  // kinda proud of this one
   function tick() {
     if (busy) return;
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -220,7 +227,7 @@
         return;
       }
       if (ev.kind === "miss") {
-        // A wrong answer is never recorded: tell them and let them try again. Only the clock (or skipping) scores 0.
+        // a wrong answer is never recorded: tell them and let them try again only the clock (or skipping) scores 0
         DOR.audio.nope();
         hint.textContent = "That didn't land. Try another answer!";
         rejected = String(typed).trim();
@@ -245,6 +252,7 @@
     } else settle(null);
   }
 
+  // bit of a mess but ok
   function countUp(el, to, ms, fmt) {
     if (reduceMotion || to === 0) { el.textContent = fmt(to); return; }
     const t0 = performance.now();
@@ -267,7 +275,7 @@
     })(t0);
   }
 
-  // What the crowd did to this reward, in words (empty when the leaderboard was not involved).
+  // what the crowd did to this reward, in words (empty when the leaderboard was not involved)
   function crowdLine(entry) {
     if (!entry.crowd) return "";
     const { same, total } = entry.crowd, cut = DOR.crowd.cutPercent(entry.base, entry.points);
@@ -321,12 +329,13 @@
     next.focus({ preventScroll: true });
   }
 
+  // you get the idea
   function next() {
     if (G.isDone(run)) showName(); else showPrompt();
   }
 
   // ---------- name + wanted poster ----------
-  // After the last prompt the pirate gets a name, which goes on a procedurally drawn wanted poster.
+  // after the last prompt the pirate gets a name, which goes on a procedurally drawn wanted poster
   function showName() {
     DOR.scene.sync(G.pileSpec(run));
     DOR.scene.setMode("hold");
@@ -339,7 +348,7 @@
     input.select();
   }
 
-  // Locks the day in: saves the name, updates the streak, the best bounty and the hall of rarest catches (once).
+  // locks the day in: saves the name, updates the streak, the best bounty and the hall of rarest catches (once)
   function finishRun(name) {
     run.name = G.cleanName(name);
     store.set("dor:name", run.name);
@@ -350,6 +359,7 @@
     save();
   }
 
+  // honestly could be shorter
   function submitName(name) {
     if (!DOR.names.isClean(name)) { // a name that is not fit for a leaderboard is not accepted
       const h = $("#name-hint"); h.textContent = DOR.names.MESSAGE; h.classList.add("name-bad"); $("#name-input").focus(); return;
@@ -373,6 +383,29 @@
   const chaptersText = (c) => (c === 0 ? mode.counts.zero : c === 1 ? "in 1 " + mode.counts.unit1 : "in " + c + " " + mode.counts.unit);
 
   // ---------- result ----------
+  // Under each of your answers: how many other players gave the same one, and what the most common answers were.
+  // The server can only say this for today and yesterday; if it cannot (or nobody else played), the lines just stay hidden.
+  async function fillCrowd(rows) {
+    const note = $("#rows-note"); note.hidden = true;
+    const shownDay = day, shownMode = mode;
+    const picks = await DOR.board.dayPicks(mode.id, day);
+    if (shownDay !== day || shownMode !== mode || document.body.dataset.screen !== "result") return; // the player moved on
+    let any = false;
+    Array.from(rows.children).forEach((li, i) => {
+      const info = prompts[i] && picks[prompts[i].id];
+      const cw = li.querySelector(".cw");
+      if (!info || !info.total || !cw) return;
+      const pct = (n) => Math.max(1, Math.round((n / info.total) * 100)) + "%";
+      const you = info.top.find((t) => t.mine);
+      const parts = [];
+      if (you) parts.push(info.total === 1 ? "you were the first to answer this" : you.n === 1 ? "no one else said this" : pct(you.n) + " said this too");
+      if (info.total > 1) parts.push("most said: " + info.top.slice(0, 3).map((t) => t.answer + " " + pct(t.n)).join(", ")); // the server lists the top three first, then yours if it is not among them
+      if (!parts.length) return;
+      cw.textContent = parts.join(" · "); cw.hidden = false; any = true;
+    });
+    note.hidden = !any;
+  }
+
   function renderResult() {
     const model = G.posterModel(run, run.name, prompts, data.tiers, day);
     const sum = G.summary(run);
@@ -424,11 +457,13 @@
       const q = document.createElement("span"); q.className = "q"; q.textContent = prompts[i] ? prompts[i].text : "";
       const ans = document.createElement("span"); ans.className = "a";
       ans.textContent = a.name ? a.name + " · " + tierName(a.tier) + (a.crowd && a.base && a.points < a.base ? " · crowd \u2212" + DOR.crowd.cutPercent(a.base, a.points) + "%" : "") : "Lost at sea";
-      mid.append(q, ans);
+      const cw = document.createElement("span"); cw.className = "cw"; cw.hidden = true; // what other players said; filled in below if the server can tell us
+      mid.append(q, ans, cw);
       const p = document.createElement("span"); p.className = "p"; p.textContent = a.points ? "+" + a.points : "0";
       li.append(n, mid, p);
       rows.append(li);
     });
+    fillCrowd(rows);
 
     // the hall of rarest catches (this browser only)
     const hall = store.get(K("hall"), []);
@@ -450,8 +485,12 @@
     se.textContent = mode.text.streakIcon + " " + s + "-day streak";
     $("#btn-share").hidden = !navigator.share;
     $("#btn-flags").hidden = store.get(K("flags"), []).length === 0;
-    $("#btn-board2").hidden = !DOR.board.enabled();
-    postScore();
+    // the leaderboard sits beside the poster: send the day first so your own row is on it, then read it
+    $("#result-board").hidden = !DOR.board.enabled();
+    if (DOR.board.enabled()) {
+      $("#rb-world").textContent = mode.series;
+      Promise.resolve(postScore()).then(() => showBoard("today", inlineUi()));
+    }
     startCountdown();
     DOR.scene.sync(G.pileSpec(run));
     DOR.scene.setMode("hold");
@@ -467,9 +506,10 @@
     });
   }
 
+  // tiny thing but needed
   async function drawPoster() {
     const m = G.posterModel(run, run.name, prompts, data.tiers, day);
-    // Give the web fonts a moment, but never hang on a slow connection: system fonts are the fallback.
+    // give the web fonts a moment, but never hang on a slow connection: system fonts are the fallback
     try {
       await Promise.race([
         Promise.all([document.fonts.load('96px "Pirata One"'), document.fonts.load('32px "Alegreya"')]),
@@ -509,6 +549,7 @@
     return c;
   }
 
+  // idk man it works
   async function savePoster() {
     const btn = $("#btn-save");
     btn.disabled = true;
@@ -552,7 +593,7 @@
     countdownId = setInterval(upd, 1000);
   }
 
-  // Players can flag a rejected answer they think is valid; the owner adds confirmed ones to overrides.json.
+  // players can flag a rejected answer they think is valid; the owner adds confirmed ones to overrides.json
   function pushFlag(p, typed) {
     if (!p || !typed) return;
     // tell the people who run the game too (anonymous), when the board is connected
@@ -573,6 +614,7 @@
     toast("Flagged. Copy your flags from the result screen");
   }
 
+  // nothing fancy here
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -585,11 +627,11 @@
     }
   }
 
-  // The text people paste into chats: world, result squares, bounty and rank, depth, streak, and the link back to the game.
+  // the text people paste into chats: world, result squares, bounty and rank, depth, streak, and the link back to the game
   function shareString() {
     const total = G.totalPoints(run);
     const lines = DOR.shareText(day, run.answers.map((a) => a.tier), total).split("\n");
-    lines[0] = lines[0].replace(/ #(\d+)$/, " (" + mode.series + ") #$1"); // "All Blue Angler (One Piece) #3"
+    lines[0] = lines[0].replace(/ #(\d+)$/, " (" + mode.series + ") #$1"); // "all blue angler (one piece) #3"
     const rank = G.posterModel(run, run.name, prompts, data.tiers, day).rank;
     if (rank) lines[2] += " · " + rank;
     if (mode.dive) { const ds = DOR.dive.diveDepths(G.pileSpec(run)); lines.push(mode.dive.icon + " " + DOR.dive.fmt(ds.length ? ds[ds.length - 1] : 0) + " " + mode.dive.suffix); }
@@ -607,6 +649,7 @@
     clearTimeout(copiedTimer); copiedTimer = setTimeout(() => { b.textContent = "Copy result"; }, 2000);
   }
 
+  // pretty sure this is fine
   async function copyFlags() {
     const flags = store.get(K("flags"), []);
     await copyText(flags.map((f) => f.prompt + ": " + f.typed).join("\n"));
@@ -629,9 +672,9 @@
     DOR.audio.onMute(paint);
     btn.addEventListener("click", () => { DOR.audio.unlock(); DOR.audio.setMuted(!DOR.audio.isMuted()); });
     vol.addEventListener("input", () => { DOR.audio.unlock(); DOR.audio.setVolume(Number(vol.value) / 100); });
-    // Let go of the slider and you hear what you just set (a soft knock).
+    // let go of the slider and you hear what you just set (a soft knock)
     vol.addEventListener("change", () => DOR.audio.knock());
-    // Browsers only allow audio after a gesture, so the first tap or key press wakes the ocean up.
+    // browsers only allow audio after a gesture, so the first tap or key press wakes the ocean up
     const first = () => DOR.audio.unlock();
     document.addEventListener("pointerdown", first, { once: true });
     document.addEventListener("keydown", first, { once: true });
@@ -643,7 +686,7 @@
 
   // ---------- problem reports ----------
   let reportCtx = null;
-  // The prompt you are on is attached to the report, so we know which question it was about.
+  // the prompt you are on is attached to the report, so we know which question it was about
   function currentPrompt() {
     if (!mode || !prompts || !run || !prompts.length) return null;
     const scr = document.body.dataset.screen;
@@ -675,33 +718,38 @@
   }
 
   // ---------- leaderboard ----------
-  // Sends a finished day to the shared board. Safe to repeat: it remembers what the server already has.
+  // sends a finished day to the shared board safe to repeat: it remembers what the server already has
   function postScore() {
-    if (!mode || !run || !G.isDone(run) || !run.name) return;
-    DOR.board.post(mode.id, day, run.name, G.totalPoints(run));
+    if (!mode || !run || !G.isDone(run) || !run.name) return Promise.resolve(false);
+    return DOR.board.post(mode.id, day, run.name, G.totalPoints(run));
   }
 
-  let boardKind = "today", boardTicket = 0, boardMode = null; // boardMode: the world being shown (from the menu it is picked with the tabs)
-  async function showBoard(kind) {
-    boardKind = kind;
-    const bm = boardMode || mode; // the world shown: from the menu it is picked with the tabs, in a game it is the one being played
+  // two places show a board: the popup (from the title screen and the menu) and the panel beside the poster on the result screen
+  let boardMode = null; // popup only: the world shown (from the menu it is picked with the tabs)
+  const boardState = { dlg: { kind: "today", ticket: 0 }, inline: { kind: "today", ticket: 0 } };
+  const dlgUi = () => ({ id: "dlg", list: $("#board-list"), msg: $("#board-msg"), retry: $("#board-retry"), foot: $("#board-foot"), tToday: $("#tab-today"), tAll: $("#tab-alltime") });
+  const inlineUi = () => ({ id: "inline", list: $("#rb-list"), msg: $("#rb-msg"), retry: $("#rb-retry"), foot: $("#rb-foot"), tToday: $("#rb-today"), tAll: $("#rb-alltime") });
+  async function showBoard(kind, ui) {
+    ui = ui || dlgUi();
+    const st = boardState[ui.id]; st.kind = kind;
+    const bm = ui.id === "inline" ? mode : (boardMode || mode); // the world shown: from the menu it is picked with the tabs, in a game it is the one being played
     const fmt = (p) => (bm === mode ? money(p) : moneyFor(bm, p));
-    const ticket = ++boardTicket; // a slow answer to an old tab must not overwrite the new one
-    const list = $("#board-list"), msg = $("#board-msg"), retry = $("#board-retry");
-    $("#tab-today").setAttribute("aria-pressed", String(kind === "today"));
-    $("#tab-alltime").setAttribute("aria-pressed", String(kind === "alltime"));
-    $("#board-foot").textContent = kind === "today"
+    const ticket = ++st.ticket; // a slow answer to an old tab must not overwrite the new one
+    const list = ui.list, msg = ui.msg, retry = ui.retry;
+    ui.tToday.setAttribute("aria-pressed", String(kind === "today"));
+    ui.tAll.setAttribute("aria-pressed", String(kind === "alltime"));
+    ui.foot.textContent = kind === "today"
       ? "Everyone plays the same prompts. Resets at midnight UTC. Characters from the series play along."
       : "Total " + bm.currency.unit + " over every day played. Characters from the series play along.";
     list.innerHTML = ""; retry.hidden = true; msg.textContent = "Checking the board…";
     let rows;
     try { rows = await DOR.board.load(kind, bm.id); } catch (e) {
-      if (ticket !== boardTicket) return;
+      if (ticket !== st.ticket) return;
       msg.textContent = "Couldn't reach the board. Check your connection and try again.";
       retry.hidden = false;
       return;
     }
-    if (ticket !== boardTicket) return;
+    if (ticket !== st.ticket) return;
     if (!rows.length) {
       msg.textContent = kind === "today" ? "No one has posted today yet. Finish the day to be first!" : "Nothing posted yet.";
       return;
@@ -739,7 +787,7 @@
     showBoard("today");
   }
 
-  // The same board, opened from the menu: a row of small world tabs picks which world's board to read.
+  // the same board, opened from the menu: a row of small world tabs picks which world's board to read
   function openMenuBoard() {
     const tabs = $("#board-worlds");
     tabs.hidden = false; tabs.innerHTML = "";
@@ -747,7 +795,7 @@
       boardMode = m;
       $("#board-world").textContent = m.series;
       tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m.id)));
-      showBoard(boardKind);
+      showBoard(boardState.dlg.kind);
     };
     DOR.MODES.forEach((m) => {
       const b = document.createElement("button");
@@ -757,12 +805,12 @@
     });
     const d = $("#dlg-board");
     if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
-    boardKind = "today";
+    boardState.dlg.kind = "today";
     pick(DOR.MODES[0]);
   }
 
-  // Something did not load. Right after an update a browser can hold a mix of old and new files for a few minutes,
-  // so reload once on its own before showing the error screen.
+  // something did not load right after an update a browser can hold a mix of old and new files for a few minutes,
+  // so reload once on its own before showing the error screen
   function failed(e) {
     console.error(e);
     let again = true;
@@ -778,7 +826,7 @@
 
   function afterDone() { if (run.name) renderResult(); else showName(); }
 
-  // What a world's menu card says about today, read straight from saved data (no need to load the world).
+  // what a world's menu card says about today, read straight from saved data (no need to load the world)
   function modeStatus(m) {
     const today = DOR.dayIndex();
     const r = store.get(DOR.modeKey(m, "run:" + today), null);
@@ -830,7 +878,7 @@
         sheet.src = "banners/" + (BANNERS[m.id] || "one-piece-trivia") + ".webp";
       };
       b.loadSheet = loadSheet;
-      // today's top five, shown on the open strip (wide screens only; see worlds.css). Read at most once a minute per world.
+      // today's top five, shown on the open strip (wide screens only; see worlds.css) read at most once a minute per world
       const top = document.createElement("span"); top.className = "mc-top"; top.setAttribute("aria-hidden", "true");
       let topAt = 0;
       b.loadTop = () => {
@@ -873,7 +921,7 @@
     showTopPlayer();
   }
 
-  // A small pill under the menu title naming the player with the most points over every world; hidden if there is none.
+  // a small pill under the menu title naming the player with the most points over every world; hidden if there is none
   async function showTopPlayer() {
     const box = $("#top-player"); if (!box) return;
     const t = await DOR.board.top();
@@ -901,11 +949,11 @@
     DOR.scene.setTheme(m.theme);
     buildStatic();
     load();
-    // Resume: a finished day goes straight to the poster; a half-played one waits on the title screen.
+    // resume: a finished day goes straight to the poster; a half-played one waits on the title screen
     if (G.isDone(run)) afterDone(); else renderTitle();
   }
 
-  // The address decides where we are: "#hxh" is a link straight into that world, no hash is the menu.
+  // the address decides where we are: "#hxh" is a link straight into that world, no hash is the menu
   function route() {
     const id = location.hash.slice(1);
     if (DOR.modeById(id)) enterMode(id); else showMenu();
@@ -922,8 +970,8 @@
     setupSound();
 
     $("#btn-play").addEventListener("click", () => {
-      // A tab left open past midnight (UTC) still holds yesterday's prompts: refresh into the new day,
-      // unless a voyage is half-played, which always finishes on the day it started.
+      // a tab left open past midnight (utc) still holds yesterday's prompts: refresh into the new day,
+      // unless a voyage is half-played, which always finishes on the day it started
       const halfPlayed = run.answers.length > 0 && !G.isDone(run);
       if (DOR.dayIndex() > day && !halfPlayed) { location.reload(); return; }
       if (G.isDone(run)) afterDone(); else showPrompt();
@@ -942,10 +990,12 @@
     $("#btn-board").addEventListener("click", openBoard);
     $("#btn-trophy").addEventListener("click", openMenuBoard);
     $("#top-player").addEventListener("click", openMenuBoard);
-    $("#btn-board2").addEventListener("click", openBoard);
     $("#tab-today").addEventListener("click", () => showBoard("today"));
     $("#tab-alltime").addEventListener("click", () => showBoard("alltime"));
-    $("#board-retry").addEventListener("click", () => showBoard(boardKind));
+    $("#board-retry").addEventListener("click", () => showBoard(boardState.dlg.kind));
+    $("#rb-today").addEventListener("click", () => showBoard("today", inlineUi()));
+    $("#rb-alltime").addEventListener("click", () => showBoard("alltime", inlineUi()));
+    $("#rb-retry").addEventListener("click", () => showBoard(boardState.inline.kind, inlineUi()));
     $("#btn-credits").addEventListener("click", openHow);
     $("#report-wrap").hidden = !DOR.board.enabled(); // reports travel over the same connection as the leaderboard
     $("#btn-report").addEventListener("click", openReport);

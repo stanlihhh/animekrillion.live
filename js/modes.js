@@ -247,10 +247,10 @@
 
   const byId = (id) => MODES.find((m) => m.id === id) || null;
 
-  // Saved-data keys. One Piece keeps its original keys, so nobody's streak or progress is lost; other worlds are prefixed.
+  // saved-data keys one piece keeps its original keys, so nobody's streak or progress is lost; other worlds are prefixed
   const key = (mode, name) => (mode.id === "onepiece" ? "dor:" + name : "dor:" + mode.id + ":" + name);
 
-  // Loads a world's data file once. Resolves with the data, or rejects if the file is missing or malformed.
+  // loads a world's data file once resolves with the data, or rejects if the file is missing or malformed
   const loading = {};
   function loadMode(mode) {
     const have = () => (window.DOR_DATASETS || {})[mode.id];
@@ -266,7 +266,7 @@
     return loading[mode.id];
   }
 
-  // Makes a world the active one: its name, ranks, emoji, default name and currency are what the rest of the code reads.
+  // makes a world the active one: its name, ranks, emoji, default name and currency are what the rest of the code reads
   function applyMode(mode) {
     const C = DOR.CONFIG;
     C.GAME_NAME = mode.name; C.RANKS = mode.ranks; C.DEFAULT_NAME = mode.defaultName; C.EMOJI = mode.emoji;
@@ -279,5 +279,5 @@
   DOR.modeKey = key;
   DOR.loadMode = loadMode;
   DOR.currency = { symbol: MODES[0].currency.symbol };
-  applyMode(MODES[0]); // One Piece is the default world
+  applyMode(MODES[0]); // one piece is the default world
 })();

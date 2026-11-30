@@ -2,6 +2,7 @@
 (function () {
   const DOR = (window.DOR = window.DOR || {});
 
+  // pretty sure this is fine
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -36,8 +37,8 @@
       if (cand.length < per) cand = open.slice();
       const rnd = mulberry32(Math.imul(start + i, 2654435761));
       if (pool.some((p) => p.g)) {
-        // A world whose prompts are tagged with a group (all the blood types, all the divisions...) never draws two
-        // from one group on the same day. Worlds without tags keep the exact selection they always had.
+        // a world whose prompts are tagged with a group (all the blood types, all the divisions...) never draws two
+        // from one group on the same day worlds without tags keep the exact selection they always had
         for (let k = 0; k < cand.length - 1; k++) {
           const j = k + Math.floor(rnd() * (cand.length - k));
           [cand[k], cand[j]] = [cand[j], cand[k]];

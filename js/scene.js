@@ -8,9 +8,9 @@
   const DOR = (window.DOR = window.DOR || {});
 
   // ---------------- pile (pure) ----------------
-  // Each coin rests on the surface profile (a squashed disc, so coins overlap like a real heap), is nudged by a
-  // small deterministic scatter, then rolls downhill while the slope is steep, which builds a mound, not a tower.
-  // Heights are measured upward from the pile's base line.
+  // each coin rests on the surface profile (a squashed disc, so coins overlap like a real heap), is nudged by a
+  // small deterministic scatter, then rolls downhill while the slope is steep, which builds a mound, not a tower
+  // heights are measured upward from the pile's base line
   function makeHeap(width, r, stepArg) {
     const step = stepArg || 2, cols = Math.ceil(width / step) + 1, h = new Float32Array(cols), squash = 0.55, ROLL = 0.12;
     const restY = (x) => {
@@ -55,7 +55,7 @@
       },
     };
   }
-  // Where coin number k is aimed (deterministic, so a reloaded game rebuilds the identical pile).
+  // where coin number k is aimed (deterministic, so a reloaded game rebuilds the identical pile)
   const coinX = (k, width) => width / 2 + (DOR.mulberry32(k * 7919 + 13)() - 0.5) * width * 0.5;
   DOR.makeHeap = makeHeap;
   DOR.coinX = coinX;
@@ -64,8 +64,8 @@
   const fillLevel = (coins) => Math.min(1, (coins || 0) / 20);
   DOR.fillLevel = fillLevel;
 
-  // The vault's layout in logical pixels, for a room lw x lh. Seven stations in prompt order, left to right:
-  // chest, wall shelf, floor heap, pedestal chest, floor heap, wall shelf, chest.
+  // the vault's layout in logical pixels, for a room lw x lh seven stations in prompt order, left to right:
+  // chest, wall shelf, floor heap, pedestal chest, floor heap, wall shelf, chest
   function vault(lw, lh) {
     const fy = Math.round(lh * 0.68); // where the back wall meets the floor
     const u = Math.max(12, Math.min(34, lw * 0.09));
@@ -91,8 +91,8 @@
     "PPPsPPPPP", "PPPPPPsPP", ".PPPPsPP.", "..PPPPP..", "...PPP...",
   ];
 
-  // Two looks for the same room. "sea" is the One Piece treasure vault; "dark" is the cooler Hunter x Hunter one,
-  // with violet torchlight and Greed Island cards, Jenny and cash bundles for loot.
+  // two looks for the same room. "sea" is the one piece treasure vault; "dark" is the cooler hunter x hunter one,
+  // with violet torchlight and greed island cards, jenny and cash bundles for loot
   const THEMES = {
     sea: {
       loot: "gold", wallBase: "#3f3328", bricks: ["#5d4d3b", "#66553f", "#54463a", "#6e5c45", "#4e4033"],
@@ -112,17 +112,17 @@
       flame: ["#7a5cff", "#c6b8ff", "#9bf6ff"], glow: "130,110,255", glowEdge: "110,90,240", stationGlow: "170,150,255", stationEdge: "130,110,255",
       vignette: 0.55,
     },
-    // The All Blue is not a room but a dive (see "the dive" below): no walls or stations, so only the flags live here.
+    // the all blue is not a room but a dive (see "the dive" below): no walls or stations, so only the flags live here
     allblue: { dive: true, journey: "dive", loot: "fish" },
-    // Naruto climbs the cliffs above the Hidden Leaf towards sunrise; Bleach runs across the worlds to Las Noches.
-    // Their scenery lives in journeys.js and registers itself in DOR.sceneKit.journeys.
+    // naruto climbs the cliffs above the hidden leaf towards sunrise; bleach runs across the worlds to las noches
+    // their scenery lives in journeys.js and registers itself in dor.scenekit.journeys
     naruto: { dive: true, smooth: true, pixel: true, journey: "climb", loot: "scroll" },
     bleach: { dive: true, smooth: true, pixel: true, journey: "rise", loot: "mask" },
     hxh: { dive: true, smooth: true, pixel: true, journey: "sail", loot: "cards" },
     deathnote: { dive: true, smooth: true, pixel: true, journey: "fall", loot: "apple" },
     dragonball: { dive: true, smooth: true, pixel: true, journey: "ascend", loot: "ball" },
     jjk: { dive: true, smooth: true, pixel: true, journey: "descend", loot: "flame" },
-    // "pixel: true" draws the illustrated painter at full size and then squeezes it into a chunky, dithered, limited-colour pixel picture.
+    // "pixel: true" draws the illustrated painter at full size and then squeezes it into a chunky, dithered, limited-colour pixel picture
   };
   const P = () => THEMES[S.theme] || THEMES.sea;
   const CARDS = ["#e63946", "#3a86ff", "#2a9d8f", "#f4a261", "#9b5de5"];
@@ -132,6 +132,7 @@
     spec: [], coins: [], sparks: [], fruits: [], glow: [], raf: 0, mode: "sea", reduce: false, ready: false, t0: 0,
   };
 
+  // kinda proud of this one
   function mk(w, h) {
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -148,14 +149,15 @@
       R(0, c, X, Y, 3, 3, col); R(0, c, X, Y, 1, 1, "#ffffff"); R(0, c, X + 2, Y + 2, 1, 1, "rgba(0,0,0,.35)");
       return;
     }
-    if (P().loot === "cards" && k % 3 !== 0) { // Greed Island cards, in rank colours
+    if (P().loot === "cards" && k % 3 !== 0) { // greed island cards, in rank colours
       R(0, c, X, Y, 3, 3, CARDS[k % CARDS.length]); R(0, c, X, Y, 3, 1, "#ffffffcc"); R(0, c, X + 2, Y + 1, 1, 2, "rgba(0,0,0,.4)");
       return;
     }
     R(0, c, X, Y, 3, 3, COIN[k % 3]); R(0, c, X, Y, 2, 1, "#fff3a8"); R(0, c, X + 2, Y + 2, 1, 1, "#a26a00");
   }
 
-  function bar(c, x, y, k) { // a gold bar (a banded bundle of banknotes in the dark theme, a big fish in the All Blue), 7x3
+  // classic
+  function bar(c, x, y, k) { // a gold bar (a banded bundle of banknotes in the dark theme, a big fish in the all blue), 7x3
     if (P().loot === "cards") {
       R(0, c, x, y, 7, 3, "#3f9b5a"); R(0, c, x, y, 7, 1, "#7fd69a"); R(0, c, x + 3, y, 1, 3, "#e8e2b8"); R(0, c, x + 6, y + 1, 1, 2, "#256a3a");
       return;
@@ -288,6 +290,7 @@
     return { x: x0 + 1 + col * 8, y: ys[row % 3] };
   }
 
+  // bit of a mess but ok
   function buildStations(spec) {
     const v = vault(S.lw, S.lh);
     S.fy = v.fy;
@@ -310,11 +313,12 @@
     return { x: geom.x0 + spot.x, y: geom.base - spot.y, layer: toInner ? "pileB" : "pileF", k: k };
   }
 
+  // ok moving on
   function drawFruitAt(st, c) {
     const heap = st.spill && st.s.type !== "chest" ? st.spill : st.inner || st.spill;
     const geom = st.s.type !== "chest" ? st.geom.spill : st.geom.inner;
     const top = heap.topAt(geom.w / 2), x = Math.round(st.s.x), y = Math.round(geom.base - top);
-    if (P().loot === "cards") { // a Hunter License: a dark card with a gold rim and a diamond
+    if (P().loot === "cards") { // a hunter license: a dark card with a gold rim and a diamond
       const X = x - 6, Y = y - 8;
       R(0, c, X, Y, 12, 8, "#e3bb52"); R(0, c, X + 1, Y + 1, 10, 6, "#1d1538");
       R(0, c, X + 5, Y + 2, 2, 1, "#e3bb52"); R(0, c, X + 4, Y + 3, 4, 2, "#e3bb52"); R(0, c, X + 5, Y + 5, 2, 1, "#e3bb52");
@@ -324,6 +328,7 @@
     drawMask(c, FRUIT_MASK, FRUIT_COLORS[(st.fruit - 1) % 4], x - 4, y - 10);
   }
 
+  // not my favorite function ngl
   function setPiles(spec) {
     S.spec = spec || [];
     if (P().dive) { S.coins = []; S.sparks = []; S.fruits = []; S.st = []; S.glow = []; diveSet(S.spec); redraw(); return; }
@@ -343,13 +348,14 @@
     redraw();
   }
 
+  // yeah this does a thing
   function layout() {
     if (!S.scene) return;
     const vw = window.innerWidth, vh = window.innerHeight;
-    // A hidden or still-sizing window can report 0x0: wait for a real size (the resize handler tries again).
+    // a hidden or still-sizing window can report 0x0: wait for a real size (the resize handler tries again)
     if (!(vw >= 150 && vh >= 150)) { S.ready = false; return; }
-    // Pixel-art themes draw on a tiny canvas that the browser scales up with hard edges. Smooth themes (illustrated
-    // worlds) draw at full resolution (sharp on high-DPI screens) in CSS pixels, with antialiasing and soft glows.
+    // pixel-art themes draw on a tiny canvas that the browser scales up with hard edges smooth themes (illustrated
+    // worlds) draw at full resolution (sharp on high-dpi screens) in css pixels, with antialiasing and soft glows
     const smooth = !!P().smooth;
     S.smooth = smooth;
     S.pixel = smooth && !!P().pixel;
@@ -388,10 +394,10 @@
   }
 
   // ---------------- the dive ----------------
-  // The All Blue world is not a room: your line sinks deeper with every answer, the rarer the answer the deeper,
-  // from sunlit shallows into the dark and finally into the glowing All Blue. Part 1 is pure and tested.
+  // the all blue world is not a room: your line sinks deeper with every answer, the rarer the answer the deeper,
+  // from sunlit shallows into the dark and finally into the glowing all blue part 1 is pure and tested
   const M_PER_POINT = 7;      // metres of depth per point: a perfect 700-point day reaches 4,900 m
-  const FLOOR_M = 5100;       // the sea floor of the All Blue
+  const FLOOR_M = 5100;       // the sea floor of the all blue
   const VIEW_M = 800;         // how many metres of water fit on screen
   const HOOK_AT = 0.38;       // the hook sits this far down the screen
   const ZONES_BY = {
@@ -405,11 +411,11 @@
   };
   const ZONES = ZONES_BY.allblue;
   const depthOf = (points) => Math.max(0, Math.round((points || 0) * M_PER_POINT));
-  // The zone at a depth (or height, or distance); the theme defaults to the one on screen.
+  // the zone at a depth (or height, or distance); the theme defaults to the one on screen
   const zoneAt = (m, theme) => { const zs = ZONES_BY[theme || S.theme] || ZONES; let z = zs[0][1]; zs.forEach((e) => { if (m >= e[0]) z = e[1]; }); return z; };
-  // How deep the hook is after each answer: a running total (a miss adds nothing).
+  // how deep the hook is after each answer: a running total (a miss adds nothing)
   function diveDepths(spec) { let d = 0; return (spec || []).map((s) => (d += depthOf(s && s.pts))); }
-  // Water colour by depth: bright turquoise at the top, darker and darker, then the All Blue glows beneath the abyss.
+  // water colour by depth: bright turquoise at the top, darker and darker, then the all blue glows beneath the abyss
   const WATER = [[0, [95, 208, 240]], [150, [42, 159, 216]], [400, [21, 101, 168]], [900, [11, 58, 116]], [1600, [7, 39, 84]],
     [2500, [4, 15, 42]], [3300, [3, 10, 30]], [3800, [8, 70, 120]], [4400, [18, 165, 184]], [5100, [63, 224, 200]]];
   function waterColor(m) {
@@ -422,7 +428,7 @@
     }
     return WATER[WATER.length - 1][1].slice();
   }
-  // The depth at the top of the screen while the hook is at depth h (the sky shows a little at the start).
+  // the depth at the top of the screen while the hook is at depth h (the sky shows a little at the start)
   const CLIMB_AT = 0.6, RUN_AT = 0.3; // where the climber (down the screen) and the runner (across it) stay
   const camFor = (h, journey) => ((journey === "climb" || journey === "rise" || journey === "fall" || journey === "ascend" || journey === "descend") ? h + CLIMB_AT * VIEW_M : (journey === "run" || journey === "sail") ? h - RUN_AT * VIEW_M
     : Math.max(-0.2 * VIEW_M, Math.min(FLOOR_M - 0.9 * VIEW_M, h - HOOK_AT * VIEW_M)));
@@ -461,7 +467,7 @@
   const D = { hook: 0, from: 0, to: 0, t0: 0, dur: 0, cam: camFor(0), last: 0, catches: [], snow: null, beasts: null, txt: "" };
   const BRIGHT = ["#ff8a3d", "#ffd23f", "#4de2ff", "#ff5d73", "#7be0a0", "#c77dff"];
   const JELLY = ["#b66dff", "#4de2ff", "#ff7ac8"];
-  // len/h: size of the fish on the line, by tier (Sardine, Mackerel, Tuna, Sea King, All Blue)
+  // len/h: size of the fish on the line, by tier (sardine, mackerel, tuna, sea king, all blue)
   const FISH_T = [
     { len: 6, h: 3, body: "#c9d6e2", belly: "#eef5fa", fin: "#8c9bab" },
     { len: 9, h: 4, body: "#4aa8b8", belly: "#bfe9ee", fin: "#2c7683" },
@@ -470,6 +476,7 @@
     { len: 20, h: 9, body: "#ffd23a", belly: "#e8a912", fin: "#ffe27a", out: "#8f5c00", gold: true },
   ];
 
+  // nothing fancy here
   function diveWorld() { // the scenery is built once from a fixed seed, so a reload shows the same ocean
     if (D.snow) return;
     const r = DOR.mulberry32(4242);
@@ -483,7 +490,7 @@
     [1800, 2500, 3000, 4100].forEach((d, k) => D.beasts.push({ kind: "seaking", d: d, x: r(), dir: k % 2 ? 1 : -1, sp: 3 + r() * 2, ph: r() * 6, i: 100 + k }));
   }
 
-  // A fish seen from the side, centred on (cx, cy). left = it faces left.
+  // a fish seen from the side, centred on (cx, cy) left = it faces left
   function drawFish(c, cx, cy, f, left, s) {
     const len = Math.max(2, Math.round(f.len * s)), h = Math.max(1, Math.round(f.h * s)), dir = left ? -1 : 1;
     for (let dy = -Math.floor(h / 2); dy <= Math.floor(h / 2); dy++) {
@@ -501,6 +508,7 @@
     if (f.gold) { R(0, c, cx + dir * 2, cy - 2, 2, 1, "#fff6b8"); R(0, c, cx - 3, cy - 1, 1, 3, "#fff6b8"); }
   }
 
+  // the boring part
   function glow(c, x, y, r, rgb, a) {
     c.save(); c.globalCompositeOperation = "lighter";
     const g = c.createRadialGradient(x, y, 1, x, y, r);
@@ -508,6 +516,7 @@
     c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore();
   }
 
+  // small but it matters
   function beast(c, b, x, y, t) {
     const dir = b.dir;
     if (b.kind === "school" || b.kind === "rainbow") {
@@ -538,7 +547,7 @@
     } else if (b.kind === "lantern") {
       for (let k = 0; k < 6; k++) { R(0, c, x + k * 3 - 8, y + Math.round(Math.sin(t + k + b.ph)), 1, 1, "#7ff0ff"); }
       glow(c, x, y, 14, "110,230,255", 0.1);
-    } else if (b.kind === "seaking") { // a Sea King: huge, dark, slow, with a glowing eye
+    } else if (b.kind === "seaking") { // a sea king: huge, dark, slow, with a glowing eye
       for (let k = 0; k < 30; k++) {
         const sx = x - dir * k * 2, sy = y + Math.round(Math.sin(t * 1.1 + k * 0.28 + b.ph) * 3), rad = k < 4 ? 4 : Math.max(1, Math.round(4 - (k - 4) * 0.1));
         R(0, c, sx, sy - rad + 1, 2, rad * 2 - 1, "#040c1a"); R(0, c, sx, sy - rad + 1, 2, 1, "#11284a");
@@ -550,6 +559,7 @@
     }
   }
 
+  // fine fine fine
   function drawDive(c, now, t) {
     diveWorld();
     const w = S.lw, h = S.lh, mpp = VIEW_M / h;
@@ -565,7 +575,7 @@
     const lineX = Math.round(Math.max(26, w * 0.12));
 
     const jn = P().journey;
-    if (jn !== "dive" && KIT.journeys[jn]) { // Naruto and Bleach paint their own world
+    if (jn !== "dive" && KIT.journeys[jn]) { // naruto and bleach paint their own world
       KIT.journeys[jn](c, now, t, { w: w, h: h, mpp: VIEW_M / h, cam: cam, hook: D.hook, catches: D.catches, ay: S.mode === "title" ? 0.8 : 0, hx: S.mode === "title" ? 0.5 : 0 }); // on the title screen the marker sits low and central, out of the way of the page
       if (S.pixel) pixelate(c, w, h);
       readout();
@@ -613,7 +623,7 @@
       c.fillRect(Math.round(p.x * w + Math.sin(t * 0.5 + p.d) * 2), Math.round(y), 1, 1);
     }
 
-    // the sea floor of the All Blue
+    // the sea floor of the all blue
     const fy = Math.round(Y(FLOOR_M));
     if (fy < h) {
       R(0, c, 0, fy, w, h - fy, "#d9e8b4"); R(0, c, 0, fy, w, 2, "#f4ffd8");
@@ -665,7 +675,7 @@
     readout();
   }
 
-  // The depth readout (a normal page element, so it stays crisp text).
+  // the depth readout (a normal page element, so it stays crisp text)
   function readout() {
     const el = document.getElementById("depth");
     if (!el) return;
@@ -680,7 +690,7 @@
     }
   }
 
-  // Show exactly this many answers' worth of depth, with no animation.
+  // show exactly this many answers' worth of depth, with no animation
   function diveSet(spec) {
     diveWorld();
     const ds = diveDepths(spec);
@@ -757,7 +767,7 @@
       c.fillStyle = "rgba(" + col + "," + Math.min(1, a * 1.2) + ")"; c.fillRect(Math.round(x / cs) * cs, Math.round(y / cs) * cs, cs, cs);
       return;
     }
-    if (S.smooth) { // a soft glowing mote: a leaf-green or orange spark for Naruto, reiatsu orange and blue for Bleach
+    if (S.smooth) { // a soft glowing mote: a leaf-green or orange spark for naruto, reiatsu orange and blue for bleach
       const col = P().loot === "scroll" ? ((X + Y) % 2 ? "255,160,70" : "150,220,100") : P().loot === "mask" ? ((X + Y) % 2 ? "255,170,70" : "170,225,255") : "235,246,255";
       const r = 7, g = c.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, "rgba(" + col + "," + Math.min(1, a * 1.1) + ")"); g.addColorStop(0.4, "rgba(" + col + "," + a * 0.5 + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
@@ -794,6 +804,7 @@
     for (const s of S.sparks) sparkle(c, s.x, s.y, Math.max(0, s.life / s.max));
   }
 
+  // kinda proud of this one
   function burst(x, y, n, big) {
     const k = S.smooth ? 3.6 : 1; // a pixel-art unit is about 3-6 screen pixels
     for (let i = 0; i < n; i++) S.sparks.push({ x: x + (Math.random() - 0.5) * 14 * k, y: y - Math.random() * 8 * k, vx: (Math.random() - 0.5) * (big ? 40 : 20) * k, vy: (-8 - Math.random() * (big ? 26 : 14)) * k, g: 30 * k, life: 0.8, max: 0.8 });
@@ -808,6 +819,7 @@
     if (k.tier >= 3 && Math.random() < 0.5) burst(k.x1, k.y1, 2, false);
   }
 
+  // tiny thing but needed
   function frame(ts) {
     const now = performance.now();
     for (const k of S.coins) if (k.state === "fly" && now - k.start >= k.D) landCoin(k);
@@ -827,7 +839,7 @@
   }
 
   // Pour a tier's coins from `origin` (screen px) into the station of prompt `index`. Coin i is released at the same
-  // moment as clink i and lands FLIGHT seconds later, carrying its share of the station's treasure.
+  // moment as clink i and lands flight seconds later, carrying its share of the station's treasure
   const FLIGHT = 0.42;
   function pour(index, tier, fruit, origin, pts) {
     if (P().dive) return S.ready && tier != null ? divePour(index, tier, pts) : 0;
@@ -857,6 +869,7 @@
     return FLIGHT;
   }
 
+  // ok moving on
   function setMode(mode) {
     const title = mode === "title"; // the title screen shows the world full screen, behind the page
     S.mode = mode;
@@ -867,17 +880,17 @@
     readout();
   }
 
-  // Make the vault show exactly these answers (a no-op when it already does, so live pours are never disturbed).
+  // make the vault show exactly these answers (a no-op when it already does, so live pours are never disturbed)
   function sync(spec) {
     if (!S.ready) { S.spec = spec; return; }
     const same = S.spec.length === spec.length && spec.every((sp, i) => S.spec[i] && S.spec[i].coins === sp.coins && S.spec[i].fruit === sp.fruit && S.spec[i].pts === sp.pts);
     if (!same) setPiles(spec);
   }
 
-  // Tell the scene what the vault now holds after a live pour, so the next sync() does not rebuild needlessly.
+  // tell the scene what the vault now holds after a live pour, so the next sync() does not rebuild needlessly
   function note(spec) { S.spec = spec; }
 
-  // Pick which look the vault has. A change rebuilds the room the next time it is shown.
+  // pick which look the vault has a change rebuilds the room the next time it is shown
   function setTheme(name) {
     if (!THEMES[name] || name === S.theme) return;
     S.theme = name;
@@ -886,6 +899,7 @@
     readout();
   }
 
+  // the boring part
   function init(scene, fx) {
     S.scene = scene; S.fx = fx;
     S.reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -897,7 +911,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   }
 
-  // What the other scenery files (journeys.js) may use.
+  // what the other scenery files (journeys.js) may use
   const KIT = (DOR.sceneKit = {
     R: R, glow: glow, S: S, D: D, P: P, journeys: {}, burst: (x, y, n, big) => burst(x, y, n, big),
     VIEW_M: VIEW_M, camFor: camFor, zoneAt: zoneAt, smooth: () => !!S.smooth,

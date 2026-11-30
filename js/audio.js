@@ -8,7 +8,7 @@
   const GAPS = [0.09, 0.075, 0.06, 0.05, 0.045]; // seconds between coin clinks, per tier
   const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25 };
 
-  // tier: 0..4, or null for a miss. Returns events sorted by time.
+  // tier: 0..4, or null for a miss returns events sorted by time
   function sfxPlan(tier) {
     const ev = [];
     const add = (t, kind, o) => ev.push(Object.assign({ t: t, kind: kind }, o || {}));
@@ -45,7 +45,7 @@
   const lockPlan = () => [{ t: 0, kind: "lock" }];
   const nopePlan = () => [{ t: 0, kind: "nope" }];
 
-  // The plan placed on a real clock. Reward sounds (chimes, fanfare, sparkles...) fire almost at once so a
+  // the plan placed on a real clock reward sounds (chimes, fanfare, sparkles...) fire almost at once so a
   // result feels instant; only the coin clinks wait `flight` seconds, to land with the coins on the floor.
   function timeline(tier, flight) {
     return sfxPlan(tier)
@@ -80,6 +80,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
   }
 
+  // bit of a mess but ok
   function osc(ctx, type, f, t, dur, dest, gain) {
     const o = ctx.createOscillator();
     o.type = type; o.frequency.setValueAtTime(f, t);
@@ -89,8 +90,8 @@
     return o;
   }
 
-  // Which "loot" the rewards sound like: "gold" clinks (the default), "water" bloops (All Blue), "scroll" plucks (Naruto)
-  // or "spirit" shings (Bleach).
+  // which "loot" the rewards sound like: "gold" clinks (the default), "water" bloops (all blue), "scroll" plucks (naruto)
+  // or "spirit" shings (bleach)
   let STYLE = "gold";
 
   // a fish splashing into the crate: a quick rising bloop with a tiny splash on top
@@ -236,6 +237,7 @@
     },
   };
 
+  // tiny thing but needed
   function renderPlan(ctx, plan, out, startAt) {
     plan.forEach((e) => { if (VOICES[e.kind]) VOICES[e.kind](ctx, out, startAt + e.t, e); });
   }
@@ -243,7 +245,7 @@
     tl.forEach((e) => { if (VOICES[e.kind]) VOICES[e.kind](ctx, out, startAt + e.at, e); });
   }
 
-  // Output chain with a limiter so a big shower can never clip.
+  // output chain with a limiter so a big shower can never clip
   function makeMaster(ctx) {
     const input = ctx.createGain(); input.gain.value = 0.9;
     const gain = ctx.createGain(); gain.gain.value = 1; // mute control
@@ -254,7 +256,7 @@
     return { input: input, gain: gain };
   }
 
-  // Ocean: slow-swelling brown noise (the roll) over a quieter surf hiss. Returns a handle with .level and .stop().
+  // ocean: slow-swelling brown noise (the roll) over a quieter surf hiss returns a handle with .level and .stop()
   function startAmbience(ctx, out, level) {
     const t = ctx.currentTime;
     const bed = ctx.createGain(); bed.gain.value = level == null ? 0.2 : level; bed.connect(out);
@@ -288,23 +290,24 @@
   const E = { ctx: null, master: null, amb: null, muted: false, volume: 1 };
   const listeners = [];
 
-  // Silent when muted or when the slider is all the way down.
+  // silent when muted or when the slider is all the way down
   const silent = () => E.muted || E.volume <= 0;
-  // The slider is linear but ears are not: squaring it makes the middle of the slider sound like the middle.
+  // the slider is linear but ears are not: squaring it makes the middle of the slider sound like the middle
   const level = () => (silent() ? 0 : E.volume * E.volume);
   function apply() {
     if (E.master) E.master.gain.gain.setTargetAtTime(level(), E.ctx.currentTime, 0.04);
     listeners.forEach((f) => f(silent(), E.volume));
   }
 
+  // this took way longer than it should have
   function setMuted(m) {
     E.muted = !!m;
-    // Un-muting from a slider that sits at zero would still be silent, so lift it to a sensible level.
+    // un-muting from a slider that sits at zero would still be silent, so lift it to a sensible level
     if (!E.muted && E.volume <= 0) E.volume = 0.6;
     if (DOR.store) { DOR.store.set("dor:muted", E.muted); DOR.store.set("dor:volume", E.volume); }
     apply();
   }
-  // v is 0..1. Dragging the slider up from silence also un-mutes.
+  // v is 0..1 dragging the slider up from silence also un-mutes
   function setVolume(v) {
     v = Number(v);
     E.volume = Math.min(1, Math.max(0, isFinite(v) ? v : 1));
@@ -313,7 +316,7 @@
     apply();
   }
 
-  // Must be called from a user gesture the first time (browsers block audio otherwise).
+  // must be called from a user gesture the first time (browsers block audio otherwise)
   function unlock() {
     if (!E.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -344,7 +347,7 @@
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, [{ t: 0, kind: "knock" }], E.master.input, E.ctx.currentTime + 0.01);
   }
-  // The ocean sits a bit lower while you're playing than on the home screen.
+  // the ocean sits a bit lower while you're playing than on the home screen
   function ambience(level) {
     if (E.amb) E.amb.level.gain.setTargetAtTime(level, E.ctx.currentTime, 0.6);
   }

@@ -17,7 +17,7 @@
   const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
   const wave = (x) => Math.sin(x) + Math.sin(x * 2.3 + 1.7) * 0.5 + Math.sin(x * 4.1 + 4) * 0.25; // -1.75..1.75
 
-  // Colour at position m in a table [[m, [numbers...]], ...] (any length of number array mixes).
+  // colour at position m in a table [[m, [numbers...]], ...] (any length of number array mixes)
   function ramp(table, m) {
     if (m <= table[0][0]) return table[0][1].slice();
     for (let i = 1; i < table.length; i++) {
@@ -30,7 +30,7 @@
   const glow = (c, x, y, r, col, a) => K.glow(c, x, y, r, col, a);
   const disc = (c, x, y, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 
-  // Calls fn for every catch that exists, with its pop-in scale, and tells it when it has just landed.
+  // calls fn for every catch that exists, with its pop-in scale, and tells it when it has just landed
   function eachCatch(catches, now, fn) {
     catches.forEach((k, i) => {
       if (!k || k.tier < 0 || now < k.born - 250) return;
@@ -42,9 +42,9 @@
   }
 
   // ====================================================================================================================
-  //   NARUTO: THE CLIMB
-  //   Altitude is in metres. The near world (the cliff, the village, the Hokage faces) is drawn in metres and zoomed about
-  //   the climber, so it shrinks as you rise; far layers sink away more slowly, revealing the land and then the nations.
+  //   naruto: the climb
+  //   altitude is in metres the near world (the cliff, the village, the hokage faces) is drawn in metres and zoomed about
+  //   the climber, so it shrinks as you rise; far layers sink away more slowly, revealing the land and then the nations
   // ====================================================================================================================
   const SKY = [[0, [8, 8, 30, 22, 18, 58, 56, 34, 86]], [900, [8, 10, 40, 20, 22, 66, 60, 40, 100]], [1800, [6, 8, 36, 16, 20, 62, 70, 48, 112]],
     [2800, [3, 4, 22, 8, 12, 46, 40, 50, 110]], [3800, [2, 3, 14, 6, 8, 32, 28, 30, 80]], [4500, [30, 4, 20, 70, 8, 40, 150, 30, 70]],
@@ -54,6 +54,7 @@
   const edgeOf = () => 0; // (kept so the rope code stays simple: the line you rise along is straight)
   let CL = null;
 
+  // this bit is mostly vibes
   function climbWorld() {
     if (CL) return CL;
     const r = rng(777);
@@ -76,6 +77,7 @@
     return CL;
   }
 
+  // yeah this does a thing
   function scroll(c, x, y, tier, s) { // a ninja scroll tied to the rope, in screen space
     const L = [20, 24, 28, 34, 42][tier] * s, H = [8, 9, 10, 12, 15][tier] * s, rib = ["#9aa4b0", "#4aa8ff", "#a266ff", "#ff8a3d", "#e0381a"][tier];
     if (tier >= 3) glow(c, x + L / 2, y, L * 1.4, tier === 4 ? "255,205,110" : "255,150,70", tier === 4 ? 0.45 : 0.28);
@@ -88,13 +90,14 @@
     c.restore();
   }
 
-  function tsukuyomi(c, x, y, r, a, t) { // the Infinite Tsukuyomi: a Rinnegan on the moon, ripples spreading, a red light falling on the world
+  // one of those functions
+  function tsukuyomi(c, x, y, r, a, t) { // the infinite tsukuyomi: a rinnegan on the moon, ripples spreading, a red light falling on the world
     const w = c.canvas.width / (K.S.dpr || 1), h = c.canvas.height / (K.S.dpr || 1);
     poly(c, [[x - r * 0.5, y], [x + r * 0.5, y], [x + r * 1.7, h], [x - r * 1.7, h]], lg(c, 0, y, 0, h, [[0, "rgba(255,40,80," + 0.2 * a + ")"], [1, "rgba(255,40,80,0)"]]));
     c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
     const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(255,60,80," + 0.55 * a + ")"); g.addColorStop(0.6, "rgba(190,20,50," + 0.45 * a + ")"); g.addColorStop(1, "rgba(100,0,30," + 0.55 * a + ")");
     c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
-    for (let i = 1; i <= 8; i++) { c.strokeStyle = "rgba(90,6,28," + (0.55 * a) + ")"; c.lineWidth = Math.max(1, r * 0.014); c.beginPath(); c.arc(x, y, r * (i / 8.6) * (1 + 0.012 * Math.sin(t * 1.6 - i * 0.7)), 0, TAU); c.stroke(); } // the Rinnegan's ripples
+    for (let i = 1; i <= 8; i++) { c.strokeStyle = "rgba(90,6,28," + (0.55 * a) + ")"; c.lineWidth = Math.max(1, r * 0.014); c.beginPath(); c.arc(x, y, r * (i / 8.6) * (1 + 0.012 * Math.sin(t * 1.6 - i * 0.7)), 0, TAU); c.stroke(); } // the rinnegan's ripples
     c.fillStyle = "rgba(30,0,12," + 0.8 * a + ")"; c.beginPath(); c.arc(x, y, r * 0.1, 0, TAU); c.fill();
     for (let i = 0; i < 3; i++) { // three tomoe on the inner ring
       const an = t * 0.12 + (i * TAU) / 3, tx = x + Math.cos(an) * r * 0.5, ty = y + Math.sin(an) * r * 0.5;
@@ -114,7 +117,7 @@
     c.fillStyle = lg(c, 0, 0, 0, h, [[0, rgb(sky.slice(0, 3))], [0.55, rgb(sky.slice(3, 6))], [1, rgb(sky.slice(6, 9))]]);
     c.fillRect(0, 0, w, h);
 
-    // --- the night sky: stars, and a moon that grows as you climb towards it until the Infinite Tsukuyomi appears on it ---
+    // --- the night sky: stars, and a moon that grows as you climb towards it until the infinite tsukuyomi appears on it ---
     const starA = clamp(0.5 + hook / 1500, 0, 1);
     for (const s of W.stars) { const a = s.a * starA * (0.6 + 0.4 * Math.sin(t * 1.7 + s.ph)); if (a > 0.04) { c.fillStyle = "rgba(255,255,255," + a + ")"; c.beginPath(); c.arc(s.x * w, s.y * h, s.s, 0, TAU); c.fill(); } }
     const grow = smooth(1500, 4700, hook), tsu = smooth(3700, 4700, hook);
@@ -149,7 +152,7 @@
       ridge(0.17, mixC([70, 46, 98], fogC, 0.6), h * 0.06, 2, 0.12);
       ridge(0.09, mixC([92, 62, 112], fogC, 0.72), h * 0.05, 3, 0.1);
       c.restore();
-      // the Land of Fire below: a valley, with lit villages
+      // the land of fire below: a valley, with lit villages
       const vy = sink(0.12) + 0.2 * h;
       if (vy < h) {
         c.save(); c.globalAlpha = reveal * 0.9;
@@ -172,12 +175,12 @@
       c.fillStyle = lg(c, 0, -90, 0, 0, [[0, "rgba(255,150,90,0)"], [1, "rgba(255,150,90,.18)"]]); c.fillRect(left, -90, right - left, 90);
       for (let x = Math.floor(left / 2.2 / 30) * 30, kk = 0; x < right / 2.2; x += 30, kk++) {
         const b = W.houses[Math.abs(Math.round(x / 30)) % W.houses.length];
-        if (Math.abs(x - 90) < 30) continue; // room for the Hokage tower
+        if (Math.abs(x - 90) < 30) continue; // room for the hokage tower
         c.fillStyle = "#1c1636"; c.fillRect(x, -b.hh, b.w, b.hh);
         poly(c, [[x - 3, -b.hh], [x + b.w / 2, -b.hh - b.w * 0.34], [x + b.w + 3, -b.hh]], b.red ? "#8a2a3a" : "#3a2152");
         if (b.lit > 0.3) { c.fillStyle = "rgba(255,214,120," + (0.75 + 0.25 * Math.sin(t * 0.9 + b.ph)) + ")"; c.fillRect(x + 2, -b.hh + 3, 3, 3); c.fillRect(x + b.w - 6, -b.hh + 3, 3, 3); glow(c, x + 3, -b.hh + 4, 14, "255,200,110", 0.18); }
       }
-      const tx = 90; // (the tower stands a little to the right of the climber's line) // the Hokage tower with its round red roof
+      const tx = 90; // (the tower stands a little to the right of the climber's line) // the hokage tower with its round red roof
       c.fillStyle = "#26193e"; c.fillRect(tx, -34, 36, 34); poly(c, [[tx - 6, -34], [tx + 18, -48], [tx + 42, -34]], "#a02a3a"); c.fillStyle = "#a02a3a"; c.fillRect(tx + 12, -58, 12, 12); c.fillStyle = "#ffd36b"; c.fillRect(tx + 17, -66, 2, 8);
       c.fillStyle = "rgba(255,214,120,.9)"; c.fillRect(tx + 6, -26, 6, 6); c.fillRect(tx + 24, -26, 6, 6);
       glow(c, tx + 18, -20, 90, "255,170,90", 0.18);
@@ -218,7 +221,7 @@
       scroll(c, x, y, kc.tier, s);
       if (pop) K.burst(x + 14, y, kc.tier >= 3 ? 12 : 5, kc.tier >= 3);
     });
-    // No character: the camera itself rises. A whirl of leaves around a soft chakra light marks where you are on the rope.
+    // no character: the camera itself rises a whirl of leaves around a soft chakra light marks where you are on the rope
     const going = K.D.dur > 0 && now < K.D.t0 + K.D.dur, fx = ax + 6, fy = ay;
     glow(c, fx, fy, 190, "255,190,110", 0.12 + 0.2 * (1 - p)); glow(c, fx, fy, 56, "130,225,255", 0.5);
     for (let i = 0; i < 26; i++) {
@@ -235,9 +238,9 @@
   K.journeys.climb = climb;
 
   // ====================================================================================================================
-  //   BLEACH: THE ASCENT
-  //   A Substitute Soul Reaper badge floats up through the realms: Karakura Town, the Dangai, Rukongai, the Seireitei,
-  //   Hueco Mundo, the Wandenreich and, at the very top, the Soul King's Royal Palace. Altitude is in metres.
+  //   bleach: the ascent
+  //   a substitute soul reaper badge floats up through the realms: karakura town, the dangai, rukongai, the seireitei,
+  //   hueco mundo, the wandenreich and, at the very top, the soul king's royal palace altitude is in metres
   // ====================================================================================================================
   const ZN = [["kara", -1e9, 600], ["dang", 600, 1200], ["ruku", 1200, 2000], ["seir", 2000, 2800], ["hueco", 2800, 3600], ["wand", 3600, 4300], ["palace", 4300, 1e9]];
   const CEN = { kara: 300, dang: 900, ruku: 1600, seir: 2400, hueco: 3200, wand: 3950, palace: 4800 };
@@ -282,6 +285,7 @@
     if (depth > 3 && r > 0.4) bareTree(c, (x + x2) / 2, (y + y2) / 2, len * 0.5, ang - 0.9, wd * 0.5, depth - 2, seed * 3 + 5, col);
   }
 
+  // you get the idea
   function hollowMask(c, x, y, s, tier, float) { // a hollow mask (on a stake in the ground, or floating in the air)
     const H = float ? 0 : 120 * s, mw = 52 * s, mh = 66 * s;
     if (!float) {
@@ -301,7 +305,7 @@
     if (tier === 4) { c.fillStyle = "#ffd23a"; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(x + i * mw * 0.22 - mw * 0.08, my - mh * 0.45); c.lineTo(x + i * mw * 0.22, my - mh * (i === 0 ? 0.95 : 0.78)); c.lineTo(x + i * mw * 0.22 + mw * 0.08, my - mh * 0.45); c.fill(); } }
   }
 
-  // The Substitute Soul Reaper badge: an inverted pentagon of bronze, a black field crossed with two gold bands, and the skull.
+  // the substitute soul reaper badge: an inverted pentagon of bronze, a black field crossed with two gold bands, and the skull
   function badge(c, x, y, R, ang) {
     c.save(); c.translate(x, y); c.rotate(ang);
     const pent = (r) => { c.beginPath(); for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + (k * TAU) / 5; (k ? c.lineTo : c.moveTo).call(c, Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); };
@@ -326,6 +330,7 @@
     c.restore();
   }
 
+  // not my favorite function ngl
   function quincyCross(c, x, y, r, a, rot) {
     c.save(); c.translate(x, y); c.rotate(rot);
     c.strokeStyle = "rgba(200,220,255," + 0.6 * a + ")"; c.lineWidth = Math.max(1, r * 0.012);
@@ -347,20 +352,20 @@
     const rect = (x, y, bw, bh, f) => { c.fillStyle = f; c.fillRect(x, y, bw, bh); };
 
     // --- the great things in each realm's sky ---
-    const km = wt("kara"); // Karakura's full moon, huge
+    const km = wt("kara"); // karakura's full moon, huge
     if (km > 0.02) { const mx = w * 0.72, my = h * 0.26 + (hook + 400) * ppm * 0.06, r = h * 0.11; glow(c, mx, my, r * 4, "210,220,255", 0.3 * km); c.fillStyle = lg(c, 0, my - r, 0, my + r, [[0, "rgba(255,255,248," + km + ")"], [1, "rgba(222,226,238," + km + ")"]]); c.beginPath(); c.arc(mx, my, r, 0, TAU); c.fill(); c.fillStyle = "rgba(180,186,204," + 0.35 * km + ")"; c.beginPath(); c.arc(mx - r * 0.3, my - r * 0.2, r * 0.18, 0, TAU); c.arc(mx + r * 0.25, my + r * 0.3, r * 0.12, 0, TAU); c.fill(); }
-    const sm = wt("ruku") + wt("seir") * 0.5; // the dusk sun over Rukongai
+    const sm = wt("ruku") + wt("seir") * 0.5; // the dusk sun over rukongai
     if (sm > 0.02) { const sx = w * 0.5, sy = h * 0.52 + (hook - 1600) * ppm * 0.18, r = h * 0.09; glow(c, sx, sy, h * 0.8, "255,150,80", 0.35 * sm); glow(c, sx, sy, h * 0.3, "255,225,160", 0.5 * sm); c.fillStyle = "rgba(255,238,200," + 0.95 * sm + ")"; c.beginPath(); c.arc(sx, sy, r, 0, TAU); c.fill(); }
-    const hm = wt("hueco"); // Hueco Mundo's crescent: enormous
+    const hm = wt("hueco"); // hueco mundo's crescent: enormous
     if (hm > 0.02) {
       const mx = w * 0.68, my = h * 0.3 + (hook - 3200) * ppm * 0.08, r = Math.round(h * 0.2);
       glow(c, mx, my, r * 3.4, "190,205,255", 0.24 * hm);
       if (!N.cres[r]) { const sh = document.createElement("canvas"); sh.width = Math.ceil(r * 2.4); sh.height = Math.ceil(r * 2.4); const s2 = sh.getContext("2d"), cx0 = sh.width / 2, cy0 = sh.height / 2; s2.fillStyle = lg(s2, cx0 - r, cy0 - r, cx0 + r * 0.4, cy0 + r, [[0, "#ffffff"], [1, "#cfd6f0"]]); s2.beginPath(); s2.arc(cx0, cy0, r, 0, TAU); s2.fill(); s2.globalCompositeOperation = "destination-out"; s2.beginPath(); s2.arc(cx0 + r * 0.42, cy0 - r * 0.08, r * 0.9, 0, TAU); s2.fill(); N.cres[r] = sh; }
       const sh = N.cres[r]; c.save(); c.globalAlpha = hm; c.drawImage(sh, mx - sh.width / 2, my - sh.height / 2); c.restore();
     }
-    const qm = wt("wand"); // the Wandenreich's Quincy cross, a pale sun
+    const qm = wt("wand"); // the wandenreich's quincy cross, a pale sun
     if (qm > 0.02) { const qx = w * 0.5, qy = h * 0.3 + (hook - 3950) * ppm * 0.1; glow(c, qx, qy, h * 0.7, "190,205,255", 0.22 * qm); quincyCross(c, qx, qy, h * 0.24, qm, t * 0.05); }
-    const pm = wt("palace"); // the Royal Palace: rays of gold out of the top of the sky
+    const pm = wt("palace"); // the royal palace: rays of gold out of the top of the sky
     if (pm > 0.02) {
       const rx = w * 0.5, ry = -h * 0.1;
       for (let i = 0; i < 16; i++) { const a = Math.PI / 2 + (i - 7.5) * 0.17 + Math.sin(t * 0.2 + i) * 0.03; poly(c, [[rx, ry], [rx + Math.cos(a - 0.035) * h * 2, ry + Math.sin(a - 0.035) * h * 2], [rx + Math.cos(a + 0.035) * h * 2, ry + Math.sin(a + 0.035) * h * 2]], "rgba(255,236,170," + (0.07 + 0.05 * Math.sin(t * 0.8 + i * 2)) * pm + ")"); }
@@ -389,7 +394,7 @@
       },
       hueco: (yF, yM) => {
         across(200, 0, (x, r) => { c.fillStyle = "rgba(120,124,150,.8)"; c.beginPath(); c.moveTo(x - 20, yF + h); c.lineTo(x - 20, yF); c.quadraticCurveTo(x + 80, yF - h * (0.05 + r() * 0.1), x + 180, yF); c.lineTo(x + 180, yF + h); c.fill(); });
-        const tx = w * 0.22, th = h * 0.32; // Las Noches' white tower and dome
+        const tx = w * 0.22, th = h * 0.32; // las noches' white tower and dome
         rect(tx, yM - th, 50, th + h, lg(c, tx, 0, tx + 50, 0, [[0, "#e6e9fa"], [1, "#b6bbdb"]])); c.fillStyle = "#e0e4f8"; c.beginPath(); c.arc(tx + 25, yM - th, 38, Math.PI, 0); c.fill(); rect(tx - 6, yM - th, 62, 8, "#ffffff"); glow(c, tx + 25, yM - th, 90, "200,210,255", 0.14);
         across(190, 60, (x, r, i) => { if (r() > 0.5) bareTree(c, x + 60, yM, 50 + r() * 40, -Math.PI / 2 + (r() - 0.5) * 0.3, 5, 5, i + 3, "rgba(150,154,176,.8)"); });
       },
@@ -398,7 +403,7 @@
         across(220, 30, (x, r) => { const bh = (0.18 + r() * 0.12) * h; rect(x, yM - bh, 160, bh + h, lg(c, 0, yM - bh, 0, yM, [[0, "#f2f3ff"], [1, "#bcc0e8"]])); c.fillStyle = "#6f74b4"; for (let j = 0; j < 3; j++) { c.beginPath(); c.moveTo(x + 18 + j * 50, yM); c.lineTo(x + 18 + j * 50, yM - bh * 0.5); c.quadraticCurveTo(x + 36 + j * 50, yM - bh * 0.78, x + 54 + j * 50, yM - bh * 0.5); c.lineTo(x + 54 + j * 50, yM); c.fill(); } glow(c, x + 80, yM - bh * 0.8, 60, "170,200,255", 0.2); });
       },
       palace: (yF, yM) => {
-        const px = w * 0.74, pw = h * 0.07; // the Soul King's pillar of crystal light
+        const px = w * 0.74, pw = h * 0.07; // the soul king's pillar of crystal light
         glow(c, px, yF - h * 0.5, h * 0.7, "255,235,170", 0.3);
         poly(c, [[px - pw, yF], [px - pw * 0.4, yF - h * 1.4], [px + pw * 0.4, yF - h * 1.4], [px + pw, yF]], lg(c, 0, yF - h * 1.4, 0, yF, [[0, "rgba(255,255,240,.95)"], [1, "rgba(255,226,150,.8)"]]));
         for (let j = 1; j < 6; j++) { c.strokeStyle = "rgba(255,214,120," + (0.5 - j * 0.05) + ")"; c.lineWidth = 2; c.beginPath(); c.ellipse(px, yF - h * 0.22 * j, pw * (1.2 - j * 0.06), pw * 0.22, 0, 0, TAU); c.stroke(); }
@@ -416,27 +421,27 @@
 
     // --- the platforms you pass: each realm has a floating land of its own, with its buildings on it ---
     const island = (P, colr, rim) => { const y = Y(P); if (y > h + 20 || y < -h * 0.4) return null; c.fillStyle = lg(c, 0, y, 0, y + h * 0.28, [[0, rgba(colr, 0.97)], [1, rgba(colr, 0)]]); c.fillRect(0, y, w, h * 0.28); c.fillStyle = rim; c.fillRect(0, y - 1, w, 2.5); return y; };
-    let y0 = Y(0); // Karakura Town: rooftops, a water tower and power lines, down to the ground
+    let y0 = Y(0); // karakura town: rooftops, a water tower and power lines, down to the ground
     if (y0 < h + 40) {
       rect(0, y0, w, h - y0 + 2, "#0a0e2a");
       across(86, 0, (x, r, i) => { const bh = (22 + r() * 52) * u, bw = 60 + r() * 24; rect(x, y0 - bh, bw, bh + 300, "#10173f"); rect(x, y0 - bh, bw, 3, "#2a3a7a"); for (let j = 0; j < 12; j++) if (r() < 0.4) rect(x + 8 + (j % 3) * 18, y0 - bh + 10 + Math.floor(j / 3) * 18, 7, 9, "rgba(255,226,150,.8)"); });
       const wx = w * 0.82, wb = y0 - 80 * u; rect(wx - 2, wb, 4, 80 * u, "#070a22"); rect(wx + 30 * u, wb, 4, 80 * u, "#070a22"); c.fillStyle = "#070a22"; c.fillRect(wx - 8, wb - 38 * u, 50 * u, 38 * u); poly(c, [[wx - 12, wb - 38 * u], [wx + 17 * u, wb - 54 * u], [wx + 54 * u, wb - 38 * u]], "#070a22");
       const lx = w * 0.14; rect(lx, y0 - 150 * u, 4, 150 * u, "#060820"); rect(lx - 26, y0 - 138 * u, 56, 3, "#060820"); c.strokeStyle = "rgba(6,8,32,.9)"; c.lineWidth = 1.4; for (const dy of [138, 128]) { c.beginPath(); c.moveTo(lx - 24, y0 - dy * u); c.quadraticCurveTo(w * 0.3, y0 - (dy - 18) * u, w * 0.5, y0 - dy * u + 6); c.stroke(); }
     }
-    let y1 = island(760, [34, 36, 60], "rgba(160,200,255,.8)"); // the Dangai: a shelf of pale light with shoji panels
+    let y1 = island(760, [34, 36, 60], "rgba(160,200,255,.8)"); // the dangai: a shelf of pale light with shoji panels
     if (y1 != null) across(120, 10, (x, r) => { const ph = (0.18 + r() * 0.22) * h; rect(x, y1 - ph, 60 * u, ph, "rgba(225,235,255,.14)"); c.strokeStyle = "rgba(225,235,255,.4)"; c.lineWidth = 1; c.strokeRect(x, y1 - ph, 60 * u, ph); for (let j = 1; j < 3; j++) { c.beginPath(); c.moveTo(x + j * 20 * u, y1 - ph); c.lineTo(x + j * 20 * u, y1); c.stroke(); } glow(c, x + 30 * u, y1, 60, "170,210,255", 0.2); });
-    let y2 = island(1340, [66, 38, 44], "rgba(255,170,110,.8)"); // Rukongai: huts under red lanterns
+    let y2 = island(1340, [66, 38, 44], "rgba(255,170,110,.8)"); // rukongai: huts under red lanterns
     if (y2 != null) across(110, 0, (x, r, i) => { const bh = (18 + r() * 24) * u, bw = 70 * u; rect(x, y2 - bh, bw, bh, "#2a1824"); poly(c, [[x - 8, y2 - bh], [x + bw / 2, y2 - bh - 26 * u], [x + bw + 8, y2 - bh]], "#150911"); rect(x + 10, y2 - bh * 0.7, 12, 14, "rgba(255,196,110,.9)"); if (i % 3 === 0) { rect(x + bw + 6, y2 - 70 * u, 3, 70 * u, "#4a3224"); glow(c, x + bw + 7, y2 - 56 * u, 36, "255,110,70", 0.5); c.fillStyle = "#e0402a"; c.beginPath(); c.ellipse(x + bw + 7, y2 - 56 * u, 7, 9, 0, 0, TAU); c.fill(); } });
-    let y3 = island(2140, [226, 232, 248], "rgba(70,110,200,.9)"); // the Seireitei: white walls under blue-tiled roofs
+    let y3 = island(2140, [226, 232, 248], "rgba(70,110,200,.9)"); // the seireitei: white walls under blue-tiled roofs
     if (y3 != null) across(150, 0, (x, r, i) => { const bh = (24 + r() * 30) * u, bw = 110 * u; rect(x, y3 - bh, bw, bh, "#f6f8ff"); poly(c, [[x - 10, y3 - bh], [x + bw / 2, y3 - bh - 28 * u], [x + bw + 10, y3 - bh]], "#2c56a6"); rect(x - 10, y3 - bh - 2, bw + 20, 4, "#6f94dc"); if (i % 3 === 1) { rect(x + bw + 14, y3 - 100 * u, 22 * u, 100 * u, "#e4eaf8"); for (let j = 0; j < 3; j++) poly(c, [[x + bw + 8, y3 - 100 * u + j * 28 * u + 14], [x + bw + 14 + 11 * u, y3 - 100 * u + j * 28 * u - 8], [x + bw + 20 + 22 * u, y3 - 100 * u + j * 28 * u + 14]], "#3f66b8"); } });
-    let y4 = island(2940, [188, 190, 214], "rgba(230,236,255,.9)"); // Hueco Mundo: pale sand and bone-white trees
+    let y4 = island(2940, [188, 190, 214], "rgba(230,236,255,.9)"); // hueco mundo: pale sand and bone-white trees
     if (y4 != null) across(220, 0, (x, r, i) => { bareTree(c, x + 90, y4 + 4, (50 + r() * 60) * u, -Math.PI / 2 + (r() - 0.5) * 0.25, 9 * u, 6, i * 11 + 1, "#eef0fa"); });
-    let y5 = island(3740, [206, 208, 238], "rgba(150,190,255,.9)"); // the Wandenreich: white spires and the glow of Quincy light
+    let y5 = island(3740, [206, 208, 238], "rgba(150,190,255,.9)"); // the wandenreich: white spires and the glow of quincy light
     if (y5 != null) across(130, 0, (x, r) => { const sh = (50 + r() * 90) * u, sw = 24 * u; rect(x, y5 - sh, sw, sh, lg(c, x, 0, x + sw, 0, [[0, "#d2d4f4"], [1, "#f6f7ff"]])); poly(c, [[x - 4, y5 - sh], [x + sw / 2, y5 - sh - sw * 2.4], [x + sw + 4, y5 - sh]], "#e6e8ff"); rect(x + sw / 2 - 1, y5 - sh * 0.6, 2, 18 * u, "rgba(110,160,255,.95)"); glow(c, x + sw / 2, y5 - sh * 0.5, 40, "130,170,255", 0.25); });
-    let y6 = island(4380, [240, 222, 160], "rgba(255,240,170,.95)"); // the Royal Palace: gold, and pillars that go on up
+    let y6 = island(4380, [240, 222, 160], "rgba(255,240,170,.95)"); // the royal palace: gold, and pillars that go on up
     if (y6 != null) across(170, 0, (x) => { rect(x, y6 - 230 * u, 40 * u, 230 * u, lg(c, x, 0, x + 40 * u, 0, [[0, "#fff8e0"], [1, "#e0c880"]])); rect(x - 8, y6 - 236 * u, 40 * u + 16, 10, "#ffe9a8"); rect(x - 6, y6 - 12, 40 * u + 12, 12, "#ffe9a8"); glow(c, x + 20 * u, y6 - 120 * u, 90, "255,225,150", 0.18); });
 
-    // --- drifting things: petals in the Seireitei, spirit motes elsewhere, golden dust in the palace ---
+    // --- drifting things: petals in the seireitei, spirit motes elsewhere, golden dust in the palace ---
     const pet = wt("seir"), mot = wt("hueco") + wt("dang") + wt("kara") * 0.2 + wt("wand") * 0.7, gd = wt("palace");
     if (pet > 0.02) for (const p of N.petals) { const px = (((p.x * w - t * p.sp * (going ? 2 : 1)) % w) + w) % w, py = (((p.y * h + t * 24 + Math.sin(t * 1.2 + p.ph) * 14) % h) + h) % h; c.fillStyle = "rgba(255,150,190," + 0.85 * pet + ")"; c.beginPath(); c.ellipse(px, py, p.s, p.s * 0.55, p.ph + t, 0, TAU); c.fill(); }
     if (mot > 0.02) for (const p of N.motes) { const px = p.x * w + Math.sin(t * 0.6 + p.ph) * 12, py = h - ((p.y * h + t * p.sp * 4) % h); glow(c, px, py, 3.4 * p.s, "170,220,255", 0.85 * mot); }
@@ -452,8 +457,8 @@
       glow(c, x, by, (10 + k.tier * 6) * u * s, k.tier === 4 ? "255,215,120" : k.tier >= 3 ? "255,170,90" : "170,220,255", 0.55); disc(c, x, by, (2 + k.tier * 0.5) * u * s, "rgba(255,255,255,.9)"); // a small light of reiatsu (no masks)
       if (pop) K.burst(x, by, k.tier >= 3 ? 14 : 6, k.tier >= 3);
     });
-    // The badge floats up on its own reiatsu: a pulsing aura, a slow ring of light, wisps that stream down from it and
-    // motes that spiral up around it. It drifts gently, and surges when you gain height.
+    // the badge floats up on its own reiatsu: a pulsing aura, a slow ring of light, wisps that stream down from it and
+    // motes that spiral up around it it drifts gently, and surges when you gain height
     const R = h * 0.045, drift = Math.sin(t * 0.8) * 5 + Math.sin(t * 1.9) * 1.8, bx = ax + Math.sin(t * 0.55) * 7, by = ay + drift - (going ? 6 : 0);
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.1), surge = going ? 1 : 0;
     glow(c, bx, by + R * 0.4, R * (5 + pulse * 1.2 + surge * 2), "255,150,60", 0.26 + 0.14 * pulse + 0.2 * surge);
@@ -483,9 +488,9 @@
   K.journeys.rise = rise;
 
   // ====================================================================================================================
-  //   HUNTER x HUNTER: THE VOYAGE
-  //   The Black Whale sails out of Lake Mobius, across the open sea and through a storm, under the stars, to the Dark
-  //   Continent. The whale is drawn from the same shapes as the title screen. Distance is in metres.
+  //   hunter x hunter: the voyage
+  //   the black whale sails out of lake mobius, across the open sea and through a storm, under the stars, to the dark
+  //   continent the whale is drawn from the same shapes as the title screen distance is in metres
   // ====================================================================================================================
   const ZH = [["lake", -1e9, 600], ["open", 600, 1400], ["kakin", 1400, 2200], ["storm", 2200, 3000], ["star", 3000, 3800], ["dark", 3800, 1e9]];
   // sky top, middle, horizon, then the sea at the surface and in the deep
@@ -503,7 +508,7 @@
     ZH.forEach((z) => { const a = clamp((m - (z[1] - B / 2)) / B, 0, 1), b = clamp(((z[2] + B / 2) - m) / B, 0, 1), wgt = Math.min(a, b); if (wgt > 0.01) out.push([z[0], wgt]); });
     return out;
   }
-  const CARDC = [["#9aa3b8", "#5d667c"], ["#5aa2ff", "#2a5fb0"], ["#b07cff", "#6a3fb8"], ["#ffa24a", "#b8601a"], ["#ffe074", "#c89a1c"]]; // Greed Island card colours by rarity tier
+  const CARDC = [["#9aa3b8", "#5d667c"], ["#5aa2ff", "#2a5fb0"], ["#b07cff", "#6a3fb8"], ["#ffa24a", "#b8601a"], ["#ffe074", "#c89a1c"]]; // greed island card colours by rarity tier
   let HN = null;
   function sailWorld() {
     if (HN) return HN;
@@ -552,7 +557,7 @@
     c.lineWidth = 2; c.fillStyle = "#8d94b8"; c.fillRect(266, 206, 30, 6); c.strokeRect(266, 206, 30, 6);
     c.lineWidth = 1.8; c.fillStyle = "#d9dcec"; c.fill(P.boat); c.stroke(P.boat);
   }
-  function gCard(c, x, y, s, tier, t, i) { // a Greed Island card bobbing on the water
+  function gCard(c, x, y, s, tier, t, i) { // a greed island card bobbing on the water
     const cw = 20 * s, ch = 28 * s, col = CARDC[tier], bob = Math.sin(t * 1.4 + i) * 2.4 * s;
     c.fillStyle = "rgba(255,255,255,.22)"; c.beginPath(); c.ellipse(x, y + 1, cw * 0.95, cw * 0.22, 0, 0, TAU); c.fill(); // ripple
     if (tier >= 3) glow(c, x, y - ch * 0.6 + bob, cw * (tier === 4 ? 3.4 : 2.4), tier === 4 ? "255,226,120" : "255,170,80", tier === 4 ? 0.55 : 0.32);
@@ -595,7 +600,7 @@
     if (st > 0.02) { for (let i = 0; i < 9; i++) { const cx = (((i * 0.13 * w - t * (6 + i) - hook * ppm * 0.12) % (w + 400)) + w + 400) % (w + 400) - 200, cy = gy * (0.1 + (i % 4) * 0.13); c.fillStyle = "rgba(24,28,44," + 0.8 * st + ")"; c.beginPath(); c.ellipse(cx, cy, 190, 46, 0, 0, TAU); c.ellipse(cx + 80, cy + 18, 150, 40, 0, 0, TAU); c.fill(); } }
     const sr = wt("star"); // the moon, big and cold, and a river of stars
     if (sr > 0.02) { const mx = w * 0.7, my = h * 0.2, r = h * 0.09; glow(c, mx, my, r * 4, "190,205,255", 0.26 * sr); c.fillStyle = lg(c, 0, my - r, 0, my + r, [[0, "rgba(255,255,248," + sr + ")"], [1, "rgba(206,214,236," + sr + ")"]]); c.beginPath(); c.arc(mx, my, r, 0, TAU); c.fill(); c.fillStyle = "rgba(160,170,196," + 0.35 * sr + ")"; c.beginPath(); c.arc(mx - r * 0.3, my - r * 0.2, r * 0.2, 0, TAU); c.arc(mx + r * 0.3, my + r * 0.3, r * 0.13, 0, TAU); c.fill(); }
-    const dk = wt("dark"); // the Dark Continent: a blood-red moon over a land that glares back
+    const dk = wt("dark"); // the dark continent: a blood-red moon over a land that glares back
     if (dk > 0.02) { const mx = w * 0.62, my = h * 0.24, r = h * 0.16; glow(c, mx, my, r * 3.4, "255,50,70", 0.3 * dk); c.fillStyle = lg(c, 0, my - r, 0, my + r, [[0, "rgba(255,120,110," + dk + ")"], [1, "rgba(150,20,50," + dk + ")"]]); c.beginPath(); c.arc(mx, my, r, 0, TAU); c.fill(); }
 
     // --- far layers: each tile belongs to a stretch of water by where it sits along the voyage ---
@@ -639,7 +644,7 @@
       const hz = hcol(mid).slice(6, 9);
       c.fillStyle = lg(c, 0, gy - h * 0.4, 0, gy, [[0, rgba(hz, 0)], [1, rgba(hz, 0.34 - li * 0.1)]]); c.fillRect(0, gy - h * 0.4, w, h * 0.4);
     });
-    if (dk > 0.02) { // the Dark Continent's shore and the World Tree, waiting at the end of the voyage
+    if (dk > 0.02) { // the dark continent's shore and the world tree, waiting at the end of the voyage
       const fx = X(4800, 0.4), fw = w * 0.9;
       c.save(); c.globalAlpha = dk; c.fillStyle = "#12040f";
       c.beginPath(); c.moveTo(fx - fw / 2, gy); c.lineTo(fx - fw * 0.38, gy - h * 0.2); c.lineTo(fx - fw * 0.2, gy - h * 0.12); c.lineTo(fx, gy - h * 0.3); c.lineTo(fx + fw * 0.22, gy - h * 0.14); c.lineTo(fx + fw * 0.4, gy - h * 0.24); c.lineTo(fx + fw / 2, gy); c.closePath(); c.fill();
@@ -660,7 +665,7 @@
     waveBand(0.7, 3 * u * stormy, 70 * u, 1.1, gy + 8 * u, rgba(mixC(seaT, seaD, 0.25), 0.9), "rgba(255,255,255,.16)");
     const ra = 0.6 * (night + dk) ; for (let i = 0; i < 6; i++) { const rx = ((i * 0.31 * w + t * 4) % w), ry = gy + (10 + i * 6) * u; c.fillStyle = "rgba(255,255,255," + 0.06 + ")"; c.fillRect(rx, ry, 40 * u, 1.4); } void ra;
 
-    // the Black Whale, heading right: the title's own drawing, mirrored, half sunk in the sea
+    // the black whale, heading right: the title's own drawing, mirrored, half sunk in the sea
     const sc = Math.min(w * 0.24 / 324, h * 0.3 / 130) * (g.ay ? 1.7 : 1), wy = gy + 10 * u + Math.sin(t * 0.9) * 2.6 * u, roll = Math.sin(t * 0.7) * 0.012 + (going ? Math.sin(t * 3) * 0.008 : 0);
     glow(c, hx, wy - 30 * sc, 190 * sc, "138,108,255", 0.22 * (0.5 + night));
     c.save(); c.translate(hx, wy); c.rotate(roll); c.scale(-sc, sc); c.translate(-190, -206);
@@ -671,7 +676,7 @@
     c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.ellipse(hx + 160 * sc, wy + 2 * u, 30 * sc * (going ? 1.4 : 1), 5 * sc, 0, 0, TAU); c.fill();
     if (going && Math.random() < 0.8) K.burst(hx + 170 * sc, wy - 6 * u, 1, false);
 
-    // the Greed Island cards you have won, adrift where you won them
+    // the greed island cards you have won, adrift where you won them
     eachCatch(g.catches, now, (k, i, s, pop) => {
       const x = X(k.d, 1) - 30 * u; if (x < -60 || x > w + 60) return;
       const y = gy + (18 + (i % 3) * 14) * u;
@@ -703,9 +708,9 @@
   K.journeys.sail = sail;
 
   // ====================================================================================================================
-  //   DEATH NOTE: THE FALL
-  //   A Death Note drops out of Tokyo's night, down past the Task Force's tower, under the city, through a red portal,
-  //   across the Shinigami Realm and into the pit where the King of Death sits. Depth is in metres, going down.
+  //   death note: the fall
+  //   a death note drops out of tokyo's night, down past the task force's tower, under the city, through a red portal,
+  //   across the shinigami realm and into the pit where the king of death sits depth is in metres, going down
   // ====================================================================================================================
   // sky top, middle, horizon, by depth
   const DWORLD = [
@@ -736,7 +741,7 @@
     c.strokeStyle = "#3a2a14"; c.lineWidth = Math.max(1, R * 0.18); c.beginPath(); c.moveTo(x, y + bob - R * 0.6); c.lineTo(x + R * 0.2, y + bob - R * 1.1); c.stroke();
     c.fillStyle = "#3f9a44"; c.beginPath(); c.ellipse(x + R * 0.55, y + bob - R * 0.95, R * 0.45, R * 0.2, -0.4, 0, TAU); c.fill();
   }
-  function notebook(c, x, y, R, ang, t) { // the Death Note: a black notebook, pages fluttering
+  function notebook(c, x, y, R, ang, t) { // the death note: a black notebook, pages fluttering
     c.save(); c.translate(x, y); c.rotate(ang);
     for (let i = 0; i < 3; i++) { c.fillStyle = "rgba(244,240,228," + (0.9 - i * 0.2) + ")"; c.save(); c.rotate(Math.sin(t * 6 + i * 2) * 0.12 + (i - 1) * 0.18); c.fillRect(-R * 0.18, -R * 1.2, R * 0.9, R * 0.5); c.restore(); }
     c.fillStyle = "#0b0b10"; c.fillRect(-R * 0.62, -R * 0.9, R * 1.24, R * 1.8);
@@ -745,7 +750,7 @@
     c.fillStyle = "#0b0b10"; for (let i = 0; i < 3; i++) c.fillRect(-R * 0.26, -R * 0.45 + i * R * 0.17, R * (0.62 - i * 0.12), R * 0.06);
     c.restore();
   }
-  function skullFace(c, x, y, r, a, t) { // the throne of the King of Death: a skull as wide as the pit
+  function skullFace(c, x, y, r, a, t) { // the throne of the king of death: a skull as wide as the pit
     glow(c, x, y, r * 2.4, "255,40,50", 0.28 * a);
     c.fillStyle = lg(c, x, y - r, x, y + r, [[0, "rgba(236,226,214," + a + ")"], [1, "rgba(150,132,126," + a + ")"]]);
     c.beginPath(); c.ellipse(x, y, r, r * 0.9, 0, 0, TAU); c.fill();
@@ -756,7 +761,7 @@
     glow(c, x - r * 0.38, y - r * 0.05, r * 0.45, "255,40,50", 0.8 * a * fl); glow(c, x + r * 0.38, y - r * 0.05, r * 0.45, "255,40,50", 0.8 * a * fl);
     c.strokeStyle = "rgba(20,0,6," + 0.8 * a + ")"; c.lineWidth = r * 0.04; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(x + i * r * 0.14, y + r * 0.78); c.lineTo(x + i * r * 0.14, y + r * 1.12); } c.stroke();
   }
-  function shinigami(c, x, y, s, t, ph) { // a Shinigami's silhouette: ragged wings, a hunched back, glowing eyes
+  function shinigami(c, x, y, s, t, ph) { // a shinigami's silhouette: ragged wings, a hunched back, glowing eyes
     c.fillStyle = "#07040a";
     c.beginPath(); c.moveTo(x, y); c.lineTo(x - 34 * s, y - 40 * s + Math.sin(t * 1.4 + ph) * 3); c.lineTo(x - 22 * s, y - 14 * s); c.lineTo(x - 40 * s, y - 20 * s); c.lineTo(x - 10 * s, y + 18 * s); c.closePath(); c.fill();
     c.beginPath(); c.moveTo(x, y); c.lineTo(x + 34 * s, y - 40 * s + Math.sin(t * 1.4 + ph) * 3); c.lineTo(x + 22 * s, y - 14 * s); c.lineTo(x + 40 * s, y - 20 * s); c.lineTo(x + 10 * s, y + 18 * s); c.closePath(); c.fill();
@@ -764,6 +769,7 @@
     glow(c, x - 3.5 * s, y - 19 * s, 6 * s, "255,60,60", 0.9); glow(c, x + 3.5 * s, y - 19 * s, 6 * s, "255,60,60", 0.9);
   }
 
+  // this is where it gets weird
   function fall(c, now, t, g) {
     const w = g.w, h = g.h, hook = g.hook, N = fallWorld();
     const ppm = h / 900, ax = w * (g.hx || 0.5), ay = h * (g.ay || 0.36), u = h / 600, going = K.D.dur > 0 && now < K.D.t0 + K.D.dur;
@@ -773,7 +779,7 @@
     const tok = 1 - smooth(500, 1000, hook), und = smooth(450, 800, hook) * (1 - smooth(1700, 2000, hook)), por = smooth(1700, 2100, hook) * (1 - smooth(2500, 2800, hook));
     const rea = smooth(2500, 2900, hook) * (1 - smooth(3500, 3900, hook)), kng = smooth(3500, 3900, hook);
 
-    // --- Tokyo at night: a moon, stars, a far skyline, then towers you fall alongside ---
+    // --- tokyo at night: a moon, stars, a far skyline, then towers you fall alongside ---
     if (tok > 0.02) {
       for (const s of N.stars) { const a = s.a * tok * (0.55 + 0.45 * Math.sin(t * 1.6 + s.ph)); c.fillStyle = "rgba(255,255,255," + a + ")"; c.beginPath(); c.arc(s.x * w, Y(0, 0.15) - s.y * h * 0.9, s.s, 0, TAU); c.fill(); }
       const my = Y(0, 0.2) - h * 0.36, mr = h * 0.09; glow(c, w * 0.76, my, mr * 4, "225,225,255", 0.3 * tok); disc(c, w * 0.76, my, mr, "rgba(246,246,255," + tok + ")");
@@ -790,7 +796,7 @@
         if (hash(i * 5 + 2) < 0.4) { const sy = Y(80 + hash(i) * 600); glow(c, bx + bw * 0.5, sy, 40 * u, hash(i * 2) < 0.5 ? "255,60,120" : "80,220,255", 0.5); c.fillStyle = hash(i * 2) < 0.5 ? "#ff4a9a" : "#4ae0ff"; c.fillRect(bx + bw * 0.3, sy - 5 * u, bw * 0.4, 10 * u); }
         c.globalAlpha = 1;
       }
-      const hq = smooth(500, 700, hook) * (1 - smooth(1000, 1200, hook)); // the Task Force's tower: a wall of screens
+      const hq = smooth(500, 700, hook) * (1 - smooth(1000, 1200, hook)); // the task force's tower: a wall of screens
       if (hq > 0.02) { const hx0 = w * 0.18, hw = w * 0.64, ty = Y(560), by = Y(1000); c.fillStyle = "rgba(14,26,50," + hq + ")"; c.fillRect(hx0, ty, hw, by - ty); for (let ry = 0, yy = ty + 14 * u; yy < by - 10; yy += 24 * u, ry++) for (let rx = 0, xx = hx0 + 12 * u; xx < hx0 + hw - 20 * u; xx += 34 * u, rx++) { const hh = hash(ry + rx * 7 + 3); c.fillStyle = hh < 0.5 ? "rgba(90,170,255," + 0.8 * hq + ")" : "rgba(40,60,100," + hq + ")"; c.fillRect(xx, yy, 24 * u, 14 * u); if (hh > 0.93) { c.fillStyle = "rgba(255,60,60," + hq + ")"; c.fillRect(xx + 8 * u, yy + 4 * u, 8 * u, 6 * u); } } glow(c, w / 2, (ty + by) / 2, w * 0.5, "90,170,255", 0.12 * hq); }
       c.strokeStyle = "rgba(190,205,235," + 0.35 * tok + ")"; c.lineWidth = 1; c.beginPath(); // rain
       for (const q of N.rain) { const rx = (((q.x * w * 1.2 - t * 90 * q.sp) % (w * 1.2)) + w * 1.2) % (w * 1.2), ry = (((q.y * h + t * 600 * q.sp) % h) + h) % h; c.moveTo(rx, ry); c.lineTo(rx - 4, ry + q.len); } c.stroke();
@@ -818,7 +824,7 @@
       c.restore();
     }
 
-    // --- the Shinigami Realm: ash-grey cliffs, bones, skulls and watchers ---
+    // --- the shinigami realm: ash-grey cliffs, bones, skulls and watchers ---
     if (rea > 0.02) {
       c.save(); c.globalAlpha = rea;
       for (let i = 0; i < 7; i++) { const x = ((i * 0.17 + 0.05) % 1) * w, d0 = 2700 + i * 120, rw = (50 + hash(i * 3) * 60) * u, rh = (180 + hash(i) * 160) * u; const yy = Y(d0, 0.7); c.fillStyle = "rgba(58,48,64,.85)"; poly(c, [[x - rw, yy + rh], [x - rw * 0.5, yy], [x + rw * 0.4, yy + 20 * u], [x + rw, yy + rh]], "rgba(58,48,64,.85)"); }
@@ -829,13 +835,13 @@
       for (const p of N.motes) { const mx = (((p.x * w + Math.sin(t * 0.4 + p.ph) * 14 - t * p.sp * 0.6) % w) + w) % w, my = (((p.y * h - t * p.sp * 2) % h) + h) % h; glow(c, mx, my, 3 * p.s, "200,180,170", 0.5 * rea); }
     }
 
-    // --- the King of Death's throne room ---
+    // --- the king of death's throne room ---
     if (kng > 0.02) {
       const ky = Y(4350, 0.9); skullFace(c, w / 2, ky, Math.min(w * 0.46, h * 0.5), kng, t);
       for (const p of N.motes) { const mx = (((p.x * w + Math.sin(t * 0.5 + p.ph) * 18) % w) + w) % w, my = h - (((p.y * h + t * p.sp * 3) % h) + h) % h; glow(c, mx, my, 3.2 * p.s, "255,70,70", 0.8 * kng); }
     }
 
-    // --- the line you fall along, the apples on it, and the Death Note ---
+    // --- the line you fall along, the apples on it, and the death note ---
     c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(ax, Math.max(-10, Y(0))); c.lineTo(ax, ay); c.stroke();
     eachCatch(g.catches, now, (k, i, s, pop) => {
       const y = Y(k.d); if (y < -40 || y > h + 40) return;
@@ -856,9 +862,9 @@
   K.journeys.fall = fall;
 
   // ====================================================================================================================
-  //   DRAGON BALL: THE ASCENT
-  //   A Dragon Ball floats up out of Mount Paozu, past Kami's Lookout, along Snake Way, over King Kai's tiny planet and
-  //   Grand Kai's, through the Sacred World of the Kai, to Zeno's Palace. Altitude is in metres.
+  //   dragon ball: the ascent
+  //   a dragon ball floats up out of mount paozu, past kami's lookout, along snake way, over king kai's tiny planet and
+  //   grand kai's, through the sacred world of the kai, to zeno's palace altitude is in metres
   // ====================================================================================================================
   const DBZN = [["paozu", -1e9, 600], ["kami", 600, 1300], ["snake", 1300, 2000], ["kingkai", 2000, 2800], ["grand", 2800, 3600], ["kai", 3600, 4400], ["zeno", 4400, 1e9]];
   const DBW = [ // sky top, middle, horizon by altitude
@@ -897,6 +903,7 @@
   }
   function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; (i ? c.lineTo : c.moveTo).call(c, x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
 
+  // idk man it works
   function ascend(c, now, t, g) {
     const w = g.w, h = g.h, hook = g.hook, N = dragonWorld();
     const ppm = h / 900, ax = w * (g.hx || 0.5), ay = h * (g.ay || 0.6), u = h / 600, going = K.D.dur > 0 && now < K.D.t0 + K.D.dur;
@@ -933,19 +940,19 @@
 
     // the lands you pass
     const island = (P, colr, rim) => { const y = Y(P); if (y > h + 20 || y < -h * 0.4) return null; c.fillStyle = lg(c, 0, y, 0, y + h * 0.28, [[0, rgba(colr, 0.97)], [1, rgba(colr, 0)]]); c.fillRect(0, y, w, h * 0.28); c.fillStyle = rim; c.fillRect(0, y - 1, w, 2.5); return y; };
-    const y0 = Y(0); // Mount Paozu: grass, a round house and pines, down to the ground
+    const y0 = Y(0); // mount paozu: grass, a round house and pines, down to the ground
     if (y0 < h + 40) { rect(0, y0, w, h - y0 + 2, "#3f8a48"); rect(0, y0, w, 6 * u, "#6bc45a"); const hx = w * 0.3; c.fillStyle = "#f2e8c8"; c.beginPath(); c.arc(hx, y0, 34 * u, Math.PI, 0); c.fill(); c.fillStyle = "#d63a2b"; c.beginPath(); c.arc(hx, y0 - 8 * u, 38 * u, Math.PI * 1.08, Math.PI * 1.92); c.lineTo(hx, y0 - 20 * u); c.fill(); rect(hx - 8 * u, y0 - 18 * u, 16 * u, 18 * u, "#5a3a22"); across(90, 10, (x, r, i) => { if (i % 3 === 0) return; const th = (24 + r() * 26) * u; rect(x + 14 * u, y0 - th * 0.4, 6 * u, th * 0.4, "#5a3a22"); poly(c, [[x, y0 - th * 0.35], [x + 17 * u, y0 - th * 1.3], [x + 34 * u, y0 - th * 0.35]], "#2c7a3a"); }); }
-    let y1 = island(700, [236, 232, 214], "rgba(255,255,255,.9)"); // Kami's Lookout: a white platform with a temple
+    let y1 = island(700, [236, 232, 214], "rgba(255,255,255,.9)"); // kami's lookout: a white platform with a temple
     if (y1 != null) { const px = w * 0.5; c.fillStyle = "#f6f2e4"; for (let i = -2; i <= 2; i++) rect(px + i * 34 * u - 5 * u, y1 - 70 * u, 10 * u, 70 * u, "#f6f2e4"); poly(c, [[px - 96 * u, y1 - 70 * u], [px, y1 - 120 * u], [px + 96 * u, y1 - 70 * u]], "#3f9a8a"); rect(px - 100 * u, y1 - 74 * u, 200 * u, 6 * u, "#c9c2ac"); across(150, 0, (x, r, i) => { if (i % 3) return; rect(x + 30 * u, y1 - 40 * u, 5 * u, 40 * u, "#7a5a2a"); disc(c, x + 32 * u, y1 - 46 * u, 18 * u, "#3fa05a"); }); }
-    let y2 = island(1400, [30, 14, 60], "rgba(255,226,150,.9)"); // Snake Way: a shelf with a signpost
+    let y2 = island(1400, [30, 14, 60], "rgba(255,226,150,.9)"); // snake way: a shelf with a signpost
     if (y2 != null) across(200, 0, (x, r) => { rect(x + 60, y2 - 40 * u, 4 * u, 40 * u, "#c9a24a"); rect(x + 40, y2 - 52 * u, 44 * u, 14 * u, "#e8c870"); });
-    let y3 = Y(2100); // King Kai's planet: a tiny round world with a house, a tree and a car
+    let y3 = Y(2100); // king kai's planet: a tiny round world with a house, a tree and a car
     if (y3 < h * 1.6 && y3 > -h * 0.6) { const pr = w * 0.34, pcx = w * 0.5, pcy = y3 + pr; c.fillStyle = lg(c, 0, y3, 0, pcy + pr, [[0, "#7fd05a"], [1, "#2f7a3a"]]); c.beginPath(); c.arc(pcx, pcy, pr, 0, TAU); c.fill(); c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 2; c.stroke(); c.fillStyle = "#f2e8c8"; c.fillRect(pcx - 26 * u, y3 - 34 * u, 52 * u, 34 * u); c.fillStyle = "#c93a2b"; c.beginPath(); c.arc(pcx, y3 - 34 * u, 30 * u, Math.PI, 0); c.fill(); rect(pcx - 6 * u, y3 - 18 * u, 12 * u, 18 * u, "#5a3a22"); rect(pcx + 70 * u, y3 - 22 * u, 6 * u, 22 * u, "#5a3a22"); disc(c, pcx + 73 * u, y3 - 30 * u, 18 * u, "#2c7a3a"); }
-    let y4 = island(2900, [255, 226, 160], "rgba(255,250,210,.95)"); // Grand Kai's planet: a big yellow arch building
+    let y4 = island(2900, [255, 226, 160], "rgba(255,250,210,.95)"); // grand kai's planet: a big yellow arch building
     if (y4 != null) { const px = w * 0.5; rect(px - 120 * u, y4 - 80 * u, 240 * u, 80 * u, "#ffe8a0"); c.fillStyle = "#f4c84a"; c.beginPath(); c.arc(px, y4 - 80 * u, 60 * u, Math.PI, 0); c.fill(); c.fillStyle = "#3a6ad0"; c.beginPath(); c.moveTo(px - 26 * u, y4); c.lineTo(px - 26 * u, y4 - 40 * u); c.quadraticCurveTo(px, y4 - 62 * u, px + 26 * u, y4 - 40 * u); c.lineTo(px + 26 * u, y4); c.fill(); across(140, 10, (x, r, i) => { if (i % 2) disc(c, x + 40, y4 - 5 * u, 14 * u, "#7fd05a"); }); }
-    let y5 = island(3700, [140, 210, 190], "rgba(255,255,255,.95)"); // the Sacred World of the Kai: white stone and floating isles
+    let y5 = island(3700, [140, 210, 190], "rgba(255,255,255,.95)"); // the sacred world of the kai: white stone and floating isles
     if (y5 != null) across(210, 0, (x, r) => { const hh = (40 + r() * 70) * u; rect(x + 30, y5 - hh, 22 * u, hh, "#f4faf4"); poly(c, [[x + 24, y5 - hh], [x + 41 * u / 2 + 30, y5 - hh - 22 * u], [x + 56 * u, y5 - hh]], "#c9e8dc"); });
-    let y6 = island(4500, [255, 244, 214], "rgba(255,226,140,1)"); // Zeno's Palace: white and gold, pillars that go on
+    let y6 = island(4500, [255, 244, 214], "rgba(255,226,140,1)"); // zeno's palace: white and gold, pillars that go on
     if (y6 != null) across(190, 0, (x) => { rect(x, y6 - 260 * u, 42 * u, 260 * u, lg(c, x, 0, x + 42 * u, 0, [[0, "#fffdf0"], [1, "#e8d49a"]])); rect(x - 8, y6 - 266 * u, 42 * u + 16, 10, "#ffe9a8"); rect(x - 6, y6 - 12, 42 * u + 12, 12, "#ffe9a8"); glow(c, x + 20 * u, y6 - 130 * u, 90, "255,226,150", 0.16); });
     const mot = wt("snake") + wt("kingkai") + wt("kai") * 0.7 + wt("zeno");
     if (mot > 0.02) for (const p of N.motes) { const px = p.x * w + Math.sin(t * 0.6 + p.ph) * 14, py = h - ((p.y * h + t * p.sp * 4) % h); glow(c, px, py, 3.2 * p.s, wt("zeno") > 0.3 ? "255,226,150" : "190,210,255", 0.8 * Math.min(1, mot)); }
@@ -971,9 +978,9 @@
   K.journeys.ascend = ascend;
 
   // ====================================================================================================================
-  //   JUJUTSU KAISEN: THE DESCENT
-  //   A finger of Sukuna sinks from Tokyo Jujutsu High, through Shibuya Station and the Culling Game's barrier, into Gojo's
-  //   Unlimited Void, Jogo's Coffin of the Iron Mountain and, at the bottom, the Malevolent Shrine. Depth is in metres.
+  //   jujutsu kaisen: the descent
+  //   a finger of sukuna sinks from tokyo jujutsu high, through shibuya station and the culling game's barrier, into gojo's
+  //   unlimited void, jogo's coffin of the iron mountain and, at the bottom, the malevolent shrine depth is in metres
   // ====================================================================================================================
   const JW = [ // sky top, middle, horizon by depth
     [-300, [40, 20, 70, 150, 50, 90, 255, 130, 90]], [450, [40, 20, 70, 150, 50, 90, 255, 130, 90]],
@@ -995,7 +1002,7 @@
     };
     return JN;
   }
-  function finger(c, x, y, R, ang, t) { // Sukuna's finger: a dried finger wrapped in dark flame
+  function finger(c, x, y, R, ang, t) { // sukuna's finger: a dried finger wrapped in dark flame
     c.save(); c.translate(x, y); c.rotate(ang);
     for (let i = 0; i < 4; i++) { c.fillStyle = "rgba(" + (i % 2 ? "120,20,60" : "30,0,20") + ",.55)"; c.beginPath(); const fl = Math.sin(t * 5 + i * 1.7) * R * 0.2; c.moveTo(-R * 0.4, R * 0.2); c.quadraticCurveTo(-R * (0.7 + i * 0.1), -R * 0.6 + fl, -R * 0.1 + i * R * 0.1, -R * (1.2 + i * 0.2) + fl); c.quadraticCurveTo(R * 0.3, -R * 0.4, R * 0.4, R * 0.2); c.fill(); }
     c.fillStyle = lg(c, -R * 0.3, 0, R * 0.3, 0, [[0, "#6a3a2a"], [0.5, "#a8674a"], [1, "#4a2418"]]);
@@ -1012,6 +1019,7 @@
     c.fillStyle = "rgba(255,255,255,.9)"; c.beginPath(); c.ellipse(x, y + 1 * s, 2 * s, 4 * s, 0, 0, TAU); c.fill();
   }
 
+  // does what it says
   function descend(c, now, t, g) {
     const w = g.w, h = g.h, hook = g.hook, N = descentWorld();
     const ppm = h / 900, ax = w * (g.hx || 0.5), ay = h * (g.ay || 0.36), u = h / 600, going = K.D.dur > 0 && now < K.D.t0 + K.D.dur;
@@ -1022,7 +1030,7 @@
     const voi = smooth(1950, 2300, hook) * (1 - smooth(2850, 3200, hook)), cof = smooth(2850, 3200, hook) * (1 - smooth(3650, 4000, hook)), shr = smooth(3650, 4000, hook);
     const rect = (x, y, bw, bh, f) => { c.fillStyle = f; c.fillRect(x, y, bw, bh); };
 
-    // --- Tokyo Jujutsu High at dusk: tiled temple roofs, lanterns and stone steps ---
+    // --- tokyo jujutsu high at dusk: tiled temple roofs, lanterns and stone steps ---
     if (hs > 0.02) {
       c.save(); c.globalAlpha = hs;
       glow(c, w * 0.78, Y(0, 0.2) - h * 0.2, h * 0.7, "255,150,90", 0.4); disc(c, w * 0.78, Y(0, 0.2) - h * 0.2, h * 0.07, "rgba(255,226,190,.95)");
@@ -1030,7 +1038,7 @@
       const sy = Y(60); if (sy < h + 20) { for (let i = 0; i < 9; i++) { const lx = (i + 0.5) * w / 9, ly = Y(120 + (i % 3) * 30); glow(c, lx, ly, 26 * u, "255,150,60", 0.5); c.fillStyle = "#e0602a"; c.beginPath(); c.ellipse(lx, ly, 6 * u, 9 * u, 0, 0, TAU); c.fill(); rect(lx - 0.5, ly - 40 * u, 1.5, 40 * u, "#2a1a1a"); } rect(0, Y(240), w, h, "#2a1a30"); for (let k = 0; k < 8; k++) rect(0, Y(240 + k * 40), w, 3, "rgba(255,255,255,.1)"); }
       c.restore();
     }
-    // --- Shibuya: towers, neon and eyes in the windows ---
+    // --- shibuya: towers, neon and eyes in the windows ---
     if (shi > 0.02) {
       c.save(); c.globalAlpha = shi;
       const cols = Math.ceil(w / (84 * u)) + 1;
@@ -1040,14 +1048,14 @@
       c.strokeStyle = "rgba(180,200,255,.35)"; c.lineWidth = 2; c.beginPath(); c.arc(cx0, cy0 + h * 0.5, w * 0.55, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
       c.restore();
     }
-    // --- the Culling Game: a colony under a lattice of barriers ---
+    // --- the culling game: a colony under a lattice of barriers ---
     if (cul > 0.02) {
       c.save(); c.globalAlpha = cul;
       c.strokeStyle = "rgba(255,80,140,.4)"; c.lineWidth = 1.5; for (let i = 0; i < 14; i++) { const yy = Y(1300 + i * 70); c.beginPath(); c.moveTo(0, yy); for (let x = 0; x <= w; x += 20) c.lineTo(x, yy + Math.sin(x * 0.02 + i + t * 0.5) * 8 * u); c.stroke(); } for (let i = 0; i < 12; i++) { const xx = (i + 0.5) * w / 12; c.beginPath(); c.moveTo(xx, Y(1250)); c.lineTo(xx + Math.sin(i) * 30, Y(2050)); c.stroke(); }
       for (let i = 0; i < 7; i++) { const bx = w * (0.05 + i * 0.15), bh = (90 + hash(i * 3) * 120) * u, by = Y(1500 + hash(i) * 400); poly(c, [[bx, by + bh], [bx + 10 * u, by], [bx + 40 * u, by + 14 * u], [bx + 60 * u, by + bh]], "#1a0a28"); glow(c, bx + 30 * u, by + 30 * u, 40 * u, "255,60,120", 0.25); }
       c.restore();
     }
-    // --- Unlimited Void: a white-blue cosmos of streaming information ---
+    // --- unlimited void: a white-blue cosmos of streaming information ---
     if (voi > 0.02) {
       c.save(); c.globalAlpha = voi;
       for (const s of N.stars) { const a = s.a * (0.55 + 0.45 * Math.sin(t * 1.6 + s.ph)); c.fillStyle = "rgba(255,255,255," + a + ")"; c.beginPath(); c.arc(s.x * w, ((s.y * h * 1.4 - (hook - 2300) * ppm * 0.4) % h + h) % h, s.s, 0, TAU); c.fill(); }
@@ -1055,7 +1063,7 @@
       glow(c, w / 2, Y(2600), h * 0.7, "120,180,255", 0.2);
       c.restore();
     }
-    // --- the Coffin of the Iron Mountain: lava, a jagged mountain, embers ---
+    // --- the coffin of the iron mountain: lava, a jagged mountain, embers ---
     if (cof > 0.02) {
       c.save(); c.globalAlpha = cof;
       const my = Y(3600, 0.9); c.fillStyle = "#1a0606"; c.beginPath(); c.moveTo(0, my + h); c.lineTo(0, my + 40 * u); for (let x = 0; x <= w; x += 30) c.lineTo(x, my - (hash(x * 0.1) * 120 + 40 * Math.sin(x * 0.01)) * u); c.lineTo(w, my + 40 * u); c.lineTo(w, my + h); c.fill();
@@ -1063,7 +1071,7 @@
       c.restore();
     }
     for (const p of N.motes) { const mx = (((p.x * w + Math.sin(t * 0.5 + p.ph) * 18) % w) + w) % w, my2 = h - (((p.y * h + t * p.sp * 3) % h) + h) % h, k = cof + shr; if (k > 0.02) glow(c, mx, my2, 3 * p.s, shr > 0.4 ? "255,60,60" : "255,150,50", 0.8 * Math.min(1, k)); }
-    // --- the Malevolent Shrine: a river of blood, bone arches and a skull-faced shrine ---
+    // --- the malevolent shrine: a river of blood, bone arches and a skull-faced shrine ---
     if (shr > 0.02) {
       c.save(); c.globalAlpha = shr;
       const by = Y(4500, 0.9);
