@@ -12,7 +12,10 @@
         "Click the top player bar to open them too.",
         "On the menu, the open strip now shows that world's top 5 for today.",
         "The result screen has the leaderboard beside your poster now, with your answers underneath and what other players said.",
+        "More answers count now: modified souls like Kon, former Marines like Kuzan, Level 6 prisoners like Ace, Phantom Troupe as a group, and more.",
         "Copy result is the big button, and the copied text has a link back to the game. Save poster is the little arrow on the poster.",
+        "Hundreds of new questions in every world, from \"a female Devil Fruit user\" to \"a Konoha shinobi who has died\", so the days feel fresh for a lot longer.",
+        "A question never comes back within two days.",
       ],
     },
     {

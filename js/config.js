@@ -13,4 +13,6 @@ DOR.CONFIG = {
   PROMPTS_PER_DAY: 7,
   // utc day index of the first puzzle day (2026-11-29) days are whole utc days
   LAUNCH_DAY: Math.floor(Date.UTC(2026, 10, 29) / 86400000),
+  // from this utc day (2026-12-03) the no repeat rule is strict, see daily.js
+  STRICT_FROM: Math.floor(Date.UTC(2026, 11, 3) / 86400000),
 };

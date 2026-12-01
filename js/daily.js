@@ -34,7 +34,15 @@
       // a prompt with a start day (p.d) only joins the pool from that day, so older days keep the selection they always had
       const open = pool.filter((p) => (p.d == null || p.d <= start + i) && (p.u == null || p.u > start + i)); // p.u: a retired prompt keeps appearing on the days before it was retired
       let cand = open.filter((p) => !banned.has(p.id));
-      if (cand.length < per) cand = open.slice();
+      if (cand.length < per) {
+        if (start + i >= DOR.CONFIG.STRICT_FROM) {
+          // from this day on the two day rule is strict: when too few prompts are fresh, top up with the ones from two days ago
+          // (never yesterday's), so a prompt still never shows up two days in a row
+          const yest = new Set(i >= 1 ? sel[i - 1].map((p) => p.id) : []);
+          cand = cand.concat(open.filter((p) => banned.has(p.id) && !yest.has(p.id)));
+          if (cand.length < per) cand = open.slice();
+        } else cand = open.slice(); // days before it keep the pick they always had
+      }
       const rnd = mulberry32(Math.imul(start + i, 2654435761));
       if (pool.some((p) => p.g)) {
         // a world whose prompts are tagged with a group (all the blood types, all the divisions...) never draws two
