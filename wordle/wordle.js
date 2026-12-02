@@ -18,6 +18,29 @@
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
 
+  // ---------- sound, same corner controls and background noise as the other game ----------
+  let bed = 0.26; // the background sits a bit lower while you are mid hunt
+  DOR.audio.init(); // the mute and volume choice is shared with the main game
+  if (mode) DOR.audio.setStyle(mode.audioStyle);
+  function wake() { DOR.audio.unlock(); DOR.audio.ambience(bed); } // browsers only allow sound after a click or key press
+  (function () {
+    const btn = $("btn-sound"), vol = $("vol");
+    const paint = (silent, v) => {
+      btn.setAttribute("aria-pressed", String(silent));
+      btn.setAttribute("aria-label", silent ? "Unmute sound" : "Mute sound");
+      const pct = silent ? 0 : Math.round(v * 100);
+      vol.value = String(pct); vol.style.setProperty("--fill", pct + "%"); vol.setAttribute("aria-valuetext", pct + " percent");
+    };
+    paint(DOR.audio.isMuted(), DOR.audio.getVolume()); DOR.audio.onMute(paint);
+    btn.addEventListener("click", () => { wake(); DOR.audio.setMuted(!DOR.audio.isMuted()); });
+    vol.addEventListener("input", () => { wake(); DOR.audio.setVolume(Number(vol.value) / 100); });
+    vol.addEventListener("change", () => DOR.audio.knock());
+    document.addEventListener("pointerdown", wake, { once: true });
+    document.addEventListener("keydown", wake, { once: true });
+    // buttons knock like wood, except guess which has its own dings
+    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".btn"); if (b && !b.closest("#form")) DOR.audio.knock(); });
+  })();
+
   // ---------- the world menu, shown when the address names no world ----------
   const BANNERS = { onepiece: "one-piece-trivia", naruto: "naruto-trivia", bleach: "bleach-trivia" };
   function pickWorld() {
@@ -127,6 +150,8 @@
     let practice = false, target, guesses;
     let started = 0, ended = 0, startCall = Promise.resolve(), showBoardNow = false, renaming = false, hintOpen = false, gaveUp = false, sureTimer = 0;
     const online = DOR.board.enabled();
+    const wide = window.matchMedia("(min-width: 960px)"); // room for the board to sit beside the game
+    document.body.classList.toggle("has-side", online);
     const myName = () => { const n = String(DOR.store.get("dor:name", "") || "").trim().slice(0, 18); return n && DOR.names.isClean(n) ? n : ""; };
     const seconds = () => Math.max(0, Math.round(((ended || Date.now()) - started) / 1000));
     const save = () => { if (!practice) write(saveKey, { day: day, guesses: guesses.map((g) => g.n), done: over(), gaveUp: gaveUp, started: started, ended: ended }); };
@@ -200,8 +225,9 @@
       loadBoard();
     }
     function paintBoard() {
-      $("lb-toggle").hidden = !online || (over() && !practice);
-      $("lb").hidden = !online || !(showBoardNow || (over() && !practice));
+      const always = wide.matches || (over() && !practice); // desktop keeps it open, phones until you ask or finish
+      $("lb-toggle").hidden = !online || always;
+      $("lb").hidden = !online || !(always || showBoardNow);
       const ask = postable() && (renaming || !myName());
       $("lb-form").hidden = !ask;
       $("lb-rename").hidden = !postable() || ask;
@@ -280,6 +306,8 @@
       const best = won() ? 1 : Math.min(0.92, guesses.reduce((m, g) => Math.max(m, closeness(g)), 0));
       $("marker").style.left = "calc(" + best * 100 + "% - " + best * 40 + "px)";
       status();
+      bed = guesses.length && !over() ? 0.12 : 0.26;
+      DOR.audio.ambience(bed);
       paintBoard();
       $("form").hidden = over();
       $("giveup").hidden = over() || !guesses.length;
@@ -343,7 +371,7 @@
     function pick(i) {
       const s = shown[i];
       if (!s) return;
-      DOR.audio.unlock(true); // browsers only allow sound after a click or key press, true = no ocean in the background
+      wake();
       input.value = ""; shown = []; paint(); guess(s.c);
       if (!over()) input.focus({ preventScroll: true });
     }
@@ -374,11 +402,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(shareText()).then(() => done(true), () => done(false)); else done(false);
     });
 
-    DOR.audio.init(); // the mute choice is shared with the main game
-    const mute = $("mute");
-    const paintMute = () => { const off = DOR.audio.isMuted(); mute.textContent = off ? "Sound off" : "Sound on"; mute.setAttribute("aria-pressed", String(!off)); };
-    mute.addEventListener("click", () => { DOR.audio.unlock(true); DOR.audio.setMuted(!DOR.audio.isMuted()); paintMute(); });
-    paintMute();
+    wide.addEventListener("change", () => { if (target) paintBoard(); });
 
     window.WANTED = { compare, secretFor, suggest, saveKey }; // handy for poking at it from the console
     start(false);

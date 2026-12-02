@@ -358,14 +358,14 @@
   }
 
   // must be called from a user gesture the first time (browsers block audio otherwise)
-  function unlock(quiet) {
+  function unlock() {
     if (!E.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       try { E.ctx = new AC(); } catch (e) { return false; }
       E.master = makeMaster(E.ctx);
       E.master.gain.gain.value = level();
-      E.amb = startAmbience(E.ctx, E.master.input, quiet === true ? 0 : 0.2);
+      E.amb = startAmbience(E.ctx, E.master.input, 0.2);
     }
     if (E.ctx.state === "suspended") E.ctx.resume();
     return true;

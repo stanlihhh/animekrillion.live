@@ -83,6 +83,14 @@ body[data-mode="menu"] { background: linear-gradient(180deg, #070418, #15103a 55
 #hint { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 #hint-btn:disabled { opacity: .65; cursor: default; }
 #hint-text { margin: 0; max-width: 520px; padding: 14px 18px; font-size: 15px; line-height: 1.45; text-align: center; }
+/* desktop: the board stays open down the side while you guess. on phones these wrappers do nothing */
+@media (min-width: 960px) {
+  body.has-side #app { max-width: 1040px; }
+  body.has-side .play-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; gap: 0 26px; align-items: start; }
+  body.has-side .play-top, body.has-side .play-rest { grid-column: 1; min-width: 0; }
+  body.has-side #lb { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 76px; } /* 76 clears the sound button */
+  body.has-side #lb .board { max-height: max(160px, calc(100vh - 330px)); }
+}
 @media (max-width: 480px) {
   .panel.guess { padding: 16px 9px 12px; }
   .clues { gap: 3px; }

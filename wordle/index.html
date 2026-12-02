@@ -19,6 +19,12 @@
 <canvas id="fx" hidden aria-hidden="true"></canvas>
 <div class="menu-bg" id="menu-bg" aria-hidden="true"></div>
 <div id="ouch" aria-hidden="true"></div>
+<div class="soundbar" id="soundbar">
+  <input class="vol" id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+  <button class="sound" id="btn-sound" type="button" aria-pressed="false" aria-label="Mute sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
+  </button>
+</div>
 <main id="app">
   <!-- pick a world -->
   <section id="screen-pick" class="screen" hidden>
@@ -40,6 +46,8 @@
     <div class="voyage" aria-hidden="true"><div class="track"><img id="marker" src="../logo.svg" alt=""><span class="goal">?</span></div></div>
     <p id="status" class="chip" role="status">Loading&hellip;</p>
 
+    <div class="play-grid">
+    <div class="play-top">
     <form id="form" class="field" autocomplete="off" hidden>
       <div class="search">
         <input id="q" type="text" placeholder="Character name…" aria-label="Character name" aria-controls="list" maxlength="80">
@@ -59,6 +67,8 @@
       <button type="button" class="btn primary" id="copy">Copy result</button>
     </section>
 
+    </div>
+
     <section id="lb" class="panel" aria-label="Today's leaderboard" hidden>
       <h2>Today's leaderboard</h2>
       <p class="lb-how">Fewest guesses wins, then the fastest time from your first guess.</p>
@@ -71,11 +81,14 @@
       <p class="lb-rename"><button type="button" class="linkish" id="lb-rename" hidden>Not you? Change the name</button></p>
     </section>
 
+    <div class="play-rest">
     <ol id="guesses" reversed></ol>
 
     <p class="key chip"><i class="g"></i> right <i class="y"></i> close <i class="r"></i> wrong <i class="u"></i> unknown &nbsp; ▲ higher or later &nbsp; ▼ lower or earlier</p>
-    <p class="extra"><button type="button" class="btn ghost small" id="lb-toggle" hidden>Leaderboard</button> <button type="button" class="btn ghost small" id="giveup" hidden>Give up</button> <button type="button" class="btn ghost small" id="practice">Practice a random one</button> <button type="button" class="btn ghost small" id="daily" hidden>Back to today's</button> <button type="button" class="btn ghost small" id="mute">Sound on</button></p>
+    <p class="extra"><button type="button" class="btn ghost small" id="lb-toggle" hidden>Leaderboard</button> <button type="button" class="btn ghost small" id="giveup" hidden>Give up</button> <button type="button" class="btn ghost small" id="practice">Practice a random one</button> <button type="button" class="btn ghost small" id="daily" hidden>Back to today's</button></p>
     <p class="credit chip" id="credit"></p>
+    </div>
+    </div>
   </section>
 </main>
 <script src="../js/config.js"></script>
