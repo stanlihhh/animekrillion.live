@@ -1,4 +1,10 @@
 /* one in a piece: parchment, ink and open sea*/
+#score-note { position: fixed; z-index: 30; right: 12px; bottom: 12px; width: min(300px, calc(100vw - 24px)); padding: 10px 14px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--paper-edge); border-radius: 8px; box-shadow: var(--shadow); font-size: 14px; }
+#score-note p { margin: 4px 0 8px; color: var(--ink-soft); }
+#score-note div { display: flex; justify-content: space-between; gap: 10px; }
+#score-note button { color: var(--ink); text-decoration: underline; }
+
 :root {
   --bg: #e9dcb8;
   --bg-2: #dccb9d;

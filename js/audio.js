@@ -6,7 +6,7 @@
 
   // ---------------- plan (pure) ----------------
   const GAPS = [0.09, 0.075, 0.06, 0.05, 0.045]; // seconds between coin clinks, per tier
-  const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25 };
+  const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25, ding: 0.5, dink: 0.3, ouch: 0.4 };
 
   // tier: 0..4, or null for a miss returns events sorted by time
   function sfxPlan(tier) {
@@ -40,6 +40,21 @@
     }
     ev.sort((a, b) => a.t - b.t);
     return ev;
+  }
+
+  // the wordle: marks are one letter per clue (g right, y close). a wrong guess says ouch straight away, then each
+  // clue that landed dings when its tile flips (start + index * gap), climbing a note every time
+  const SCALE = [880, 987.8, 1174.7, 1318.5, 1568, 1760, 1975.5, 2349.3, 2637, 3136];
+  function guessPlan(marks, solved, start, gap) {
+    const ev = solved ? [] : [{ t: 0, kind: "ouch" }];
+    let step = 0;
+    marks.forEach((m, i) => {
+      if (m !== "g" && m !== "y") return;
+      const f = SCALE[Math.min(step++, SCALE.length - 1)];
+      ev.push({ t: start + i * gap, kind: m === "g" ? "ding" : "dink", f: m === "g" ? f : f / 2 });
+    });
+    if (solved) [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => ev.push({ t: start + marks.length * gap + k * 0.085, kind: "chime", f: f }));
+    return ev.sort((a, b) => a.t - b.t);
   }
 
   const lockPlan = () => [{ t: 0, kind: "lock" }];
@@ -228,6 +243,32 @@
         o.connect(lp); lp.connect(g); g.connect(out); o.start(t + d); o.stop(t + d + 0.14);
       });
     },
+    // right: a clean little bell
+    ding(ctx, out, t, e) {
+      [[1, 0.13, 0.38], [2, 0.05, 0.22], [3.01, 0.025, 0.12]].forEach((p) => {
+        const g = ctx.createGain(); g.connect(out);
+        env(ctx, g, t, p[1], 0.003, p[2]);
+        osc(ctx, "sine", e.f * p[0], t, p[2] + 0.05, g, 1);
+      });
+    },
+    // close: a softer, duller tap of the same note
+    dink(ctx, out, t, e) {
+      const g = ctx.createGain(); g.connect(out);
+      env(ctx, g, t, 0.1, 0.004, 0.16);
+      osc(ctx, "triangle", e.f, t, 0.2, g, 1);
+    },
+    // wrong: a thump in the gut and a short slap
+    ouch(ctx, out, t) {
+      const o = ctx.createOscillator(); o.type = "square";
+      o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.2);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+      const g = ctx.createGain(); env(ctx, g, t, 0.3, 0.003, 0.24);
+      o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + 0.3);
+      const s = ctx.createBufferSource(); s.buffer = noise(ctx, 0.1, false);
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 0.7;
+      const sg = ctx.createGain(); env(ctx, sg, t, 0.14, 0.001, 0.07);
+      s.connect(bp); bp.connect(sg); sg.connect(out); s.start(t); s.stop(t + 0.1);
+    },
     // a soft wooden knock for buttons
     knock(ctx, out, t) {
       const o = ctx.createOscillator(); o.type = "sine";
@@ -317,14 +358,14 @@
   }
 
   // must be called from a user gesture the first time (browsers block audio otherwise)
-  function unlock() {
+  function unlock(quiet) {
     if (!E.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       try { E.ctx = new AC(); } catch (e) { return false; }
       E.master = makeMaster(E.ctx);
       E.master.gain.gain.value = level();
-      E.amb = startAmbience(E.ctx, E.master.input, 0.2);
+      E.amb = startAmbience(E.ctx, E.master.input, quiet === true ? 0 : 0.2);
     }
     if (E.ctx.state === "suspended") E.ctx.resume();
     return true;
@@ -343,6 +384,10 @@
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, nopePlan(), E.master.input, E.ctx.currentTime + 0.005);
   }
+  function guess(plan) {
+    if (!E.ctx || silent()) return;
+    renderPlan(E.ctx, plan, E.master.input, E.ctx.currentTime + 0.01);
+  }
   function knock() {
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, [{ t: 0, kind: "knock" }], E.master.input, E.ctx.currentTime + 0.01);
@@ -358,7 +403,7 @@
   });
 
   DOR.audio = {
-    sfxPlan: sfxPlan, planDuration: planDuration, coinTimes: coinTimes, timeline: timeline, lockPlan: lockPlan, nopePlan: nopePlan,
+    guessPlan: guessPlan, guess: guess, sfxPlan: sfxPlan, planDuration: planDuration, coinTimes: coinTimes, timeline: timeline, lockPlan: lockPlan, nopePlan: nopePlan,
     renderPlan: renderPlan, makeMaster: makeMaster, startAmbience: startAmbience,
     unlock: unlock, play: play, lock: lock, nope: nope, knock: knock, ambience: ambience,
     setMuted: setMuted, isMuted: silent, setVolume: setVolume, getVolume: () => E.volume,

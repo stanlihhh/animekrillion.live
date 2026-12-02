@@ -108,6 +108,16 @@
     } finally { inFlight.delete(lock); }
   }
 
+  // what players picked over the last 30 days, not counting today: { promptId: { total, answers: { name: n } } }
+  // null on any trouble or with no history, and the game then scores by chapters alone
+  async function pickStats(modeId) {
+    if (!enabled()) return null;
+    try {
+      const d = await call("pick_stats", { p_mode: modeId }, 4000);
+      return d && typeof d === "object" && !Array.isArray(d) && Object.keys(d).length ? d : null;
+    } catch (e) { return null; }
+  }
+
   // stores your answer to a prompt and returns {same, total}: how many other players had given this exact answer, and how
   // many had answered the prompt, before you returns null on any trouble (the game then pays the full reward)
   async function crowdPick(modeId, day, promptId, answerName, store) {
@@ -159,5 +169,33 @@
     } catch (e) { return null; }
   }
 
-  DOR.board = { top: top, replies: replies, report: report, crowdPick: crowdPick, dayPicks: dayPicks, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
+  // ---------- anime wordle and the front page ----------
+  const shown = (r) => (DOR.names ? DOR.names.display : (x) => x)(String(r && r.name != null ? r.name : "?").slice(0, 18));
+  // minutes and seconds, with hours only when needed
+  const clock = (s) => { s = Math.max(0, Math.round(num(s))); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(s % 60).padStart(2, "0"); };
+
+  // tells the server the clock has started on today's character, fails quietly
+  async function wordleStart(world, day, store) {
+    if (!enabled()) return false;
+    try { await call("wordle_start", { p_world: world, p_day: day, p_player: playerId(store || DOR.store) }, 6000); return true; } catch (e) { return false; }
+  }
+  // records a solved character, safe to call again (the first result stands, only the name can change)
+  async function wordleFinish(world, day, guesses, seconds, name, store) {
+    if (!enabled()) return false;
+    try { await call("wordle_finish", { p_world: world, p_day: day, p_player: playerId(store || DOR.store), p_guesses: guesses, p_seconds: Math.max(0, Math.min(86400, Math.round(seconds))), p_name: name || null }); return true; } catch (e) { return false; }
+  }
+  // today's board for a world, already ordered best first (throws when it cannot be reached)
+  async function wordleBoard(world, store) {
+    const rows = await call("wordle_board", { p_world: world, p_player: playerId(store || DOR.store) }, 6000);
+    return (Array.isArray(rows) ? rows : []).map((r, i) => ({ rank: i + 1, name: shown(r), guesses: num(r.guesses), seconds: num(r.seconds), mine: r.mine === true }));
+  }
+  // the front page's two top fives, empty on any trouble
+  async function topList(fn, shape, store) {
+    if (!enabled()) return [];
+    try { const rows = await call(fn, { p_player: playerId(store || DOR.store) }, 6000); return (Array.isArray(rows) ? rows : []).slice(0, 5).map((r, i) => Object.assign({ rank: i + 1, name: shown(r), mine: r.mine === true }, shape(r))); } catch (e) { return []; }
+  }
+  const topPlayers = (store) => topList("top_players", (r) => ({ points: num(r.points) }), store);
+  const wordleTop = (store) => topList("wordle_top", (r) => ({ solved: num(r.solved), guesses: num(r.guesses), seconds: num(r.seconds) }), store);
+
+  DOR.board = { clock: clock, wordleStart: wordleStart, wordleFinish: wordleFinish, wordleBoard: wordleBoard, wordleTop: wordleTop, topPlayers: topPlayers, pickStats: pickStats, top: top, replies: replies, report: report, crowdPick: crowdPick, dayPicks: dayPicks, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
 })();

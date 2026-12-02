@@ -14,6 +14,7 @@
   let endReason = ""; // why a prompt ended with a miss: "timeout" or "skip"
   let tickId = null, deadline = 0, countdownId = null, toastId = null;
 
+  let fameMap = null; // what players have picked lately, when the server can say
   const K = (name) => DOR.modeKey(mode, name); // saved-data keys are per world
   const runKey = (d) => K("run:" + d);
   const tierName = (t) => data.tiers[t].name;
@@ -27,8 +28,9 @@
   }
 
   function show(name) {
-    ["menu", "title", "play", "name", "result", "error"].forEach((n) => { $("#screen-" + n).hidden = n !== name; });
+    ["home", "menu", "title", "play", "name", "result", "error"].forEach((n) => { $("#screen-" + n).hidden = n !== name; });
     document.body.dataset.screen = name;
+    if (name === "play" || name === "menu" || name === "home") closeScoreNote();
     $("#btn-trophy").hidden = name !== "menu" || !DOR.board.enabled();
     const el = $("#screen-" + name);
     el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
@@ -241,7 +243,7 @@
     DOR.audio.lock(); // the snap of locking in, the instant you commit
     clearTimers();
     const settle = (crowd) => { // (a reload during the short wait is safe: nothing was recorded yet)
-      const entry = G.record(run, typed, ev, data.tiers, crowd);
+      const entry = G.record(run, typed, ev, data.tiers, crowd, ev.kind === "match" && fameMap ? fameMap.get(ev.answer.n) : null);
       save();
       showReveal(entry);
     };
@@ -302,6 +304,9 @@
     if (!hit) sub = endReason === "skip" ? "You skipped this one." : "The clock ran out.";
     else if (entry.c === 0) sub = mode.counts.deepCut;
     else sub = "In " + entry.c + " of " + data.chapter.toLocaleString("en-US") + " " + mode.counts.unit;
+    if (hit && entry.story != null && Math.abs(entry.base - entry.story) >= 5) {
+      sub += entry.base > entry.story ? " · players rarely pick this one (+" + (entry.base - entry.story) + ")" : " · a popular pick (−" + (entry.story - entry.base) + ")";
+    }
     $("#reveal-sub").textContent = sub;
     $("#reveal-crowd").textContent = hit ? crowdLine(entry) : "";
     const flag = $("#btn-flag");
@@ -695,7 +700,7 @@
   }
   function syncReportForm() {
     const k = $("#report-kind").value;
-    $("#report-ctx").textContent = reportCtx ? "About: " + reportCtx.text + " (" + mode.name + ")" : "";
+    $("#report-ctx").textContent = reportCtx ? "About: " + reportCtx.text + (mode ? " (" + mode.name + ")" : "") : "";
     $("#report-typed-label").textContent = k === "should-count" ? "What did you type?" : k === "wrong-answer" ? "Which answer shouldn't be there?" : "Which answer (if any)?";
   }
   function openReport() {
@@ -712,7 +717,7 @@
     const kind = $("#report-kind").value, typed = $("#report-typed").value, msg = $("#report-msg").value;
     if (!typed.trim() && !msg.trim()) { $("#report-status").textContent = "Write a little something first."; return; }
     $("#report-send").disabled = true; $("#report-status").textContent = "Sending\u2026";
-    const ok = await DOR.board.report({ mode: mode ? mode.id : "menu", day: day, kind: kind, prompt: reportCtx ? reportCtx.id + ": " + reportCtx.text : "", typed: typed, message: msg });
+    const ok = await DOR.board.report({ mode: mode ? mode.id : "menu", day: day || DOR.dayIndex(), kind: kind, prompt: reportCtx ? reportCtx.id + ": " + reportCtx.text : "", typed: typed, message: msg });
     if (ok) { $("#report-status").textContent = "Sent. Thank you!"; setTimeout(() => { const d = $("#dlg-report"); if (d.open) d.close(); }, 900); }
     else { $("#report-status").textContent = "Couldn't send that. Check your connection and try again."; $("#report-send").disabled = false; }
   }
@@ -820,7 +825,6 @@
   }
 
   // ---------- worlds and the menu ----------
-  const WIDE_MENU = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)"); // the menu shows strips, not the list
   const BANNERS = { onepiece: "one-piece-trivia", naruto: "naruto-trivia", bleach: "bleach-trivia", hxh: "hunter-x-hunter-trivia", deathnote: "death-note-trivia", dragonball: "dragon-ball-trivia", jjk: "jujutsu-kaisen-trivia" };
   const moneyFor = (m, points) => m.currency.symbol + " " + Math.round(DOR.bounty(points)).toLocaleString("en-US");
 
@@ -838,86 +842,80 @@
     return { line: line, streak: streak, done: n >= CFG.PROMPTS_PER_DAY };
   }
 
+  // the front page: pick a game, with the bulletin board under it
+  function showHome() {
+    clearTimers(); clearInterval(countdownId); busy = false;
+    mode = null;
+    document.body.dataset.mode = "menu"; // shares the night sky with the world menu
+    document.title = "animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter";
+    $("#menu-bg").innerHTML = "";
+    showGames();
+    DOR.scene.setTheme(DOR.MODES[DOR.dayIndex() % DOR.MODES.length].theme); // a different world's pixel scene each day
+    DOR.scene.setMode("title");
+    DOR.audio.ambience(0.26);
+    show("home");
+  }
+  // the two games as the same strips the world menu uses, the live pixel scene stays behind them
+  function showGames() {
+    const strips = DOR.strips($("#games"), null);
+    const go = (id, then) => () => { try { localStorage.setItem("dor:lastGame", id); } catch (e) { /* private mode */ } then(); };
+    const k = strips.add({
+      id: "krillion", icon: "logo.svg", name: "Anime Krillion", vname: "Krillion", series: DOR.MODES.length + " worlds",
+      blurb: "Seven questions a day. The rarer your answer, the bigger your reward.", status: "New questions daily",
+      banner: "banners/one-piece-trivia", pick: go("krillion", () => navigate("krillion")),
+    });
+    const w = strips.add({
+      id: "wordle", icon: "logo-wordle.svg", name: "Anime Wordle", vname: "Wordle", series: "3 worlds",
+      blurb: "Find the mystery character, guess as much as you like. One Piece, Naruto and Bleach.", status: "New characters daily",
+      banner: "banners/naruto-trivia", pick: go("wordle", () => { location.href = "wordle/"; }),
+    });
+    const tiles = document.createElement("span"); tiles.className = "mc-tiles"; tiles.setAttribute("aria-hidden", "true");
+    ["g", "r", "y", "g", "q"].forEach((c) => { const t = document.createElement("i"); t.className = c; if (c === "q") t.textContent = "?"; tiles.append(t); });
+    w.append(tiles);
+    // the best players of each game, on its strip
+    if (DOR.board.enabled() && DOR.strips.wide.matches) {
+      DOR.board.topPlayers().then((rows) => k.setTop("Top players", rows.map((r) => Object.assign({ value: r.points.toLocaleString("en-US") + " pts" }, r))));
+      DOR.board.wordleTop().then((rows) => w.setTop("Top players", rows.map((r) => Object.assign({ value: r.solved + " solved \u00b7 " + r.guesses + " avg" }, r))));
+    }
+    let last = null;
+    try { last = localStorage.getItem("dor:lastGame"); } catch (e) { /* private mode */ }
+    strips.start(last || "krillion");
+  }
+  function giveFeedback() {
+    openReport();
+    reportCtx = { id: "scoring", text: "The new scoring" };
+    $("#report-kind").value = "other"; syncReportForm();
+  }
+
   function showMenu() {
     clearTimers(); clearInterval(countdownId); busy = false;
     mode = null;
     document.body.dataset.mode = "menu";
     document.title = "animekrillion | Daily anime trivia: One Piece, Naruto, Bleach, Hunter x Hunter";
-    const box = $("#modes");
-    box.innerHTML = "";
-    // the page background fades to the world whose strip is open (wide screens): one soft, dimmed layer per world, reusing that world's loop
-    const mbg = $("#menu-bg"); mbg.innerHTML = "";
-    const bgLayers = {};
-    const setBg = (id) => { Object.keys(bgLayers).forEach((k) => bgLayers[k].classList.toggle("on", k === id)); };
+    // the page background fades to the world whose strip is open (wide screens)
+    const strips = DOR.strips($("#modes"), $("#menu-bg"));
     DOR.MODES.forEach((m) => {
       const st = modeStatus(m);
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "mode-card"; b.dataset.mode = m.id;
-      if (st.done) b.classList.add("done");
-      const img = document.createElement("img"); img.src = m.icon; img.alt = ""; img.width = 64; img.height = 64;
-      const body = document.createElement("span"); body.className = "mc-body";
-      const h = document.createElement("strong"); h.textContent = m.name;
-      const ser = document.createElement("span"); ser.className = "mc-series"; ser.textContent = m.series;
-      const bl = document.createElement("span"); bl.className = "mc-blurb"; bl.textContent = m.blurb;
-      const status = document.createElement("span"); status.className = "mc-status";
-      status.textContent = st.line + (st.streak > 0 ? " \u00b7 " + m.text.streakIcon + " " + st.streak + "-day streak" : "");
-      body.append(h, ser, bl, status);
-      // on wide screens with a mouse the cards become side-by-side strips (see worlds.css); these two parts only show there
-      const art = document.createElement("img"); art.className = "mc-art"; art.alt = ""; art.src = "banners/" + (BANNERS[m.id] || "one-piece-trivia") + ".png"; art.width = 240; art.height = 126;
-      const play = document.createElement("span"); play.className = "mc-play"; play.textContent = "Play";
-      const vname = document.createElement("span"); vname.className = "mc-vname"; vname.textContent = m.series;
-      // a short loop recorded from the world's own title scene; it plays while the strip is open (the still above is the fallback)
-      const anim = document.createElement("span"); anim.className = "mc-anim"; anim.setAttribute("aria-hidden", "true");
-      const frames = document.createElement("i"); anim.append(frames);
-      // the loops are fairly big, so the strip that starts open loads first and the rest follow a moment later (or when first opened)
-      const layer = document.createElement("span"); layer.className = "mb"; const bgFrames = document.createElement("i"); layer.append(bgFrames); mbg.append(layer); bgLayers[m.id] = layer;
-      let sheetLoaded = false;
-      const loadSheet = () => {
-        if (sheetLoaded) return; sheetLoaded = true;
-        const sheet = new Image(); sheet.onload = () => { frames.style.backgroundImage = "url(" + sheet.src + ")"; bgFrames.style.backgroundImage = "url(" + sheet.src + ")"; b.classList.add("animated"); };
-        sheet.src = "banners/" + (BANNERS[m.id] || "one-piece-trivia") + ".webp";
-      };
-      b.loadSheet = loadSheet;
-      // today's top five, shown on the open strip (wide screens only; see worlds.css) read at most once a minute per world
-      const top = document.createElement("span"); top.className = "mc-top"; top.setAttribute("aria-hidden", "true");
+      const b = strips.add({
+        id: m.id, icon: m.icon, name: m.name, vname: m.series, series: m.series, blurb: m.blurb, done: st.done,
+        status: st.line + (st.streak > 0 ? " \u00b7 " + m.text.streakIcon + " " + st.streak + "-day streak" : ""),
+        banner: "banners/" + (BANNERS[m.id] || "one-piece-trivia"),
+        pick: () => { try { localStorage.setItem("dor:lastWorld", m.id); } catch (e) { /* private mode */ } navigate(m.id); },
+      });
+      // today's top five, read at most once a minute per world
       let topAt = 0;
-      b.loadTop = () => {
-        if (!DOR.board.enabled() || !WIDE_MENU.matches || Date.now() - topAt < 60000) return;
+      b.onOpen = () => {
+        if (!DOR.board.enabled() || !DOR.strips.wide.matches || Date.now() - topAt < 60000) return;
         topAt = Date.now();
-        DOR.board.load("today", m.id).then((rows) => {
-          top.textContent = "";
-          if (!rows || !rows.length) { b.classList.remove("has-top"); return; }
-          const hd = document.createElement("span"); hd.className = "mt-head"; hd.textContent = "Top 5 today";
-          top.append(hd);
-          rows.slice(0, 5).forEach((r) => {
-            const row = document.createElement("span"); row.className = "mt-row"; if (r.mine) row.classList.add("me");
-            const rk = document.createElement("b"); rk.textContent = r.rank;
-            const nm = document.createElement("span"); nm.className = "mt-name"; nm.textContent = r.name;
-            const pt = document.createElement("span"); pt.className = "mt-pts"; pt.textContent = moneyFor(m, r.points);
-            row.append(rk, nm, pt); top.append(row);
-          });
-          b.classList.add("has-top");
-        }).catch(() => { topAt = 0; });
+        DOR.board.load("today", m.id).then((rows) => b.setTop("Top 5 today", (rows || []).map((r) => ({ rank: r.rank, name: r.name, mine: r.mine, value: moneyFor(m, r.points) })))).catch(() => { topAt = 0; });
       };
-      b.append(art, anim, img, vname, body, top, play);
-      b.addEventListener("click", () => { try { localStorage.setItem("dor:lastWorld", m.id); } catch (e) { /* private mode */ } navigate(m.id); });
-      const open = () => { loadSheet(); b.loadTop(); if (WIDE_MENU.matches) setBg(m.id); box.querySelectorAll(".mode-card.open").forEach((x) => x.classList.remove("open")); b.classList.add("open"); };
-      // a short pause before a strip opens, so the strips sliding open under the mouse do not make it flicker between neighbours
-      let hoverTimer = 0;
-      b.addEventListener("mouseenter", () => { clearTimeout(hoverTimer); hoverTimer = setTimeout(open, 45); });
-      b.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
-      b.addEventListener("focus", open);
-      box.append(b);
     });
-    // the strip that starts open: the world played last, else the first one that is not finished today
-    let first = null;
-    try { first = box.querySelector('.mode-card[data-mode="' + localStorage.getItem("dor:lastWorld") + '"]'); } catch (e) { first = null; }
-    const startOpen = first || box.querySelector(".mode-card:not(.done)") || box.firstElementChild;
-    startOpen.classList.add("open"); startOpen.loadSheet(); startOpen.loadTop(); if (WIDE_MENU.matches) setBg(startOpen.dataset.mode);
-    setTimeout(() => box.querySelectorAll(".mode-card").forEach((c) => c.loadSheet && c.loadSheet()), 2000);
+    let last = null;
+    try { last = localStorage.getItem("dor:lastWorld"); } catch (e) { /* private mode */ }
     DOR.scene.setMode("sea");
     DOR.audio.ambience(0.26);
     show("menu");
+    strips.start(last);
     showTopPlayer();
   }
 
@@ -951,12 +949,40 @@
     load();
     // resume: a finished day goes straight to the poster; a half-played one waits on the title screen
     if (G.isDone(run)) afterDone(); else renderTitle();
+    loadFame(m);
   }
 
-  // the address decides where we are: "#hxh" is a link straight into that world, no hash is the menu
+  // ---------- blended scoring ----------
+  function loadFame(m) {
+    fameMap = null;
+    if (day < CFG.FAME_FROM || !DOR.board.enabled()) return;
+    DOR.board.pickStats(m.id).then((stats) => {
+      if (!stats || mode !== m) return;
+      fameMap = DOR.fame.build(stats, data.prompts);
+      $("#how-reward").append(" Points also learn from what players actually pick, so a big name nobody thinks of can pay well.");
+      scoreNote();
+    });
+  }
+  const closeScoreNote = () => { const n = $("#score-note"); if (n) n.remove(); };
+  // a small corner card, shown until it is answered once, never over a question
+  function scoreNote() {
+    if (store.get("dor:scoreNote", false) || $("#score-note") || document.body.dataset.screen === "play") return;
+    const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+    const box = el("aside"); box.id = "score-note"; box.setAttribute("aria-label", "New scoring");
+    const done = () => { store.set("dor:scoreNote", true); closeScoreNote(); };
+    const ok = el("button", "Got it"); ok.type = "button"; ok.className = "linkish";
+    ok.addEventListener("click", done);
+    const fb = el("button", "Tell me what you think"); fb.type = "button"; fb.className = "linkish";
+    fb.addEventListener("click", () => { done(); giveFeedback(); });
+    const row = el("div"); row.append(fb, ok);
+    box.append(el("strong", "Scoring has changed"), el("p", "Points start from how often an answer shows up in the story, then shift with what players actually pick. Rarely picked means worth more."), row);
+    document.body.appendChild(box);
+  }
+
+  // the address decides where we are: "#hxh" is a link straight into that world, "#krillion" the world menu, no hash the front page
   function route() {
     const id = location.hash.slice(1);
-    if (DOR.modeById(id)) enterMode(id); else showMenu();
+    if (DOR.modeById(id)) enterMode(id); else if (id === "krillion") showMenu(); else showHome();
   }
   function navigate(id) {
     history.pushState(null, "", id ? "#" + id : location.pathname + location.search);
@@ -976,8 +1002,11 @@
       if (DOR.dayIndex() > day && !halfPlayed) { location.reload(); return; }
       if (G.isDone(run)) afterDone(); else showPrompt();
     });
-    $("#btn-menu").addEventListener("click", () => navigate(""));
-    $("#btn-menu2").addEventListener("click", () => navigate(""));
+    $("#btn-menu").addEventListener("click", () => navigate("krillion"));
+    $("#btn-menu2").addEventListener("click", () => navigate("krillion"));
+    $("#btn-home").addEventListener("click", () => navigate(""));
+    $("#btn-feedback").hidden = !DOR.board.enabled(); // feedback travels over the same connection as reports
+    $("#btn-feedback").addEventListener("click", giveFeedback);
     window.addEventListener("popstate", route);
     $("#name-form").addEventListener("submit", (e) => { e.preventDefault(); submitName($("#name-input").value); });
     $("#btn-save").addEventListener("click", savePoster);

@@ -7,7 +7,12 @@ DOR.COINS = [2, 4, 8, 14, 26];
 //   confidence = total / (total + k)            so a handful of players barely matters and a crowd matters fully
 // a reward is multiplied by (1 - cut) k=15 means 15 players give half the full effect
 DOR.CROWD = { K: 15, MAX_CUT: 0.7, GAMMA: 0.75 };
+// blended scoring: K = how many chances it takes for players' picks to count as much as the chapter value,
+// FULL = the pick rate that makes an answer worth the minimum. the same day cut is gentler while this is on
+DOR.FAME = { K: 25, FULL: 0.25, MAX_CUT: 0.4 };
 DOR.CONFIG = {
+  // first utc day that uses blended scoring (2026-12-03)
+  FAME_FROM: Math.floor(Date.UTC(2026, 11, 3) / 86400000),
   GAME_NAME: "One in a Piece",
   TIMER_SECONDS: 25,
   PROMPTS_PER_DAY: 7,

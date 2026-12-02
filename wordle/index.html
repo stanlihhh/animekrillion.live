@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'">
+<meta name="description" content="Free daily anime wordle: find the mystery character, with unlimited guesses. One Piece, Naruto and Bleach.">
+<link rel="canonical" href="https://animekrillion.live/wordle/">
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<title>Anime Wordle: guess the character | animekrillion</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/scenes.css">
+<link rel="stylesheet" href="../css/worlds.css">
+<link rel="stylesheet" href="wordle.css">
+</head>
+<body data-screen="title">
+<canvas id="scene" hidden aria-hidden="true"></canvas>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+<div class="menu-bg" id="menu-bg" aria-hidden="true"></div>
+<div id="ouch" aria-hidden="true"></div>
+<main id="app">
+  <!-- pick a world -->
+  <section id="screen-pick" class="screen" hidden>
+    <p class="menu-link"><a class="btn ghost small" href="../">&larr; Home</a></p>
+    <img class="logo" src="../logo-wordle.svg" alt="" width="64" height="64">
+    <p class="eyebrow">Anime Wordle</p>
+    <h1 class="brand menu-brand">Pick your world</h1>
+    <p class="tagline">A new character every day in each world. Unlimited guesses.</p>
+    <div class="modes" id="modes"></div>
+  </section>
+
+  <section id="screen-game" class="screen" hidden>
+    <p class="menu-link"><a class="btn ghost small" href="./">&larr; All worlds</a></p>
+    <img class="logo" id="logo" src="../logo.svg" alt="" width="64" height="64">
+    <p class="eyebrow">Anime Wordle</p>
+    <h1 class="brand" id="brand">Wanted</h1>
+    <p class="tagline" id="tagline"></p>
+
+    <div class="voyage" aria-hidden="true"><div class="track"><img id="marker" src="../logo.svg" alt=""><span class="goal">?</span></div></div>
+    <p id="status" class="chip" role="status">Loading&hellip;</p>
+
+    <form id="form" class="field" autocomplete="off" hidden>
+      <div class="search">
+        <input id="q" type="text" placeholder="Character name…" aria-label="Character name" aria-controls="list" maxlength="80">
+        <ul id="list" role="listbox" hidden></ul>
+      </div>
+      <button class="btn primary" type="submit">Guess</button>
+    </form>
+
+    <div id="hint" hidden>
+      <button type="button" class="btn ghost small" id="hint-btn" aria-controls="hint-text">Hint</button>
+      <p id="hint-text" class="panel" role="status" hidden></p>
+    </div>
+
+    <section id="end" class="panel" hidden>
+      <h2 id="end-title"></h2>
+      <p id="end-text"></p>
+      <button type="button" class="btn primary" id="copy">Copy result</button>
+    </section>
+
+    <section id="lb" class="panel" aria-label="Today's leaderboard" hidden>
+      <h2>Today's leaderboard</h2>
+      <p class="lb-how">Fewest guesses wins, then the fastest time from your first guess.</p>
+      <form id="lb-form" class="field" autocomplete="off" hidden>
+        <input id="lb-name" type="text" maxlength="18" placeholder="Your name" aria-label="Your name">
+        <button class="btn primary" type="submit">Post</button>
+      </form>
+      <p class="board-msg" id="lb-hint" role="status"></p>
+      <ol class="board" id="lb-rows"></ol>
+      <p class="lb-rename"><button type="button" class="linkish" id="lb-rename" hidden>Not you? Change the name</button></p>
+    </section>
+
+    <ol id="guesses" reversed></ol>
+
+    <p class="key chip"><i class="g"></i> right <i class="y"></i> close <i class="r"></i> wrong <i class="u"></i> unknown &nbsp; ▲ higher or later &nbsp; ▼ lower or earlier</p>
+    <p class="extra"><button type="button" class="btn ghost small" id="lb-toggle" hidden>Leaderboard</button> <button type="button" class="btn ghost small" id="giveup" hidden>Give up</button> <button type="button" class="btn ghost small" id="practice">Practice a random one</button> <button type="button" class="btn ghost small" id="daily" hidden>Back to today's</button> <button type="button" class="btn ghost small" id="mute">Sound on</button></p>
+    <p class="credit chip" id="credit"></p>
+  </section>
+</main>
+<script src="../js/config.js"></script>
+<script src="../js/modes.js"></script>
+<script src="../js/matcher.js"></script>
+<script src="../js/daily.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/board-config.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/board.js"></script>
+<script src="../js/scene.js"></script>
+<script src="../js/journeys.js"></script>
+<script src="../js/strips.js"></script>
+<script src="wordle.js"></script>
+</body>
+</html>

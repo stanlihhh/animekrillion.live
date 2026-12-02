@@ -63,8 +63,28 @@
 <div class="menu-bg" id="menu-bg" aria-hidden="true"></div>
 <main id="app">
 
-  <!-- MENU -->
+  <!-- HOME: pick a game, then the bulletin board -->
+  <section id="screen-home" class="screen" hidden>
+    <img class="logo" src="logo.svg" alt="" width="64" height="64">
+    <p class="eyebrow">animekrillion.live</p>
+    <h1 class="brand menu-brand">Pick a game</h1>
+    <p class="tagline">Daily anime games. Fresh ones every midnight UTC.</p>
+
+    <div class="modes games" id="games"></div>
+
+    <!-- the bulletin board: only the owner's own words go on it, exactly as written -->
+    <section class="bulletin" aria-label="Bulletin board">
+      <p class="sticky">bulletin board</p>
+      <article class="pin-big">
+        <p class="pin-msg">changed scoring so it works off player guesses more than chapter appearances now that we've reached 200-ish players. give feedback with the button beneath this message please!! let me know your thoughts. thanks.</p>
+        <button class="pix-btn" id="btn-feedback" type="button">give feedback</button>
+      </article>
+    </section>
+  </section>
+
+  <!-- MENU: the krillion worlds -->
   <section id="screen-menu" class="screen" hidden>
+    <p class="menu-link"><button class="linkish light" id="btn-home" type="button">&larr; Home</button></p>
     <img class="logo" src="logo.svg" alt="" width="64" height="64">
     <p class="eyebrow">animekrillion.live</p>
     <h1 class="brand menu-brand">Pick your world</h1>
@@ -488,6 +508,7 @@
 <script src="js/audio.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/journeys.js"></script>
+<script src="js/strips.js"></script>
 <script src="js/app.js"></script>
 <script src="js/patchnotes.js"></script>
 </body>
