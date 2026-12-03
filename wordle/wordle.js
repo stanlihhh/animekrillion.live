@@ -3,6 +3,7 @@
   "use strict";
   const DOR = window.DOR;
   const HINT_AFTER = 8; // wrong guesses before the hint opens up
+  const TRIM_DAY = 20791; // 4 dec 2026, when the daily answers dropped the really deep cuts
   const SHARE_ROWS = 8; // a long hunt only copies its last few rows, so the message stays pasteable
   const WORLDS = {
     onepiece: { title: "Wanted", tagline: "Find today's pirate (or marine, or anyone). Guess as much as you like.", card: "Wanted", wiki: ["One Piece Wiki", "https://onepiece.fandom.com"] },
@@ -94,16 +95,18 @@
     const byName = new Map(ALL.map((c) => [c.n, c]));
     const index = DOR.buildIndex(ALL);
     const secrets = ALL.filter((c) => c.secret);
+    const untrimmed = ALL.filter((c) => c.secret || c.was); // the longer list, only for days before the trim
     const day = Math.floor(Date.now() / 86400000);
     const saveKey = "wanted:daily:" + worldId;
 
     // a fixed shuffle of the possible secrets, walked one per day, so nobody repeats until all have had a turn
     function secretFor(d) {
-      let a = (0x51ab3 + worldId.length * 977) ^ Math.floor(d / secrets.length);
+      const pool = d < TRIM_DAY ? untrimmed : secrets;
+      let a = (0x51ab3 + worldId.length * 977) ^ Math.floor(d / pool.length);
       const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      const order = secrets.slice();
+      const order = pool.slice();
       for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      return order[d % secrets.length];
+      return order[d % pool.length];
     }
 
     // ---------- comparing (each column says how, see tools/build_wordle.py) ----------
