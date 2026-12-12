@@ -865,8 +865,8 @@
       banner: "banners/one-piece-trivia", pick: go("krillion", () => navigate("krillion")),
     });
     const w = strips.add({
-      id: "wordle", icon: "logo-wordle.svg", name: "Anime Wordle", vname: "Wordle", series: "3 worlds",
-      blurb: "Find the mystery character, guess as much as you like. One Piece, Naruto and Bleach.", status: "New characters daily",
+      id: "wordle", icon: "logo-wordle.svg", name: "Anime Wordle", vname: "Wordle", series: "4 worlds",
+      blurb: "Find the mystery character, guess as much as you like. One Piece, Naruto, Bleach and Dragon Ball.", status: "New characters daily",
       banner: "banners/naruto-trivia", pick: go("wordle", () => { location.href = "wordle/"; }),
     });
     const tiles = document.createElement("span"); tiles.className = "mc-tiles"; tiles.setAttribute("aria-hidden", "true");

@@ -89,7 +89,11 @@
     const q = normalize(typed);
     if (!q || q.length > MAX_INPUT) return NONE;
     const qc = q.replace(/ /g, "");
-    if (qc.length < 2) return NONE;
+    if (qc.length < 2) {
+      // one letter is never guessed at, but it is a real answer when that is exactly someone's name (L in Death Note)
+      const one = qc && index.exactC.get(qc);
+      return one ? result(index, one) : NONE;
+    }
     const qt = q.split(" ");
 
     // 1 exact (ignoring spaces/punctuation/order of words)

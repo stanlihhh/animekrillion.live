@@ -252,7 +252,7 @@
 
   // loads a world's data file once resolves with the data, or rejects if the file is missing or malformed
   const loading = {};
-  function loadMode(mode) {
+  function loadFile(mode) {
     const have = () => (window.DOR_DATASETS || {})[mode.id];
     if (have()) return Promise.resolve(have());
     if (loading[mode.id]) return loading[mode.id];
@@ -264,6 +264,16 @@
       document.head.append(s);
     });
     return loading[mode.id];
+  }
+
+  // the data file, then whatever the editor page has added on top (see live.js; a failure there leaves the file as it is)
+  const loaded = {};
+  function loadMode(mode) {
+    if (loaded[mode.id]) return loaded[mode.id];
+    const p = loadFile(mode).then((d) => (DOR.live ? DOR.live.apply(mode.id, d).then(() => d) : d));
+    loaded[mode.id] = p;
+    p.catch(() => { delete loaded[mode.id]; });
+    return p;
   }
 
   // makes a world the active one: its name, ranks, emoji, default name and currency are what the rest of the code reads

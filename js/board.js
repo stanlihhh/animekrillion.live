@@ -197,5 +197,5 @@
   const topPlayers = (store) => topList("top_players", (r) => ({ points: num(r.points) }), store);
   const wordleTop = (store) => topList("wordle_top", (r) => ({ solved: num(r.solved), guesses: num(r.guesses), seconds: num(r.seconds) }), store);
 
-  DOR.board = { clock: clock, wordleStart: wordleStart, wordleFinish: wordleFinish, wordleBoard: wordleBoard, wordleTop: wordleTop, topPlayers: topPlayers, pickStats: pickStats, top: top, replies: replies, report: report, crowdPick: crowdPick, dayPicks: dayPicks, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
+  DOR.board = { call: call, clock: clock, wordleStart: wordleStart, wordleFinish: wordleFinish, wordleBoard: wordleBoard, wordleTop: wordleTop, topPlayers: topPlayers, pickStats: pickStats, top: top, replies: replies, report: report, crowdPick: crowdPick, dayPicks: dayPicks, enabled: enabled, playerId: playerId, load: load, post: post, withRanks: withRanks, net: net };
 })();

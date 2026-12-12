@@ -20,6 +20,13 @@
 
   const cache = new WeakMap(); // pool -> selections by day offset from launch
 
+  // a question added from the editor (p.f = its first day) is always one of the seven on that day, so its author sees it at once
+  function firstDay(picked, open, thisDay, per) {
+    const must = open.filter((p) => p.f === thisDay).slice(0, per);
+    if (!must.length) return picked;
+    return must.concat(picked.filter((p) => must.indexOf(p) < 0)).slice(0, per);
+  }
+
   function promptsForDay(day, pool) {
     const per = DOR.CONFIG.PROMPTS_PER_DAY;
     const start = DOR.CONFIG.LAUNCH_DAY;
@@ -32,7 +39,9 @@
         if (i - back >= 0) sel[i - back].forEach((p) => banned.add(p.id));
       }
       // a prompt with a start day (p.d) only joins the pool from that day, so older days keep the selection they always had
-      const open = pool.filter((p) => (p.d == null || p.d <= start + i) && (p.u == null || p.u > start + i)); // p.u: a retired prompt keeps appearing on the days before it was retired
+      const thisDay = start + i;
+      // p.u: a retired prompt keeps appearing on the days before it was retired. p.off: [[from, back on]] switched off by the editor
+      const open = pool.filter((p) => (p.d == null || p.d <= thisDay) && (p.u == null || p.u > thisDay) && !(p.off && p.off.some((o) => thisDay >= o[0] && (o[1] == null || thisDay < o[1]))));
       let cand = open.filter((p) => !banned.has(p.id));
       if (cand.length < per) {
         if (start + i >= DOR.CONFIG.STRICT_FROM) {
@@ -59,14 +68,14 @@
           if (picked.length === per) break;
         }
         for (const p of cand) { if (picked.length >= per) break; if (picked.indexOf(p) < 0) picked.push(p); }
-        sel.push(picked);
+        sel.push(firstDay(picked, open, thisDay, per));
         continue;
       }
       for (let k = 0; k < per && k < cand.length; k++) {
         const j = k + Math.floor(rnd() * (cand.length - k));
         [cand[k], cand[j]] = [cand[j], cand[k]];
       }
-      sel.push(cand.slice(0, per));
+      sel.push(firstDay(cand.slice(0, per), open, thisDay, per));
     }
     return sel[target];
   }

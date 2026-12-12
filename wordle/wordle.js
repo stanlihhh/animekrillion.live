@@ -9,6 +9,7 @@
     onepiece: { title: "Wanted", tagline: "Find today's pirate (or marine, or anyone). Guess as much as you like.", card: "Wanted", wiki: ["One Piece Wiki", "https://onepiece.fandom.com"] },
     naruto: { title: "Bingo Book", tagline: "Find today's shinobi. Guess as much as you like.", card: "Bingo Book", wiki: ["Narutopedia", "https://naruto.fandom.com"] },
     bleach: { title: "Soul Search", tagline: "Find today's soul. Guess as much as you like.", card: "Soul Register", wiki: ["Bleach Wiki", "https://bleach.fandom.com"] },
+    dragonball: { title: "Dragon Radar", tagline: "Find today's fighter. Guess as much as you like.", card: "Radar Scan", wiki: ["Dragon Ball Wiki", "https://dragonball.fandom.com"] },
   };
   const worldId = location.hash.slice(1);
   const world = WORLDS[worldId], mode = world && DOR.modeById(worldId);
@@ -43,7 +44,7 @@
   })();
 
   // ---------- the world menu, shown when the address names no world ----------
-  const BANNERS = { onepiece: "one-piece-trivia", naruto: "naruto-trivia", bleach: "bleach-trivia" };
+  const BANNERS = { onepiece: "one-piece-trivia", naruto: "naruto-trivia", bleach: "bleach-trivia", dragonball: "dragon-ball-trivia" };
   function pickWorld() {
     document.body.dataset.mode = document.body.dataset.screen = "menu";
     $("screen-pick").hidden = false;
