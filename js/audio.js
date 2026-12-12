@@ -6,7 +6,7 @@
 
   // ---------------- plan (pure) ----------------
   const GAPS = [0.09, 0.075, 0.06, 0.05, 0.045]; // seconds between coin clinks, per tier
-  const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25, ding: 0.5, dink: 0.3, ouch: 0.4 };
+  const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25, ding: 0.5, dink: 0.3, ouch: 0.4, blast: 0.9, beat: 0.4 };
 
   // tier: 0..4, or null for a miss returns events sorted by time
   function sfxPlan(tier) {
@@ -269,6 +269,38 @@
       const sg = ctx.createGain(); env(ctx, sg, t, 0.14, 0.001, 0.07);
       s.connect(bp); bp.connect(sg); sg.connect(out); s.start(t); s.stop(t + 0.1);
     },
+    // losing a life: a crack, a deep boom and a falling two-note cry, loud enough that nobody misses it
+    blast(ctx, out, t, e) {
+      const v = e.vol == null ? 1 : e.vol;
+      const s = ctx.createBufferSource(); s.buffer = noise(ctx, 1, false);
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+      lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(180, t + 0.55);
+      const g = ctx.createGain(); env(ctx, g, t, 0.5 * v, 0.004, 0.6);
+      s.connect(lp); lp.connect(g); g.connect(out); s.start(t); s.stop(t + 0.75);
+      const low = ctx.createOscillator(); low.type = "sine";
+      low.frequency.setValueAtTime(120, t); low.frequency.exponentialRampToValueAtTime(34, t + 0.5);
+      const lg = ctx.createGain(); env(ctx, lg, t, 0.6 * v, 0.005, 0.55);
+      low.connect(lg); lg.connect(out); low.start(t); low.stop(t + 0.7);
+      [[0.06, 520], [0.2, 350]].forEach((n) => {
+        const o = ctx.createOscillator(); o.type = "square";
+        o.frequency.setValueAtTime(n[1], t + n[0]); o.frequency.exponentialRampToValueAtTime(n[1] * 0.55, t + n[0] + 0.14);
+        const og = ctx.createGain(); env(ctx, og, t + n[0], 0.13 * v, 0.004, 0.16);
+        o.connect(og); og.connect(out); o.start(t + n[0]); o.stop(t + n[0] + 0.22);
+      });
+    },
+    // time running out: a heartbeat (two thumps) with a clock tick that climbs as the end gets near
+    beat(ctx, out, t, e) {
+      const v = e.vol == null ? 1 : e.vol;
+      [[0, 1], [0.13, 0.6]].forEach((b) => {
+        const o = ctx.createOscillator(); o.type = "sine";
+        o.frequency.setValueAtTime(130, t + b[0]); o.frequency.exponentialRampToValueAtTime(48, t + b[0] + 0.1);
+        const g = ctx.createGain(); env(ctx, g, t + b[0], 0.55 * b[1] * v, 0.004, 0.13);
+        o.connect(g); g.connect(out); o.start(t + b[0]); o.stop(t + b[0] + 0.18);
+      });
+      const tick = ctx.createOscillator(); tick.type = "square"; tick.frequency.value = 1100 + 900 * (e.near || 0);
+      const tg = ctx.createGain(); env(ctx, tg, t, 0.07 * v, 0.001, 0.035);
+      tick.connect(tg); tg.connect(out); tick.start(t); tick.stop(t + 0.06);
+    },
     // a soft wooden knock for buttons
     knock(ctx, out, t) {
       const o = ctx.createOscillator(); o.type = "sine";
@@ -388,6 +420,14 @@
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, plan, E.master.input, E.ctx.currentTime + 0.01);
   }
+  function hurt(vol) {
+    if (!E.ctx || silent()) return;
+    renderPlan(E.ctx, [{ t: 0, kind: "blast", vol: vol }], E.master.input, E.ctx.currentTime + 0.005);
+  }
+  function beat(vol, near) {
+    if (!E.ctx || silent()) return;
+    renderPlan(E.ctx, [{ t: 0, kind: "beat", vol: vol, near: near }], E.master.input, E.ctx.currentTime + 0.005);
+  }
   function knock() {
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, [{ t: 0, kind: "knock" }], E.master.input, E.ctx.currentTime + 0.01);
@@ -405,7 +445,7 @@
   DOR.audio = {
     guessPlan: guessPlan, guess: guess, sfxPlan: sfxPlan, planDuration: planDuration, coinTimes: coinTimes, timeline: timeline, lockPlan: lockPlan, nopePlan: nopePlan,
     renderPlan: renderPlan, makeMaster: makeMaster, startAmbience: startAmbience,
-    unlock: unlock, play: play, lock: lock, nope: nope, knock: knock, ambience: ambience,
+    unlock: unlock, play: play, lock: lock, hurt: hurt, beat: beat, nope: nope, knock: knock, ambience: ambience,
     setMuted: setMuted, isMuted: silent, setVolume: setVolume, getVolume: () => E.volume,
     setStyle(s) { STYLE = ["water", "scroll", "spirit"].indexOf(s) >= 0 ? s : "gold"; }, getStyle: () => STYLE,
     onMute: (f) => listeners.push(f),

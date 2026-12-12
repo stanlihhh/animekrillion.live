@@ -1,0 +1,107 @@
+/* Ninja Tag: only what the games' own stylesheets (style, scenes, worlds, wordle) do not already give */
+[hidden] { display: none !important; }
+body[data-mode="party"] { background: #8fcdef; }
+#scene { transition: opacity .25s ease; }
+#app { max-width: 640px; margin: 0 auto; padding: 14px 16px 60px; }
+#app section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+#app ul { list-style: none; margin: 0; padding: 0; }
+.menu-link a { display: inline-block; }
+.panel { display: grid; gap: 10px; align-content: start; }
+.panel h2 { font: 400 28px/1.1 var(--font-display); margin: 0; }
+.panel .eyebrow { display: block; }
+.hint { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.msg { margin: 0 auto; width: fit-content; padding: 2px 14px; border-radius: 999px; background: rgba(20, 14, 8, .82); color: #ffb3a6; }
+.msg:empty { display: none; }
+input, select { font: inherit; color: #2a1c10; background: #fffaf0; border: 3px solid var(--wood-ink); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+input:disabled { opacity: .7; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.code-input { text-align: center; text-transform: uppercase; font: 32px/1.1 var(--font-display); letter-spacing: 8px; }
+.row { display: flex; gap: 12px; justify-content: center; align-items: center; margin: 0; }
+.btn[disabled] { opacity: .55; cursor: default; }
+summary { cursor: pointer; font: 26px var(--font-display); }
+details li { margin: 6px 0 0 18px; list-style: disc; text-align: left; }
+.credit { margin-top: 26px; }
+.credit a { color: inherit; }
+
+#rooms { display: grid; gap: 8px; text-align: left; }
+#rooms li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px dashed rgba(90, 55, 20, .35); padding-bottom: 8px; }
+#rooms small { display: block; color: var(--ink-soft); }
+
+.codebox { justify-items: center; }
+.bigcode { margin: 0; font: 56px/1.1 var(--font-display); letter-spacing: 8px; overflow-wrap: anywhere; }
+#app .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.chips li { padding: 4px 14px; background: #fffaf0; color: #2a1c10; border: 3px solid var(--wood-ink); border-radius: 8px; font-weight: 700; }
+.chips li.me { background: #ffe56b; }
+.settings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 14px; text-align: left; }
+.settings label { display: grid; gap: 3px; }
+
+/* ---------------- the game ---------------- */
+.prompt { justify-items: center; }
+/* which anime the question is about, big enough to read at a glance; green when it is about anime in general */
+.prompt .badge { margin: 0 0 4px; padding: 6px 22px 8px; border-radius: 0; font: 400 36px/1.05 var(--font-display); letter-spacing: .04em; color: #fff6df; text-shadow: 3px 3px 0 #1a1008; background: #c23b2c;
+  box-shadow: 0 -4px #1a1008, 0 4px #1a1008, -4px 0 #1a1008, 4px 0 #1a1008, inset 4px 4px 0 rgba(255, 255, 255, .25), inset -4px -4px 0 rgba(0, 0, 0, .3); }
+.prompt .badge.general { background: #2f8f4e; }
+.prompt h2 { font-size: 30px; }
+.fuse { width: 100%; height: 14px; border: 3px solid var(--wood-ink); background: #5a3a1c; overflow: hidden; }
+.fuse i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(#ffe27a 0 40%, #ff9d2e 40%); }
+#centre { margin: 0; min-height: 34px; display: flex; align-items: center; font: 24px/1 var(--font-display); color: #e85a45; }
+#centre.low { font-size: 34px; color: #ff5a45; text-shadow: 2px 2px 0 #1a1008; }
+
+/* ---------------- time pressure and damage ---------------- */
+.fuse.low { animation: tremble .16s steps(2) infinite; }
+.fuse.low i { background: linear-gradient(#ff9a7a 0 40%, #d9301f 40%); }
+@keyframes tremble { 50% { transform: translateX(2px); } }
+#danger { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 28px rgba(214, 34, 20, .9); }
+#danger.beat { animation: throb .45s ease-out; }
+#danger.hit { background: rgba(214, 34, 20, .45); animation: throb .9s ease-out; }
+#danger.other { animation: glance .6s ease-out; }
+@keyframes throb { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes glance { 0% { opacity: .5; } 100% { opacity: 0; } }
+
+#arena { position: relative; height: 380px; margin-top: -8px; }
+#arena.shake { animation: jolt .42s steps(8); }
+.ninja-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; z-index: 2; }
+#seats li { position: absolute; transform: translate(-50%, -50%); width: 96px; text-align: center; z-index: 1; transition: opacity .3s; }
+/* square pixel badges with the same hard notched edge as the home page cards */
+#seats .face { width: 44px; height: 44px; margin: 0 auto 8px; display: grid; place-items: center; font: 26px var(--font-display); color: #fff6df; text-shadow: 2px 2px 0 #1a1008; background: var(--c);
+  box-shadow: 0 -4px #1a1008, 0 4px #1a1008, -4px 0 #1a1008, 4px 0 #1a1008, inset 4px 4px 0 rgba(255, 255, 255, .3), inset -4px -4px 0 rgba(0, 0, 0, .3); }
+#seats .who { display: block; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0 8px; border-radius: 999px; background: rgba(20, 14, 8, .82); color: #fff3d6; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#seats .hearts { display: block; font-size: 15px; color: #ff6b5e; text-shadow: 1px 1px 0 #1a1008, -1px 0 0 #1a1008, 0 -1px 0 #1a1008; letter-spacing: 1px; min-height: 20px; }
+/* how rare the answer was: pops up over the guesser, lingers, drifts away */
+#seats .tag { position: absolute; left: 50%; bottom: calc(100% + 6px); white-space: nowrap; padding: 0 8px 1px; font: 15px/1.35 var(--font-display); letter-spacing: .04em; color: #fff6df; background: #2f7fd1;
+  box-shadow: 0 -2px #1a1008, 0 2px #1a1008, -2px 0 #1a1008, 2px 0 #1a1008; transform: translateX(-50%); animation: praise 2.8s ease-out forwards; }
+#seats .tag.t2 { background: #8b4fc9; }
+#seats .tag.t3 { background: #ffd23e; color: #2a1c10; font-size: 17px; }
+#seats li:has(.tag) { z-index: 3; }
+@keyframes praise {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); }
+  10% { opacity: 1; transform: translate(-50%, -4px) scale(1.12); }
+  18%, 78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(1); }
+}
+#seats li.turn .face { box-shadow: 0 -4px #ffe56b, 0 4px #ffe56b, -4px 0 #ffe56b, 4px 0 #ffe56b, 0 -8px #1a1008, 0 8px #1a1008, -8px 0 #1a1008, 8px 0 #1a1008; }
+#seats li.me .who { background: #ffe56b; color: #2a1c10; font-weight: 700; }
+#seats li.out { opacity: .55; }
+#seats li.dead { opacity: .35; }
+#seats li.dead .face { filter: grayscale(1); }
+
+#answer-form { display: flex; gap: 10px; }
+#answer-form input { flex: 1; font-size: 20px; }
+#log { display: grid; gap: 5px; justify-items: center; font-size: 15px; }
+#log li { padding: 2px 14px; border-radius: 999px; background: rgba(8, 14, 28, .78); color: #f6e7c4; }
+#log li.rare { background: #ffe56b; color: #2a1c10; font-weight: 700; }
+#log li.burst { background: rgba(120, 26, 20, .9); }
+
+@media (max-width: 560px) {
+  #app { padding-top: 58px; }
+  .cards { grid-template-columns: 1fr; }
+  .settings { grid-template-columns: 1fr 1fr; }
+  #arena { height: clamp(290px, 42vh, 360px); }
+  #seats li { width: 76px; }
+  #seats .face { width: 36px; height: 36px; font-size: 21px; }
+  .prompt h2 { font-size: 24px; }
+  .prompt .badge { font-size: 27px; padding: 5px 14px 7px; }
+  #answer-form .btn { padding: 6px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { #arena.shake, .fuse.low { animation: none; } #danger.beat { animation: none; } #scene { transition: none; }
+  @keyframes praise { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } } }

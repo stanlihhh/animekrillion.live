@@ -122,6 +122,8 @@
     deathnote: { dive: true, smooth: true, pixel: true, journey: "fall", loot: "apple" },
     dragonball: { dive: true, smooth: true, pixel: true, journey: "ascend", loot: "ball" },
     jjk: { dive: true, smooth: true, pixel: true, journey: "descend", loot: "flame" },
+    // the grassy field behind party questions about anime in general (painted in party/meadow.js)
+    meadow: { dive: true, smooth: true, pixel: true, journey: "meadow", loot: "scroll" },
     // "pixel: true" draws the illustrated painter at full size and then squeezes it into a chunky, dithered, limited-colour pixel picture
   };
   const P = () => THEMES[S.theme] || THEMES.sea;
@@ -439,7 +441,7 @@
   };
 
   // ---------------- the title screen: the world itself, full screen, with the camera drifting slowly through it ----------------
-  const SHOWCASE = { allblue: [0, 420], naruto: [0, 2000], bleach: [0, 2300], hxh: [0, 2100], deathnote: [0, 3300], dragonball: [0, 3200], jjk: [0, 3400] }; // metres the menu camera drifts through
+  const SHOWCASE = { allblue: [0, 420], naruto: [0, 2000], bleach: [0, 2300], hxh: [0, 2100], deathnote: [0, 3300], dragonball: [0, 3200], jjk: [0, 3400], meadow: [0, 0] }; // metres the menu camera drifts through
   function titleFrame(c, now, t) {
     const r = SHOWCASE[S.theme] || [0, 400], s = S.reduce ? 0.15 : 0.5 - 0.5 * Math.cos((t + (S.tOff || 0)) * 0.05), hv = r[0] + (r[1] - r[0]) * s;
     const keep = { hook: D.hook, from: D.from, to: D.to, t0: D.t0, dur: D.dur, cam: D.cam, last: D.last, catches: D.catches }; // the game's own state is put back afterwards

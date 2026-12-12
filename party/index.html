@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co https://graphql.anilist.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anime Party Game: play anime trivia with friends online | Ninja Tag</title>
+<meta name="description" content="A free multiplayer anime quiz to play with friends in your browser. Take turns naming anime, manga and characters before the ninja's shuriken goes off. Private room codes and public rooms, no sign-up.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="animekrillion">
+<meta property="og:title" content="Anime Party Game: play anime trivia with friends online | Ninja Tag">
+<meta property="og:description" content="A free multiplayer anime quiz to play with friends in your browser. Take turns naming anime, manga and characters before the ninja's shuriken goes off. Private room codes and public rooms, no sign-up.">
+<meta property="og:url" content="https://animekrillion.live/party/">
+<meta property="og:image" content="https://animekrillion.live/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Ninja Tag (animekrillion)", "url": "https://animekrillion.live/party/", "applicationCategory": "GameApplication", "operatingSystem": "Any", "description": "A free multiplayer anime quiz to play with friends in your browser. Take turns naming anime, manga and characters before the ninja's shuriken goes off. Private room codes and public rooms, no sign-up.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "animekrillion", "url": "https://animekrillion.live/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I play anime trivia with friends online?", "acceptedAnswer": {"@type": "Answer", "text": "Make a private room, send your friends the four letter code or the invite link, and start when everyone is in. No account or download is needed."}}, {"@type": "Question", "name": "How many people can play?", "acceptedAnswer": {"@type": "Answer", "text": "Two to ten players in a room. The host can set the lives, the timer and the player limit."}}, {"@type": "Question", "name": "Which anime are the questions about?", "acceptedAnswer": {"@type": "Answer", "text": "General anime and manga knowledge, plus questions about One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen."}}, {"@type": "Question", "name": "Is Ninja Tag free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and runs in the browser on a phone or a computer."}}]}</script>
+<link rel="canonical" href="https://animekrillion.live/party/">
+<meta name="theme-color" content="#2a7fae">
+<link rel="icon" type="image/svg+xml" href="../logo-ninjatag.svg">
+<link rel="preload" href="../fonts/pirata-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/alegreya-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/scenes.css">
+<link rel="stylesheet" href="../css/worlds.css">
+<link rel="stylesheet" href="../wordle/wordle.css">
+<link rel="stylesheet" href="party.css">
+</head>
+<body data-screen="title" data-mode="party">
+<canvas id="scene" hidden aria-hidden="true"></canvas>
+<div id="danger" aria-hidden="true"></div>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+<div class="soundbar" id="soundbar">
+  <input class="vol" id="vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+  <button class="sound" id="btn-sound" type="button" aria-pressed="false" aria-label="Mute sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wv w1" d="M16 9a4 4 0 0 1 0 6"/><path class="wv w2" d="M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M4 4l16 16"/></svg>
+  </button>
+</div>
+
+<main id="app">
+  <p class="menu-link"><a class="linkish light" href="../">&larr; Home</a></p>
+  <header id="title">
+    <img class="logo" src="../logo-ninjatag.svg" alt="" width="64" height="64">
+    <h1 class="brand">Ninja Tag</h1>
+    <p class="tagline">Name one before the shuriken goes off</p>
+  </header>
+
+  <!-- ------------------------------------------------ front door -->
+  <section id="view-home">
+    <div class="panel">
+      <label for="name" class="eyebrow">Your name</label>
+      <input id="name" type="text" maxlength="18" autocomplete="nickname" placeholder="Pick a name">
+    <p id="home-msg" class="msg" role="alert"></p>
+    </div>
+    <div class="cards">
+      <div class="panel">
+        <h2>Make a room</h2>
+        <button id="make-private" class="btn primary">Private room</button>
+        <button id="make-public" class="btn ghost">Public room</button>
+        <p class="hint">Private rooms need the code. Public rooms are listed for anyone.</p>
+      </div>
+      <form class="panel" id="join-form">
+        <h2>Join with a code</h2>
+        <input id="code" class="code-input" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Room code">
+        <button class="btn primary">Join</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Open rooms</h2>
+      <ul id="rooms"></ul>
+      <p id="rooms-empty" class="hint">Looking...</p>
+    </div>
+    <details class="panel">
+      <summary>How to play</summary>
+      <ul>
+        <li>The ninja's shuriken stays on one player until they give a fitting answer that hasn't been said yet.</li>
+        <li>Every answer makes the fuse shorter.</li>
+        <li>If it goes off on you, you lose a life and sit out that question.</li>
+        <li>A really rare answer wins a life back.</li>
+        <li>Last one with a life left wins.</li>
+      </ul>
+    </details>
+    <details class="panel">
+      <summary>About this anime party game</summary>
+      <p>Ninja Tag is a free multiplayer anime quiz you play with friends in the browser. Take turns naming an anime, manga or character that fits the question before the shuriken goes off.</p>
+      <p><b>How do I play anime trivia with friends online?</b> Make a private room, send your friends the four letter code or the invite link, and start when everyone is in. No account or download is needed.</p>
+      <p><b>How many people can play?</b> Two to ten players in a room. The host can set the lives, the timer and the player limit.</p>
+      <p><b>Which anime are the questions about?</b> General anime and manga knowledge, plus questions about One Piece, Naruto, Bleach, Hunter x Hunter, Death Note, Dragon Ball and Jujutsu Kaisen.</p>
+      <p>Playing alone? Try the <a href="../">daily anime trivia</a> or <a href="../wordle/">Anime Wordle</a>.</p>
+    </details>
+  </section>
+
+  <!-- ------------------------------------------------ waiting room -->
+  <section id="view-lobby" hidden>
+    <div class="panel codebox">
+      <p class="hint" id="lobby-kind">Private room</p>
+      <p class="bigcode" id="lobby-code">----</p>
+      <button id="copy" class="btn ghost small">Copy invite link</button>
+    </div>
+    <div class="panel">
+      <h2>Players <span id="lobby-count" class="hint"></span></h2>
+      <ul id="lobby-players" class="chips"></ul>
+    </div>
+    <div class="panel">
+      <h2>Settings <span id="settings-who" class="hint"></span></h2>
+      <div class="settings">
+        <label>Lives <select id="set-lives"></select></label>
+        <label>Starting fuse <select id="set-start"></select></label>
+        <label>Shortest fuse <select id="set-min"></select></label>
+        <label>Player limit <select id="set-max"></select></label>
+        <label>Questions
+          <select id="set-mix"><option value="all">Everything</option><option value="anime">General knowledge</option><option value="ours">Our 7 shows</option></select>
+        </label>
+        <label>Room
+          <select id="set-public"><option value="false">Private</option><option value="true">Public</option></select>
+        </label>
+      </div>
+    </div>
+    <p id="lobby-msg" class="msg" role="alert"></p>
+    <div class="row">
+      <button id="start" class="btn primary">Start game</button>
+      <button id="leave-lobby" class="btn ghost">Leave</button>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------ the game -->
+  <section id="view-game" hidden>
+    <div class="panel prompt">
+      <p class="badge chip" id="badge"></p>
+      <h2 id="question" aria-live="polite"></h2>
+      <div class="fuse" aria-hidden="true"><i id="fuse"></i></div>
+      <p id="centre" aria-live="assertive"></p>
+    </div>
+    <div id="arena">
+      <ul id="seats"></ul>
+    </div>
+    <form id="answer-form">
+      <input id="answer" type="text" maxlength="100" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-label="Your answer">
+      <button id="send" class="btn primary">Say it</button>
+    </form>
+    <p id="game-msg" class="msg" role="alert"></p>
+    <ul id="log" aria-live="polite"></ul>
+    <p class="row"><button id="leave-game" class="btn ghost small">Leave game</button></p>
+  </section>
+
+  <!-- ------------------------------------------------ the end -->
+  <section id="view-over" hidden>
+    <div class="panel codebox">
+      <p class="hint">Winner</p>
+      <p class="bigcode" id="winner"></p>
+      <p id="over-hint" class="hint"></p>
+    </div>
+    <div class="row">
+      <button id="again" class="btn primary">Back to the lobby</button>
+      <button id="leave-over" class="btn ghost">Leave</button>
+    </div>
+  </section>
+  <p class="credit"><span class="chip">Any-anime answers are checked with <a href="https://anilist.co" rel="noopener" target="_blank">AniList</a>.</span></p>
+</main>
+
+<script src="../js/config.js"></script>
+<script src="../js/modes.js"></script>
+<script src="../js/matcher.js"></script>
+<script src="../js/daily.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/board-config.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/board.js"></script>
+<script src="../js/live.js"></script>
+<script src="../js/scene.js"></script>
+<script src="../js/journeys.js"></script>
+<script src="meadow.js"></script>
+<script src="judge.js"></script>
+<script src="ninja.js"></script>
+<script src="party.js"></script>
+</body>
+</html>

@@ -855,7 +855,7 @@
     DOR.audio.ambience(0.26);
     show("home");
   }
-  // the two games as the same strips the world menu uses, the live pixel scene stays behind them
+  // the games as the same strips the world menu uses, the live pixel scene stays behind them
   function showGames() {
     const strips = DOR.strips($("#games"), null);
     const go = (id, then) => () => { try { localStorage.setItem("dor:lastGame", id); } catch (e) { /* private mode */ } then(); };
@@ -868,6 +868,11 @@
       id: "wordle", icon: "logo-wordle.svg", name: "Anime Wordle", vname: "Wordle", series: "4 worlds",
       blurb: "Find the mystery character, guess as much as you like. One Piece, Naruto, Bleach and Dragon Ball.", status: "New characters daily",
       banner: "banners/naruto-trivia", pick: go("wordle", () => { location.href = "wordle/"; }),
+    });
+    strips.add({
+      id: "party", icon: "logo-ninjatag.svg", name: "Ninja Tag", vname: "Party", series: "Multiplayer",
+      blurb: "Play with friends. Name an answer nobody has said before the shuriken goes off.", status: "All anime and manga",
+      banner: "banners/ninja-tag", pick: go("party", () => { location.href = "party/"; }),
     });
     const tiles = document.createElement("span"); tiles.className = "mc-tiles"; tiles.setAttribute("aria-hidden", "true");
     ["g", "r", "y", "g", "q"].forEach((c) => { const t = document.createElement("i"); t.className = c; if (c === "q") t.textContent = "?"; tiles.append(t); });
