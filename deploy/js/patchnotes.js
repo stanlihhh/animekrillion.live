@@ -6,13 +6,36 @@
 
   const NOTES = [
     {
+      date: "2 Dec 2026", title: "A new front page and Anime Wordle", items: [
+        "The front page now lets you pick between Anime Krillion and the new Anime Wordle.",
+        "Anime Wordle: find the mystery character in One Piece, Naruto or Bleach, with unlimited guesses.",
+        "Wrong guesses sting and everything you get right dings.",
+        "Stuck? A hint opens up after 8 wrong guesses, and there is a give up button. Very obscure characters are gone from the list.",
+        "Characters now play along on the Anime Wordle boards, and the Anime Krillion ones are much easier to beat.",
+        "A bulletin board on the front page, with a feedback button.",
+        "Anime Wordle has a daily leaderboard: fewest guesses, then fastest time from your first guess.",
+        "The front page shows the top players of both games.",
+      ],
+    },
+    {
+      date: "2 Dec 2026", title: "Scoring that listens to players", items: [
+        "Starts 3 December.",
+        "Points now start from how often an answer shows up in the story, then shift with what players actually pick. A big name nobody thinks of can pay well.",
+        "Popular same day answers are cut less than before.",
+        "Tell us how it feels with \"Report a problem\".",
+      ],
+    },
+    {
       date: "1 Dec 2026", title: "A new menu and leaderboards from the menu", items: [
         "On a computer the menu is now a row of strips with the art of each world. Hover one to open it, click to play. Phones keep the list.",
         "New trophy button (top left, next to this one) opens the leaderboards from the menu, with a tab for every world.",
         "Click the top player bar to open them too.",
         "On the menu, the open strip now shows that world's top 5 for today.",
         "The result screen has the leaderboard beside your poster now, with your answers underneath and what other players said.",
+        "More answers count now: modified souls like Kon, former Marines like Kuzan, Level 6 prisoners like Ace, Phantom Troupe as a group, and more.",
         "Copy result is the big button, and the copied text has a link back to the game. Save poster is the little arrow on the poster.",
+        "Hundreds of new questions in every world, from \"a female Devil Fruit user\" to \"a Konoha shinobi who has died\", so the days feel fresh for a lot longer.",
+        "A question never comes back within two days.",
       ],
     },
     {

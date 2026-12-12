@@ -23,17 +23,22 @@
 
   // records a finished prompt an unresolved ("ambiguous") evaluation counts as a miss
   // `crowd` = {same, total} from the leaderboard (how many other players gave this answer, and how many answered), or null.
-  function record(run, typed, ev, tiers, crowd) {
+  function record(run, typed, ev, tiers, crowd, stat) {
     const hit = ev.kind === "match";
-    const base = hit ? tiers[ev.answer.t].points : 0;
+    const story = hit ? tiers[ev.answer.t].points : 0; // what the chapter count alone says
+    const blended = hit && !!stat;
+    const base = blended ? DOR.fame.points(story, stat) : story;
+    const cut = blended ? Object.assign({}, DOR.CROWD, { MAX_CUT: DOR.FAME.MAX_CUT }) : DOR.CROWD;
     const entry = {
       typed: String(typed == null ? "" : typed).slice(0, 80),
       name: hit ? ev.answer.n : null,
-      tier: hit ? ev.answer.t : null,
-      points: hit && crowd ? DOR.crowd.points(base, crowd.same, crowd.total) : base,
+      tier: hit ? (blended ? DOR.fame.tierOf(base) : ev.answer.t) : null,
+      points: hit && crowd ? DOR.crowd.points(base, crowd.same, crowd.total, cut) : base,
       c: hit ? ev.answer.c : null,
     };
-    if (hit && crowd) { entry.base = base; entry.crowd = { same: crowd.same, total: crowd.total }; }
+    if (hit && (crowd || blended)) entry.base = base;
+    if (hit && crowd) entry.crowd = { same: crowd.same, total: crowd.total };
+    if (blended) entry.story = story;
     run.answers.push(entry);
     run.t0 = null;
     return entry;
