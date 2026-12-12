@@ -50,6 +50,11 @@ body[data-mode="menu"] .games { margin-bottom: 38px; }
   box-shadow: 0 -4px #b3322a, 0 4px #b3322a, -4px 0 #b3322a, 4px 0 #b3322a, 8px 12px 0 rgba(0, 0, 0, .35); }
 .pin-big::before { content: ""; position: absolute; top: -16px; left: 50%; width: 16px; height: 16px; margin-left: -8px; background: #d2463a; box-shadow: 0 -4px #6d150f, 0 4px #6d150f, -4px 0 #6d150f, 4px 0 #6d150f, inset 4px 4px 0 #ff9a8a, 6px 8px 0 rgba(0, 0, 0, .3); }
 .pin-msg { margin: 0 0 18px; font-size: 21px; font-weight: 700; line-height: 1.45; }
+/* a smaller note stuck on the cork beside the main one, a bit crooked */
+.pin-note { position: relative; width: 190px; margin: 34px 7% 14px auto; padding: 26px 16px 20px; background: #a9dcf0; color: #14252e; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.35; transform: rotate(3deg);
+  box-shadow: inset -4px -4px 0 #7fbcd6, 7px 9px 0 rgba(0, 0, 0, .3); }
+.pin-note p { margin: 0; }
+.pin-note::before { content: ""; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; margin-left: -7px; background: #3f9d52; box-shadow: 0 -3px #174a22, 0 3px #174a22, -3px 0 #174a22, 3px 0 #174a22, inset 3px 3px 0 #9ee0a8, 5px 6px 0 rgba(0, 0, 0, .3); }
 .pix-btn { padding: 9px 30px; border: 0; border-radius: 0; cursor: pointer; background: #c9761f; color: #fff6df; font: 23px var(--font-display); letter-spacing: .06em; text-shadow: 2px 2px 0 #4a2408;
   box-shadow: 0 -4px #1a1008, 0 4px #1a1008, -4px 0 #1a1008, 4px 0 #1a1008, inset 4px 4px 0 #eda54a, inset -4px -4px 0 #8c4a10; transition: transform .12s ease, filter .12s ease; }
 .pix-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
