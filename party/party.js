@@ -172,7 +172,21 @@
   options($("set-start"), [10, 15, 20, 25, 30], (v) => v + " seconds");
   options($("set-min"), [5, 6, 7, 8, 9, 10], (v) => v + " seconds");
   options($("set-max"), [2, 3, 4, 5, 6, 7, 8, 9, 10], (v) => v + " players");
-  const SETTINGS = ["lives", "start", "min", "max", "mix"];
+  const SETTINGS = ["lives", "start", "min", "max"];
+
+  // which kinds of question the host wants. kept in this browser, the deck is built from it at the start
+  const liked = (remember("party:cats") || "").split(",").filter(Boolean);
+  P.categories.forEach(([id, name]) => {
+    const label = el("label"), box = el("input");
+    box.type = "checkbox"; box.value = id; box.checked = !liked.length || liked.indexOf(id) >= 0;
+    label.append(box, el("span", "", name));
+    $("set-cats").appendChild(label);
+  });
+  const chosen = () => Array.from($("set-cats").querySelectorAll("input:checked"), (b) => b.value);
+  $("set-cats").onchange = (e) => {
+    if (!chosen().length) e.target.checked = true; // there has to be something to ask
+    remember("party:cats", chosen().join(","));
+  };
   document.querySelector(".settings").onchange = () => {
     const out = { public: $("set-public").value };
     SETTINGS.forEach((k) => { out[k] = $("set-" + k).value; });
@@ -180,7 +194,7 @@
   };
   $("start").onclick = async () => {
     if (!state) return;
-    const out = await act("start", { deck: P.deck(state.settings.mix) });
+    const out = await act("start", { deck: P.deck(chosen()) });
     if (out && out.error) $("lobby-msg").textContent = out.error;
   };
   $("copy").onclick = async () => {
@@ -203,6 +217,7 @@
       box.disabled = !host;
       if (document.activeElement !== box) box.value = String(k === "public" ? s.public : s.settings[k]);
     });
+    $("cats-wrap").hidden = !host;
     $("start").hidden = !host;
     $("start").disabled = s.players.length < 2;
     if (s.players.length >= 2 && /two players/.test($("lobby-msg").textContent)) $("lobby-msg").textContent = "";
@@ -241,6 +256,27 @@
     li.appendChild(tag);
   }
 
+  // names are filtered on the way in; what people type mid-turn is filtered here, before it reaches anyone's screen
+  function bubble(li, text) {
+    let say = li.querySelector(".say");
+    if (!text) { if (say) say.remove(); return; }
+    if (!say) { say = el("span", "say"); li.appendChild(say); }
+    say.textContent = DOR.names && !DOR.names.isClean(text) ? "\u2022\u2022\u2022" : text;
+  }
+
+  // a new question gets its own card in the middle of the screen, for as long as the "ready" count runs
+  function announce(s, d) {
+    const card = $("announce");
+    $("announce-head").textContent = s.pi === 0 ? "First question!" : "New question!";
+    $("announce-badge").textContent = d.badge;
+    $("announce-badge").classList.toggle("general", !!d.general);
+    $("announce-text").textContent = d.text;
+    card.hidden = false;
+    restart(card, "drop");
+    restart(document.querySelector("#view-game .prompt"), "fresh");
+    DOR.audio.turnover();
+  }
+
   function drawGame(s) {
     const id = s.deck[s.pi % s.deck.length], key = s.pi + ":" + id;
     const d = P.describe(id);
@@ -252,7 +288,8 @@
       prompted = key;
       $("game-msg").textContent = "";
       $("answer").value = "";
-      P.prepare(id).then(() => { if (prompted === key) $("question").textContent = P.describe(id).text; });
+      if (s.wait > 500) announce(s, d);
+      P.prepare(id).then(() => { if (prompted === key) $("question").textContent = $("announce-text").textContent = P.describe(id).text; });
       P.prepare(s.deck[(s.pi + 1) % s.deck.length]);
     }
 
@@ -279,6 +316,7 @@
       li.classList.toggle("me", p.id === s.me);
       li.classList.toggle("out", s.out.indexOf(p.id) >= 0 && p.lives > 0);
       li.classList.toggle("dead", p.lives <= 0);
+      bubble(li, p.id === s.turn && p.id !== s.me ? String(s.typing || "") : "");
     });
     Array.from(seats.children).forEach((li) => { if (!keep.has(li)) li.remove(); });
 
@@ -323,6 +361,8 @@
     const now = performance.now(), left = Math.max(0, ends - now), frac = Math.min(1, left / state.fuse);
     const waiting = opens > now;
     $("fuse").style.transform = "scaleX(" + (waiting ? 1 : frac) + ")";
+    if (!waiting) $("announce").hidden = true;
+    else $("announce-count").textContent = Math.ceil((opens - now) / 1000);
     const low = !waiting && left < PRESSURE && left > 0, mine = state.turn === state.me, secs = Math.ceil(left / 1000);
     DOR.ninja.hot(low);
     $("fuse").parentNode.classList.toggle("low", low);
@@ -337,6 +377,17 @@
     if (mine) { $("danger").classList.remove("hit", "other"); restart($("danger"), "beat"); }
   }
   setInterval(tick, 100);
+
+  // share what is being typed, a few times a second at most, and always the latest
+  let typingTimer = 0, typedAt = 0;
+  function shareTyping() {
+    typingTimer = 0;
+    const here = room, s = state;
+    if (!here || !s || s.phase !== "play" || s.turn !== s.me) return;
+    typedAt = performance.now();
+    call("party_act", { p_code: here.code, p_key: here.key, p_do: "typing", p_arg: { text: $("answer").value.slice(0, 40) } }).catch(() => {});
+  }
+  $("answer").addEventListener("input", () => { if (!typingTimer) typingTimer = setTimeout(shareTyping, Math.max(0, typedAt + 450 - performance.now())); });
 
   $("answer-form").onsubmit = async (e) => {
     e.preventDefault();

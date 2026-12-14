@@ -20,7 +20,7 @@
 
   // ------------------------------------------------------------------------------------------- questions about any anime or manga
   const genre = (g) => (m) => (m.genres || []).indexOf(g) >= 0;
-  const tag = (...names) => (m) => (m.tags || []).some((t) => names.indexOf(t.name) >= 0 && t.rank >= 50);
+  const tag = (...names) => (m) => (m.tags || []).some((t) => names.indexOf(t.name) >= 0 && t.rank >= 40);
   const either = (...fs) => (m) => fs.some((f) => f(m));
   const decade = (y) => (m) => !!m.startDate && m.startDate.year >= y && m.startDate.year < y + 10;
   const before = (y) => (m) => !!m.startDate && !!m.startDate.year && m.startDate.year < y;
@@ -43,7 +43,7 @@
     ["samurai", "with samurai or swordplay", tag("Samurai", "Swordplay")], ["shounen", "that is shounen", tag("Shounen")],
     ["seinen", "that is seinen", tag("Seinen")], ["shoujo", "that is shoujo or josei", tag("Shoujo", "Josei")],
     ["food", "about food or cooking", tag("Food")], ["martial", "about martial arts or fighting", tag("Martial Arts")],
-    ["demons", "with demons", tag("Demons")], ["gods", "with gods", tag("Gods")],
+    ["demons", "with demons", tag("Demons")], ["gods", "with gods", either(tag("Gods"), titled(/^jojo/i))], // JoJo's god stands, players count it
     ["apoc", "set after the world falls apart", tag("Post-Apocalyptic")], ["space", "set in space", tag("Space")],
     ["reinc", "where someone is reincarnated", tag("Reincarnation")], ["games", "about video games", tag("Video Games", "Virtual World", "E-Sports")],
     ["detective", "with a detective", tag("Detective")], ["heroine", "with a female lead", tag("Female Protagonist")],
@@ -52,7 +52,9 @@
     ["noughties", "that started in the 2000s", decade(2000)], ["tens", "that started in the 2010s", decade(2010)],
     ["number", "with a number in its title", titled(/[0-9]|\b(one|two|three|four|five|six|seven|eight|nine|ten|hundred|zero)\b/i)],
     ["oneword", "with a one word title", titled(/^[^\s]+$/)],
-    // two things at once, a bit harder
+  ];
+  // two things at once, a bit harder
+  const COMBOS = [
     ["school-romance", "that is a romance set at a school", both(genre("Romance"), tag("School"))],
     ["isekai-heroine", "that is an isekai with a female lead", both(tag("Isekai"), tag("Female Protagonist"))],
     ["action-heroine", "with lots of action and a female lead", both(genre("Action"), tag("Female Protagonist"))],
@@ -63,6 +65,24 @@
     ["dark-school", "set at a school with horror or psychological dread", both(either(genre("Horror"), genre("Psychological")), tag("School"))],
     ["magic-school", "with a school for magic", both(tag("Magic"), tag("School"))],
     ["sad-romance", "that is a tragic romance", both(genre("Romance"), tag("Tragedy"))],
+  ];
+  // tropes, sports and other things people like to argue about
+  const FUN = [
+    ["ninja", "with ninjas", tag("Ninja")], ["pirates", "with pirates", tag("Pirates")], ["dragons", "with dragons", tag("Dragons")],
+    ["zombies", "with zombies", tag("Zombie")], ["tsundere", "with a tsundere", tag("Tsundere")], ["yandere", "with a yandere", tag("Yandere")],
+    ["triangle", "with a love triangle", tag("Love Triangle")], ["gambling", "about gambling", tag("Gambling")], ["villainess", "starring a villainess", tag("Villainess")],
+    ["maids", "with maids", tag("Maids")], ["elves", "with elves", tag("Elf")], ["aliens", "with aliens", tag("Aliens")], ["witches", "with witches", tag("Witch")],
+    ["cyberpunk", "that is cyberpunk", tag("Cyberpunk")], ["timeskip", "with a time skip", tag("Time Skip")], ["basketball", "about basketball", tag("Basketball")],
+    ["volleyball", "about volleyball", tag("Volleyball")], ["football", "about football (soccer)", tag("Football")], ["ring", "about boxing or wrestling", tag("Boxing", "Wrestling")],
+    ["antihero", "with an anti-hero", tag("Anti-Hero")], ["gore", "that gets seriously bloody", tag("Gore")],
+    ["harem", "that is a harem", tag("Female Harem", "Male Harem", "Mixed Gender Harem")], ["mafia", "with the mafia or yakuza", tag("Mafia", "Yakuza")],
+    ["delinquents", "with delinquents", tag("Delinquents")], ["monsterfolk", "with monster girls or monster boys", tag("Monster Girl", "Monster Boy")],
+    ["kaiju", "with giant monsters", tag("Kaiju")], ["assassins", "with assassins", tag("Assassins")], ["swap", "with body swapping or gender bending", tag("Body Swapping", "Gender Bending")],
+    ["animalears", "with animal ears or animal people", tag("Kemonomimi", "Nekomimi")], ["work", "about adults at work", tag("Work", "Office")],
+    ["dystopia", "set in a dystopia", tag("Dystopian")], ["chuuni", "with a chuunibyou", tag("Chuunibyou")], ["angels", "with angels", tag("Angels")],
+    ["twins", "with twins", tag("Twins")], ["water", "about swimming or diving", tag("Swimming", "Scuba Diving")], ["dungeon", "with dungeons", tag("Dungeon")],
+    ["undead", "with skeletons or necromancy", tag("Skeleton", "Necromancy")], ["wheels", "about cars or motorbikes", tag("Cars", "Motorcycles")],
+    ["tabletop", "about board or card games", tag("Shogi", "Go", "Mahjong", "Card Battle", "Board Game", "Karuta")], ["cosy", "that is cosy and healing", tag("Iyashikei")],
   ];
   const fromMedia = (test) => (c) => (c.media && c.media.nodes || []).some((m) => !m.isAdult && test(m));
   // [id, the whole question, test on a character]
@@ -79,6 +99,15 @@
     ["c-shoujo-m", "Name a male character from a shoujo series", all(man, fromMedia(tag("Shoujo")))],
     ["c-mecha-f", "Name a female character from a mecha series", all(woman, fromMedia(either(genre("Mecha"), tag("Real Robot", "Super Robot"))))],
     ["c-old", "Name a character from a series that started before 2000", fromMedia(before(2000))],
+    ["c-ninja", "Name a character from a series with ninjas", fromMedia(tag("Ninja"))],
+    ["c-pirates", "Name a character from a series with pirates", fromMedia(tag("Pirates"))],
+    ["c-dragons", "Name a character from a series with dragons", fromMedia(tag("Dragons"))],
+    ["c-vampire", "Name a character from a series with vampires", fromMedia(tag("Vampire"))],
+    ["c-idol", "Name a character from a series about music or idols", fromMedia(either(genre("Music"), tag("Idol", "Band")))],
+    ["c-shounen-f", "Name a female character from a shounen series", all(woman, fromMedia(tag("Shounen")))],
+    ["c-romance-m", "Name a male character from a romance series", all(man, fromMedia(genre("Romance")))],
+    ["c-isekai-f", "Name a female character from an isekai", all(woman, fromMedia(tag("Isekai")))],
+    ["c-gods", "Name a character from a series with gods", fromMedia(tag("Gods"))],
   ];
   const SHOWS = [
     ["aot", "Attack on Titan", /^(attack on titan|shingeki no kyoj)/i], ["mha", "My Hero Academia", /^(my hero academia|boku no hero)/i],
@@ -89,29 +118,34 @@
     ["yyh", "Yu Yu Hakusho", /^(yu ?yu hakusho|yuu yuu hakusho)/i], ["geass", "Code Geass", /^code geass/i],
     ["tg", "Tokyo Ghoul", /^tokyo ghoul/i], ["opm", "One-Punch Man", /^one[- ]punch man/i],
   ];
-  SHOWS.forEach(([id, name, re]) => CHARS.push(["s-" + id, "Name a character from " + name, fromMedia(titled(re)), name]));
-
   const ANIME = new Map();
   const GENERAL = "General knowledge";
-  MEDIA.forEach(([id, words, test]) => ANIME.set("m-" + id, { badge: GENERAL, text: "Name an anime or manga " + words, kind: "media", test: test }));
-  CHARS.forEach(([id, text, test, show]) => ANIME.set(id, { badge: show || GENERAL, text: text, kind: "char", test: test }));
+  const media = (cat) => ([id, words, test]) => ANIME.set("m-" + id, { badge: GENERAL, text: "Name an anime or manga " + words, kind: "media", test: test, cat: cat });
+  MEDIA.forEach(media("genres"));
+  COMBOS.forEach(media("combos"));
+  FUN.forEach(media("fun"));
+  CHARS.forEach(([id, text, test]) => ANIME.set(id, { badge: GENERAL, text: text, kind: "char", test: test, cat: "chars" }));
+  SHOWS.forEach(([id, name, re]) => ANIME.set("s-" + id, { badge: name, text: "Name a character from " + name, kind: "char", test: fromMedia(titled(re)), cat: "shows" }));
+
+  // the kinds of question, as the host sees them
+  const CATEGORIES = [["genres", "Genres"], ["fun", "Tropes and sports"], ["combos", "Tricky combos"], ["chars", "Characters"], ["shows", "Specific shows"]];
 
   // ------------------------------------------------------------------------------------------- the deck
   const oursIds = () => Object.keys(WORLDS).flatMap((w) => WORLDS[w].qs.split(" ").map((q) => "o:" + w + ":" + q));
-  const animeIds = () => Array.from(ANIME.keys(), (k) => "a:" + k);
+  // every question of one kind. our seven worlds count as specific shows
+  const idsOf = (cat) => Array.from(ANIME.keys()).filter((k) => ANIME.get(k).cat === cat).map((k) => "a:" + k).concat(cat === "shows" ? oursIds() : []);
   function shuffle(list, rand) {
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = list[i]; list[i] = list[j]; list[j] = t; }
     return list;
   }
-  // the order of questions for one game. "all" alternates: any anime, one of our worlds, any anime...
-  function deck(mix, rand) {
+  // the order of questions for one game: it takes turns between the kinds that are switched on
+  function deck(cats, rand) {
     rand = rand || Math.random;
-    const anime = shuffle(animeIds(), rand), ours = shuffle(oursIds(), rand);
-    if (mix === "anime") return anime.slice(0, 60);
-    if (mix === "ours") return ours.slice(0, 60);
-    const out = [];
-    for (let i = 0; i < 30; i++) out.push(anime[i], ours[i]);
-    return out.filter(Boolean);
+    let on = CATEGORIES.map((c) => c[0]).filter((c) => !cats || cats.indexOf(c) >= 0);
+    if (!on.length) on = CATEGORIES.map((c) => c[0]);
+    const piles = on.map((c) => shuffle(idsOf(c), rand)), out = [];
+    for (let i = 0; out.length < 60 && piles.some((p) => i < p.length); i++) piles.forEach((p) => { if (i < p.length && out.length < 60) out.push(p[i]); });
+    return out;
   }
 
   // what to show for a prompt id: { badge, text }
@@ -204,7 +238,12 @@
     const out = [];
     if (kind === "media") {
       const t = x.title || {};
-      [t.english, t.romaji].forEach((v) => { if (v) out.push(v, baseTitle(v)); });
+      [t.english, t.romaji].forEach((v) => {
+        if (!v) return;
+        out.push(v, baseTitle(v));
+        const after = v.split(/: | - /).slice(1).join(" "); // "Kaguya-sama: Love is War" is Love is War to most people
+        if (after && !/^(the )?(movie|final season|season|part|ova|special)/i.test(after)) out.push(after);
+      });
       if (t.native) out.push(t.native);
       (x.synonyms || []).forEach((v) => out.push(v));
     } else {
@@ -268,9 +307,16 @@
     return { ok: true, key: "m:" + series, label: baseTitle(label).slice(0, 90), ...rarity(under(fame("media", x), 2500, 12000, 40000)) };
   }
 
+  const NICKNAMES = {
+    eva: "Neon Genesis Evangelion", evangelion: "Neon Genesis Evangelion", jojo: "JoJo's Bizarre Adventure", tensura: "That Time I Got Reincarnated as a Slime",
+    loveiswar: "Kaguya-sama: Love is War", aot: "Attack on Titan", mha: "My Hero Academia", bnha: "My Hero Academia", hxh: "Hunter x Hunter", jjk: "Jujutsu Kaisen",
+    opm: "One-Punch Man", sao: "Sword Art Online", csm: "Chainsaw Man", dbz: "Dragon Ball Z", fmab: "Fullmetal Alchemist: Brotherhood", fma: "Fullmetal Alchemist",
+  };
+
   async function judgeAnime(id, typed) {
     const prompt = ANIME.get(id);
     if (!prompt) return { ok: false, why: "That doesn't fit this one." };
+    if (prompt.kind === "media") typed = NICKNAMES[compact(typed)] || typed;
     // the search does not forgive typos, so when the whole text finds nothing, try its longest words, then a shorter start
     const words = norm(typed).split(" ").filter((w) => w.length >= 3).sort((a, b) => b.length - a.length);
     const tries = [typed.trim()].concat(words.slice(0, 2));
@@ -306,5 +352,5 @@
     return src === "o" && WORLDS[a] ? loadWorld(a).catch(() => {}) : Promise.resolve();
   }
 
-  DOR.party = { deck: deck, describe: describe, judge: judge, prepare: prepare, pick: pick, baseTitle: baseTitle, prompts: ANIME, worlds: WORLDS, net: net };
+  DOR.party = { categories: CATEGORIES, deck: deck, describe: describe, judge: judge, prepare: prepare, pick: pick, baseTitle: baseTitle, prompts: ANIME, worlds: WORLDS, net: net };
 })();

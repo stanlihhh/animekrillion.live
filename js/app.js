@@ -51,7 +51,9 @@
     const active = store.get(K("active"), null);
     if (typeof active === "number" && active !== today) {
       const r = store.get(runKey(active), null);
-      if (r && Array.isArray(r.answers) && !G.isDone(r)) return active; // finish the voyage you started
+      // finish the voyage you started. "started" means an answer is in: with none, the play button sees a new day and
+      // reloads, so holding on to the old day here would reload forever
+      if (r && Array.isArray(r.answers) && r.answers.length && !G.isDone(r)) return active;
     }
     return today;
   }

@@ -6,7 +6,7 @@
 
   // ---------------- plan (pure) ----------------
   const GAPS = [0.09, 0.075, 0.06, 0.05, 0.045]; // seconds between coin clinks, per tier
-  const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25, ding: 0.5, dink: 0.3, ouch: 0.4, blast: 0.9, beat: 0.4 };
+  const TAIL = { clink: 0.3, chime: 1.8, sparkle: 0.3, fanfare: 2.3, cymbal: 1.7, splash: 0.7, womp: 0.8, knock: 0.2, lock: 0.2, nope: 0.25, ding: 0.5, dink: 0.3, ouch: 0.4, blast: 0.9, beat: 0.4, turnover: 1.2 };
 
   // tier: 0..4, or null for a miss returns events sorted by time
   function sfxPlan(tier) {
@@ -301,6 +301,20 @@
       const tg = ctx.createGain(); env(ctx, tg, t, 0.07 * v, 0.001, 0.035);
       tick.connect(tg); tg.connect(out); tick.start(t); tick.stop(t + 0.06);
     },
+    // a new question: a rising whoosh and two bright bells
+    turnover(ctx, out, t) {
+      const s = ctx.createBufferSource(); s.buffer = noise(ctx, 0.5, false);
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 0.35);
+      const g = ctx.createGain(); env(ctx, g, t, 0.28, 0.2, 0.2);
+      s.connect(bp); bp.connect(g); g.connect(out); s.start(t); s.stop(t + 0.5);
+      [[0.3, 784], [0.46, 1175]].forEach((n) => {
+        const bg = ctx.createGain(); bg.connect(out);
+        env(ctx, bg, t + n[0], 0.16, 0.004, 0.6);
+        osc(ctx, "sine", n[1], t + n[0], 0.7, bg, 1);
+        osc(ctx, "triangle", n[1] * 2, t + n[0], 0.4, bg, 0.3);
+      });
+    },
     // a soft wooden knock for buttons
     knock(ctx, out, t) {
       const o = ctx.createOscillator(); o.type = "sine";
@@ -428,6 +442,10 @@
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, [{ t: 0, kind: "beat", vol: vol, near: near }], E.master.input, E.ctx.currentTime + 0.005);
   }
+  function turnover() {
+    if (!E.ctx || silent()) return;
+    renderPlan(E.ctx, [{ t: 0, kind: "turnover" }], E.master.input, E.ctx.currentTime + 0.01);
+  }
   function knock() {
     if (!E.ctx || silent()) return;
     renderPlan(E.ctx, [{ t: 0, kind: "knock" }], E.master.input, E.ctx.currentTime + 0.01);
@@ -445,7 +463,7 @@
   DOR.audio = {
     guessPlan: guessPlan, guess: guess, sfxPlan: sfxPlan, planDuration: planDuration, coinTimes: coinTimes, timeline: timeline, lockPlan: lockPlan, nopePlan: nopePlan,
     renderPlan: renderPlan, makeMaster: makeMaster, startAmbience: startAmbience,
-    unlock: unlock, play: play, lock: lock, hurt: hurt, beat: beat, nope: nope, knock: knock, ambience: ambience,
+    unlock: unlock, play: play, lock: lock, hurt: hurt, beat: beat, turnover: turnover, nope: nope, knock: knock, ambience: ambience,
     setMuted: setMuted, isMuted: silent, setVolume: setVolume, getVolume: () => E.volume,
     setStyle(s) { STYLE = ["water", "scroll", "spirit"].indexOf(s) >= 0 ? s : "gold"; }, getStyle: () => STYLE,
     onMute: (f) => listeners.push(f),

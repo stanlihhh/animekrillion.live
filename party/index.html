@@ -111,12 +111,13 @@
         <label>Starting fuse <select id="set-start"></select></label>
         <label>Shortest fuse <select id="set-min"></select></label>
         <label>Player limit <select id="set-max"></select></label>
-        <label>Questions
-          <select id="set-mix"><option value="all">Everything</option><option value="anime">General knowledge</option><option value="ours">Our 7 shows</option></select>
-        </label>
         <label>Room
           <select id="set-public"><option value="false">Private</option><option value="true">Public</option></select>
         </label>
+      </div>
+      <div id="cats-wrap">
+        <p>Question types (tap to switch off)</p>
+        <div id="set-cats"></div>
       </div>
     </div>
     <p id="lobby-msg" class="msg" role="alert"></p>
@@ -128,6 +129,12 @@
 
   <!-- ------------------------------------------------ the game -->
   <section id="view-game" hidden>
+    <div id="announce" role="status" hidden>
+      <p id="announce-head"></p>
+      <p id="announce-badge"></p>
+      <p id="announce-text"></p>
+      <p id="announce-count"></p>
+    </div>
     <div class="panel prompt">
       <p class="badge chip" id="badge"></p>
       <h2 id="question" aria-live="polite"></h2>
