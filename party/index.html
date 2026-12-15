@@ -116,8 +116,19 @@
         </label>
       </div>
       <div id="cats-wrap">
+        <p>Quick picks</p>
+        <div id="presets" class="tog"></div>
         <p>Question types (tap to switch off)</p>
-        <div id="set-cats"></div>
+        <div id="set-cats" class="tog"></div>
+        <p>How hard (tap to switch off)</p>
+        <div id="set-lvls" class="tog"></div>
+        <label class="count">Questions per game <select id="set-count"></select></label>
+        <details id="pick">
+          <summary>Choose questions one by one</summary>
+          <input id="pick-find" type="search" placeholder="Search the questions" aria-label="Search the questions" autocomplete="off">
+          <div id="pick-list"></div>
+        </details>
+        <p id="deck-n" aria-live="polite"></p>
       </div>
     </div>
     <p id="lobby-msg" class="msg" role="alert"></p>

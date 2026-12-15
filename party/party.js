@@ -174,19 +174,66 @@
   options($("set-max"), [2, 3, 4, 5, 6, 7, 8, 9, 10], (v) => v + " players");
   const SETTINGS = ["lives", "start", "min", "max"];
 
-  // which kinds of question the host wants. kept in this browser, the deck is built from it at the start
-  const liked = (remember("party:cats") || "").split(",").filter(Boolean);
-  P.categories.forEach(([id, name]) => {
-    const label = el("label"), box = el("input");
-    box.type = "checkbox"; box.value = id; box.checked = !liked.length || liked.indexOf(id) >= 0;
-    label.append(box, el("span", "", name));
-    $("set-cats").appendChild(label);
-  });
-  const chosen = () => Array.from($("set-cats").querySelectorAll("input:checked"), (b) => b.value);
-  $("set-cats").onchange = (e) => {
-    if (!chosen().length) e.target.checked = true; // there has to be something to ask
-    remember("party:cats", chosen().join(","));
-  };
+  // what the host wants asked: kinds, how hard, single questions to leave out, and how many. kept in this browser, the deck is built from it at the start
+  const list = (k) => (remember(k) || "").split(",").filter(Boolean);
+  const ALL_CATS = P.categories.map((c) => c[0]), ALL_LVLS = P.levels.map((l) => l[0]);
+  let pickCats = list("party:cats").filter((c) => ALL_CATS.indexOf(c) >= 0), pickLvls = list("party:lvls").map(Number).filter((l) => ALL_LVLS.indexOf(l) >= 0), pickOff = list("party:off");
+  if (!pickCats.length) pickCats = ALL_CATS.slice();
+  if (!pickLvls.length) pickLvls = ALL_LVLS.slice();
+  const COUNTS = [10, 20, 30, 40, 60, 80];
+  options($("set-count"), COUNTS);
+  $("set-count").value = COUNTS.indexOf(Number(remember("party:count"))) >= 0 ? remember("party:count") : "60";
+  const deckOpts = () => ({ cats: pickCats, lvls: pickLvls, off: pickOff, count: Number($("set-count").value) });
+  const save = () => { remember("party:cats", pickCats.join(",")); remember("party:lvls", pickLvls.join(",")); remember("party:off", pickOff.join(",")); remember("party:count", $("set-count").value); };
+
+  // a row of tap to switch off chips
+  function chips(box, items, on, flip) {
+    box.replaceChildren(...items.map(([id, name]) => {
+      const label = el("label"), b = el("input");
+      b.type = "checkbox"; b.checked = on().indexOf(id) >= 0;
+      b.onchange = () => { flip(id, b.checked); b.checked = on().indexOf(id) >= 0; save(); drawPicks(); };
+      label.append(b, el("span", "", name));
+      return label;
+    }));
+  }
+  const flipIn = (arr, id, yes, min) => { const at = arr.indexOf(id); if (yes && at < 0) arr.push(id); else if (!yes && at >= 0 && arr.length > min) arr.splice(at, 1); };
+  function drawChips() {
+    chips($("set-cats"), P.categories, () => pickCats, (id, yes) => flipIn(pickCats, id, yes, 1));
+    chips($("set-lvls"), P.levels, () => pickLvls, (id, yes) => flipIn(pickLvls, id, yes, 1));
+  }
+  const PRESETS = [
+    ["Everything", () => ({ cats: ALL_CATS, lvls: ALL_LVLS })], ["Easy", () => ({ cats: ALL_CATS, lvls: [1] })], ["Hard", () => ({ cats: ALL_CATS, lvls: [3] })],
+    ["Characters", () => ({ cats: ["chars", "shows"], lvls: ALL_LVLS })], ["Tropes", () => ({ cats: ["fun", "combos"], lvls: ALL_LVLS })],
+  ];
+  $("presets").replaceChildren(...PRESETS.map(([name, get]) => {
+    const b = el("button", "", name); b.type = "button";
+    b.onclick = () => { const v = get(); pickCats = v.cats.slice(); pickLvls = v.lvls.slice(); pickOff = []; save(); drawChips(); drawPicks(); };
+    return b;
+  }));
+  // every question, grouped by kind, so single ones can be left out
+  function drawPicks() {
+    const use = P.pool({ cats: pickCats, lvls: pickLvls, off: pickOff }), n = use.reduce((a, u) => a + u.ids.length, 0);
+    $("deck-n").textContent = n < 5 ? "Too few questions picked, so everything will be used." : n + " questions in play. Each game uses up to " + Math.min(n, Number($("set-count").value)) + ".";
+    if (!$("pick").open) return;
+    const find = $("pick-find").value.trim().toLowerCase(), nodes = [];
+    P.categories.forEach(([cat, name]) => {
+      const rows = P.units().filter((u) => u.cat === cat && (!find || (u.badge + " " + u.text).toLowerCase().indexOf(find) >= 0));
+      if (!rows.length) return;
+      nodes.push(el("h4", "", name));
+      rows.forEach((u) => {
+        const label = el("label", pickCats.indexOf(cat) < 0 || pickLvls.indexOf(u.lvl) < 0 ? "dim" : ""), b = el("input");
+        b.type = "checkbox"; b.checked = pickOff.indexOf(u.key) < 0;
+        b.onchange = () => { flipIn(pickOff, u.key, !b.checked, -1); save(); drawPicks(); };
+        label.append(b, el("span", "", u.text.replace(/^Name an anime or manga /, "Anime or manga ")), el("span", "lvl lvl" + u.lvl, P.levels[u.lvl - 1][1]));
+        nodes.push(label);
+      });
+    });
+    $("pick-list").replaceChildren(...nodes);
+  }
+  $("pick").ontoggle = drawPicks;
+  $("pick-find").oninput = drawPicks;
+  $("set-count").onchange = () => { save(); drawPicks(); };
+  drawChips(); drawPicks();
   document.querySelector(".settings").onchange = () => {
     const out = { public: $("set-public").value };
     SETTINGS.forEach((k) => { out[k] = $("set-" + k).value; });
@@ -194,7 +241,7 @@
   };
   $("start").onclick = async () => {
     if (!state) return;
-    const out = await act("start", { deck: P.deck(chosen()) });
+    const out = await act("start", { deck: P.deck(deckOpts()) });
     if (out && out.error) $("lobby-msg").textContent = out.error;
   };
   $("copy").onclick = async () => {

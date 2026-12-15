@@ -73,7 +73,7 @@
     ["triangle", "with a love triangle", tag("Love Triangle")], ["gambling", "about gambling", tag("Gambling")], ["villainess", "starring a villainess", tag("Villainess")],
     ["maids", "with maids", tag("Maids")], ["elves", "with elves", tag("Elf")], ["aliens", "with aliens", tag("Aliens")], ["witches", "with witches", tag("Witch")],
     ["cyberpunk", "that is cyberpunk", tag("Cyberpunk")], ["timeskip", "with a time skip", tag("Time Skip")], ["basketball", "about basketball", tag("Basketball")],
-    ["volleyball", "about volleyball", tag("Volleyball")], ["football", "about football (soccer)", tag("Football")], ["ring", "about boxing or wrestling", tag("Boxing", "Wrestling")],
+    ["ring", "about boxing or wrestling", tag("Boxing", "Wrestling")],
     ["antihero", "with an anti-hero", tag("Anti-Hero")], ["gore", "that gets seriously bloody", tag("Gore")],
     ["harem", "that is a harem", tag("Female Harem", "Male Harem", "Mixed Gender Harem")], ["mafia", "with the mafia or yakuza", tag("Mafia", "Yakuza")],
     ["delinquents", "with delinquents", tag("Delinquents")], ["monsterfolk", "with monster girls or monster boys", tag("Monster Girl", "Monster Boy")],
@@ -120,31 +120,52 @@
   ];
   const ANIME = new Map();
   const GENERAL = "General knowledge";
-  const media = (cat) => ([id, words, test]) => ANIME.set("m-" + id, { badge: GENERAL, text: "Name an anime or manga " + words, kind: "media", test: test, cat: cat });
+  // how well known the subject is, from counting well-known series that fit: 1 easy (anyone), 2 medium, 3 hard (fans)
+  const EASY = new Set("isekai romance slice comedy scifi school vampire shounen reinc heroine dragons tsundere yandere triangle maids magic mecha sports horror ninja demons gods mystery thriller martial food psych elves witches aliens zombies dungeon antihero detective powers apoc cyberpunk".split(" "));
+  const HARD = new Set("basketball ring water tabletop gambling villainess cosy".split(" "));
+  const lvlOf = (id, cat) => (cat === "combos" ? 3 : cat === "chars" ? 2 : EASY.has(id) ? 1 : HARD.has(id) ? 3 : 2);
+  const media = (cat) => ([id, words, test]) => ANIME.set("m-" + id, { badge: GENERAL, text: "Name an anime or manga " + words, kind: "media", test: test, cat: cat, lvl: lvlOf(id, cat) });
   MEDIA.forEach(media("genres"));
   COMBOS.forEach(media("combos"));
   FUN.forEach(media("fun"));
-  CHARS.forEach(([id, text, test]) => ANIME.set(id, { badge: GENERAL, text: text, kind: "char", test: test, cat: "chars" }));
-  SHOWS.forEach(([id, name, re]) => ANIME.set("s-" + id, { badge: name, text: "Name a character from " + name, kind: "char", test: fromMedia(titled(re)), cat: "shows" }));
+  CHARS.forEach(([id, text, test]) => ANIME.set(id, { badge: GENERAL, text: text, kind: "char", test: test, cat: "chars", lvl: 2 }));
+  SHOWS.forEach(([id, name, re]) => ANIME.set("s-" + id, { badge: name, text: "Name a character from " + name, kind: "char", test: fromMedia(titled(re)), cat: "shows", lvl: /^(aot|mha|ds|opm|jojo|csm|fma|clover|tg)$/.test(id) ? 1 : 2 }));
 
   // the kinds of question, as the host sees them
   const CATEGORIES = [["genres", "Genres"], ["fun", "Tropes and sports"], ["combos", "Tricky combos"], ["chars", "Characters"], ["shows", "Specific shows"]];
 
   // ------------------------------------------------------------------------------------------- the deck
-  const oursIds = () => Object.keys(WORLDS).flatMap((w) => WORLDS[w].qs.split(" ").map((q) => "o:" + w + ":" + q));
-  // every question of one kind. our seven worlds count as specific shows
-  const idsOf = (cat) => Array.from(ANIME.keys()).filter((k) => ANIME.get(k).cat === cat).map((k) => "a:" + k).concat(cat === "shows" ? oursIds() : []);
+  // everything a host can switch on or off: one unit per question, and one per world of ours (its questions go together)
+  const LEVELS = [[1, "Easy"], [2, "Medium"], [3, "Hard"]];
+  const WORLD_LVL = { onepiece: 1, naruto: 1, dragonball: 1, deathnote: 1, bleach: 2, jjk: 2, hxh: 2 };
+  function units() {
+    const list = [];
+    ANIME.forEach((v, k) => list.push({ key: k, cat: v.cat, lvl: v.lvl, badge: v.badge, text: v.text, ids: ["a:" + k] }));
+    Object.keys(WORLDS).forEach((w) => {
+      const ids = WORLDS[w].qs.split(" ").map((q) => "o:" + w + ":" + q);
+      list.push({ key: "w:" + w, cat: "shows", lvl: WORLD_LVL[w] || 2, badge: WORLDS[w].name, text: WORLDS[w].name + " (" + ids.length + " questions)", ids: ids });
+    });
+    return list;
+  }
   function shuffle(list, rand) {
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = list[i]; list[i] = list[j]; list[j] = t; }
     return list;
   }
   // the order of questions for one game: it takes turns between the kinds that are switched on
-  function deck(cats, rand) {
+  // opts: { cats: kinds switched on, lvls: difficulties on, off: units switched off, count: how many questions }. a plain list means kinds.
+  function pool(opts) {
+    const cats = (opts.cats && opts.cats.length ? opts.cats : CATEGORIES.map((c) => c[0])), lvls = opts.lvls && opts.lvls.length ? opts.lvls : [1, 2, 3], off = opts.off || [];
+    return units().filter((u) => cats.indexOf(u.cat) >= 0 && lvls.indexOf(u.lvl) >= 0 && off.indexOf(u.key) < 0);
+  }
+  function deck(opts, rand) {
     rand = rand || Math.random;
-    let on = CATEGORIES.map((c) => c[0]).filter((c) => !cats || cats.indexOf(c) >= 0);
-    if (!on.length) on = CATEGORIES.map((c) => c[0]);
-    const piles = on.map((c) => shuffle(idsOf(c), rand)), out = [];
-    for (let i = 0; out.length < 60 && piles.some((p) => i < p.length); i++) piles.forEach((p) => { if (i < p.length && out.length < 60) out.push(p[i]); });
+    opts = Array.isArray(opts) ? { cats: opts } : opts || {};
+    let use = pool(opts);
+    if (use.reduce((n, u) => n + u.ids.length, 0) < 5) use = pool({}); // a filter that leaves nothing is ignored, so there is always a game
+    const limit = Math.max(5, Math.min(80, Number(opts.count) || 60));
+    const kinds = CATEGORIES.map((c) => c[0]).filter((c) => use.some((u) => u.cat === c));
+    const piles = kinds.map((c) => shuffle(use.filter((u) => u.cat === c).flatMap((u) => u.ids), rand)), out = [];
+    for (let i = 0; out.length < limit && piles.some((p) => i < p.length); i++) piles.forEach((p) => { if (i < p.length && out.length < limit) out.push(p[i]); });
     return out;
   }
 
@@ -352,5 +373,5 @@
     return src === "o" && WORLDS[a] ? loadWorld(a).catch(() => {}) : Promise.resolve();
   }
 
-  DOR.party = { categories: CATEGORIES, deck: deck, describe: describe, judge: judge, prepare: prepare, pick: pick, baseTitle: baseTitle, prompts: ANIME, worlds: WORLDS, net: net };
+  DOR.party = { categories: CATEGORIES, levels: LEVELS, units: units, pool: pool, deck: deck, describe: describe, judge: judge, prepare: prepare, pick: pick, baseTitle: baseTitle, prompts: ANIME, worlds: WORLDS, net: net };
 })();
